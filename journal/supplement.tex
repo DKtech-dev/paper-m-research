@@ -130,4 +130,101 @@ A denotes E0--E2 and B denotes E3--E4. Global extrema use one coordinate through
 \textbf{Joint shift proof.} Restrict to $N=3766$ successful E1/E4 sequences, with uniform distribution $u$. Mid reports coincide and every sequence difference is in $[-1,1]$ for all coordinates. With at most $m$ reference changes and an arbitrary distribution $q$ over the same sequences, write $\delta=\frac12\sum_j|q_j-u_j|$. Under $u$, changing the coordinates can reduce the mean by at most $2m/N$. Holding the new scores fixed, transferring mass $\delta$ can reduce it by at most $2\delta$. A nonpositive mean therefore requires $\delta\ge\max(0,76-m)/N$. For $0\le m\le76$ choose $m$ blocks that change from $+1$ to $-1$, then shift the mass of $76-m$ other positive blocks to an existing negative block. The resulting mean is exactly zero. For larger budgets use the 76 changes alone. This proof uses the available counts of extreme scores. It does not assume the same construction works on other tables.
 
 \textbf{Verification.} Structured fields plus sorting and rendered text plus a bounded knapsack recurrence agree on all pairs and all three builds. The latter splits multiplicities into binary chunks and maximizes attainable concession at each exact selected count. Both consume the same recorded truth. Direct enumeration verified 3,654 unordered three-block score tables over $\{-1,0,1\}^3$, including impossible reversals. The artifact constructs 77 exact ties. These computational checks supplement the arguments above.
+
+\section{Real-program study (PREREG-W, PREREG-W2, PREREG-E8)}
+\textbf{Model rules (fdsim).} The model mirrors the libsinsp 0.26.1 handlers \texttt{parse\_dup\_exit}, \texttt{parse\_fcntl\_exit}, \texttt{parse\_close\_exit}, \texttt{parse\_close\_range\_exit}, the open, pipe and socket handlers, clone handling, and the execve close-on-exec purge. Only calls in the configuration's dry-run capture set are applied.
+\begin{itemize}
+\item A captured creating call adds or overwrites the entry at the returned descriptor.
+\item A captured \texttt{dup}, \texttt{dup2}, \texttt{dup3} or \texttt{fcntl(F\_DUPFD[\_CLOEXEC])} copies the source entry only if the source is known; otherwise the target entry, possibly stale, is left untouched.
+\item \texttt{close} removes the entry; \texttt{close\_range} removes or flags the range.
+\item A clone copies the table, or shares it with \texttt{CLONE\_FILES}.
+\item A child whose events appear before its parent's clone returns inherits the parent's table at that point, mirroring libsinsp's handling of the child's own clone exit.
+\item The post-hoc rule added in fdsim\_v2: a descriptor opened relative to a directory descriptor (\texttt{openat} with \texttt{dirfd}$\neq$\texttt{AT\_FDCWD}) receives a malformed name if the engine has no entry for \texttt{dirfd}, or one naming another object.
+\end{itemize}
+\textbf{Observed category.} A probe name is \emph{correct} if it equals the kernel path after replacing \texttt{/proc/self} by the process's \texttt{/proc/<pid>}, resolving symbolic links in its directory part, or resolving the whole path. It is \emph{unknown} if it is empty or \texttt{<NA>}, and \emph{stale} otherwise. This rule was fixed before any workload ran.
+
+\begin{table}[h]\centering\small
+\caption{Misnamed confirmatory closes per program, run 1 (run 2 identical in every cell). * second, out-of-sample set.}
+\begin{tabular}{lrrrrr}\toprule
+Program & E0 & E3 & E4 & E6 & E8\\\midrule
+build & 0 & 37/541 & 29/541 & 0 & 0\\
+git & 0 & 89/462 & 78/488 & 0 & 0\\
+shell & 0 & 86/205 & 67/205 & 0 & 0\\
+archive & 0 & 50/224 & 15/224 & 0 & 0\\
+python & 0 & 18/170 & 9/170 & 0 & 0\\
+text & 0 & 31/109 & 8/109 & 0 & 0\\
+fileops * & 0 & 70/238 & 45/238 & 0 & 0\\
+perl * & 0 & 19/81 & 10/81 & 0 & 0\\
+edit * & 0 & 40/189 & 9/189 & 0 & 0\\
+makerec * & 0 & 30/106 & 22/106 & 0 & 0\\
+zip * & 0 & 33/134 & 14/134 & 0 & 0\\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Model agreement.} The pre-registered fdsim agreed exactly in 18 of 24 PREREG-W cells and on at least 99\% in 20. It failed for git and archive under E3/E4: agreement 0.939 and 0.943 (git), and 0.987 (archive). fdsim\_v2 reproduces all 13,796 confirmatory closes of both PREREG-W runs, post hoc. It was exact in all 40 PREREG-W2 cells and all 22 PREREG-E8 cells, as committed. Under E3, v1 agreed on 226/238, 105/106 and 131/134 closes of fileops, makerec and zip, as hypothesis H4$'$ predicted.
+
+\textbf{Attribution (descriptive), E4, first six programs, 206 misnamed closes.}
+\begin{itemize}
+\item 112: uncaptured \texttt{fcntl(F\_DUPFD)}.
+\item 37: uncaptured \texttt{fcntl(F\_DUPFD\_CLOEXEC)}.
+\item 32: \texttt{openat} relative to an unknown directory descriptor.
+\item 24: a captured \texttt{dup2} from an unknown source, which leaves a stale entry.
+\item 1: \texttt{creat}.
+\end{itemize}
+
+\section{Longitudinal census}
+\begin{table}[h]\centering\footnotesize
+\caption{Falco releases. Columns: state-writing live syscall events in that release's parser; selected-set sizes with \texttt{repair} (census rule only) and with \texttt{repair} plus the release's shipped default rules; number of state-writing events uncaptured under the latter, and key members.}
+\begin{tabular}{llrrrrl}\toprule
+Falco & libs & state & rep & rep+def & unc. & key uncaptured\\\midrule
+0.35.1 & 0.11.3 & 45 & 22 & 50 & 20 & \texttt{fcntl, unshare, setns}\\
+0.36.2 & 0.13.4 & 48 & 22 & 38 & 27 & \texttt{fcntl, creat, memfd\_create, unshare, setns}\\
+0.37.1 & 0.14.3 & 48 & 22 & 38 & 27 & \texttt{fcntl, creat, memfd\_create, unshare, setns}\\
+0.38.2 & 0.17.3 & 48 & 22 & 38 & 27 & \texttt{fcntl, creat, memfd\_create, unshare, setns}\\
+0.39.2 & 0.18.2 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+0.40.0 & 0.20.0 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+0.41.3 & 0.21.0 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+0.42.0 & 0.22.1 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+0.43.0 & 0.23.1 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+0.44.1 & 0.25.4 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+0.45.2 & 0.26.1 & 50 & 22 & 38 & 29 & \texttt{fcntl, creat, memfd\_create, setreuid, setregid, unshare, setns}\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Public configurations}
+\begin{itemize}
+\item \textbf{Search.} GitHub code search for \texttt{"base\_syscalls"} on 2026-12-14 returned 479 files. All were retrieved at the commit the search returned.
+\item \textbf{Parsing.} We parsed every YAML document and recorded each \texttt{base\_syscalls} mapping at any depth, which includes Helm values. Uncommented command-line settings were counted separately.
+\item \textbf{Exclusions.} Files of the vendor organization (26) were excluded.
+\item \textbf{Result.} Of 215 non-vendor repositories, 78 contain a parsable block:
+  \begin{itemize}
+  \item 7 set \texttt{repair: true};
+  \item 1 has a non-empty \texttt{custom\_set} without \texttt{repair};
+  \item 2 more enable \texttt{repair} only on the command line.
+  \end{itemize}
+  Most other matches were commented-out copies of the default file.
+\item \textbf{Privacy.} Repository names are kept in the private artifact only.
+\end{itemize}
+
+\section{Counterbalanced cost (PREREG-COST2)}
+\begin{itemize}
+\item \textbf{Design.} Eight rounds in two 4$\times$4 Latin squares over no monitor, E1, E4 and E8, after one untimed warm-up. We measured Falco's utime+stime in 10\,ms ticks during the workload, and workload wall time.
+\item \textbf{Falco CPU, medians (ranges) in ticks.}
+  \begin{itemize}
+  \item E1: 73.0 (70--78).
+  \item E4: 66.5 (61--73).
+  \item E8: 73.5 (66--79).
+  \end{itemize}
+\item \textbf{Paired per-round differences.}
+  \begin{itemize}
+  \item E8$-$E4: 18, 0, 1, 10, 3, 2, 4, 1 (median 2.5).
+  \item E1$-$E8: $-7$, 5, 4, $-7$, 6, $-1$, 0, 12 (median 2.0).
+  \end{itemize}
+\item \textbf{Wall time, medians.}
+  \begin{itemize}
+  \item No monitor: 6.64\,s (6.21--7.27).
+  \item E1: 7.04\,s.
+  \item E4: 6.81\,s.
+  \item E8: 7.12\,s.
+  \end{itemize}
+\end{itemize}
+
 \end{document}

@@ -1,0 +1,7 @@
+# PREREG-W probe: Falco's descriptor-table view at every successful close() in the traced workload session.
+# Names only `close`, which every configuration already captures (checked by dry run).
+- rule: realwl close probe
+  desc: descriptor name reported when a workload process closes a descriptor
+  condition: evt.type = close and proc.sname = strace and proc.name != strace
+  output: "WLCLOSE tid=%thread.tid pid=%proc.pid fd=%fd.num name=%fd.name res=%evt.res"
+  priority: WARNING

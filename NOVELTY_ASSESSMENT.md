@@ -1,0 +1,40 @@
+# Novelty assessment for the lead manuscript (telemetry), 2026-12-14
+
+Method: generic literature and web searches with no embargoed specifics, reading of the nearest works, and
+an attempt to disprove each claim. Searches covered:
+- userspace state reconstruction in runtime monitors and missed events;
+- syscall-selection completeness in host IDS;
+- academic evaluations of Falco, Tetragon and Tracee;
+- differential testing of telemetry against kernel ground truth.
+
+Not claimable as a first, but nothing here pre-empts the core finding: no located work (academic or
+practitioner) measures or predicts reconstruction errors caused by the *configuration* of a rule-driven
+monitor.
+
+## Claims and the strongest counter-evidence found
+
+| Claim | Nearest prior work | Verdict |
+|---|---|---|
+| Shadow state in userspace can drift from the kernel | Garfinkel, NDSS 2003; Datadog Workload Protection lessons (Fournier, Jan 2026): a missed exec can leave a PID-indexed cache with outdated metadata | **Not novel.** Cite both. Our cause differs: the configuration excludes events by design, with no loss or drop. |
+| Documented capture configurations change the reported identity, capabilities and descriptor names of the same kernel behaviour | Falco issue #2433 ("which syscalls are truly needed … remains open"); Falco tuning docs claim `repair` "ensures … state engine integrity" | **Novel as a measured, predicted result.** The issue raises the question without answering it. Nothing located measures it. |
+| Exact per-view and per-descriptor prediction from source semantics and the program's own trace | Provenance and EDR telemetry fidelity studies (Liu et al., NDSS PRISM 2026; Houssel et al., arXiv/ISC 2026; ProvMark 2019) evaluate expressiveness or precision, not field values per configuration | **Novel in this setting.** The method (trace replay through a handler-level model) is simple; its value is that it is checkable and was confirmed out of sample. |
+| Ordinary programs are affected (build, git, shell, archive, python, text, fileops, perl, edit, makerec, zip) | none located | **Novel evidence.** Limits: one kernel, one sandbox, hand-picked ordinary workloads, and no deployment frequencies. |
+| Exec-time credential snapshots in Tetragon | Tetragon docs; Goni (TTB manuscript, 2026) shows it live | **Not novel.** Our per-view quantification is confirmatory. |
+| Tracee's context UID is the real UID | Tracee source | **Not novel as a fact.** Its consequence for cross-tool rule portability is a modest observation. |
+| Observer-theoretic decomposition (observability-limited vs reconstruction defect), information monotonicity, non-monotonicity for fixed estimators | Özveren & Willsky 1990; Stoller et al. RV 2011; Cimatti et al. RV 2019; Kauffman et al. STTT 2021 | **Not novel mathematics.** Retained as a diagnostic framework, and the paper says so. |
+| Static census of starved state handlers, and a remedy configuration | none located | **Novel as a tool and result.** It is a candidate generator, not a verified data-flow analysis. |
+| Paired, reference-dependent comparison (net gain hides opposing changes; the ranking reverses under the real-ID reference) | negative flips (Yan et al., CVPR 2021); ranking-uncertainty literature | **Not novel as a principle.** It is a useful evaluation lesson in this domain, so it is kept short. |
+
+## Would a leading reviewer call it "a bug report"?
+That is the strongest attack. The answer the evidence now supports:
+- **Design-level, not a single bug.** The phenomenon follows from a design (rule-driven capture plus userspace
+  reconstruction) and from documented options.
+- **Predictable, and the prediction was tested.** It is predictable from source per descriptor on real
+  programs; the predictions were pre-registered and the one failure was diagnosed and then confirmed out of
+  sample.
+- **Long-lived.** It persists across 3.5 years of releases (longitudinal census).
+- **Used in practice.** About 9% of public configurations with an explicit `base_syscalls` block enable
+  `repair`.
+
+Residual risk: only one monitor shows configuration dependence. The design-space table explains why the
+other studied architectures do not show it, which limits the claim's generality honestly.

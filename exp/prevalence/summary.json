@@ -1,0 +1,15 @@
+{
+ "search_results": 479,
+ "file_kinds": {
+  "non_yaml": 279,
+  "vendor_excluded": 26,
+  "yaml_parsed": 173,
+  "yaml_error": 1
+ },
+ "repositories_non_vendor": 215,
+ "repositories_with_yaml_base_syscalls_block": 78,
+ "repos_repair_true": 7,
+ "repos_custom_set_nonempty": 1,
+ "repos_custom_set_without_repair": 1,
+ "repos_repair_true_text_only": 2
+}

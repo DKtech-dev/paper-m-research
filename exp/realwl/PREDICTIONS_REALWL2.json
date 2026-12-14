@@ -1,0 +1,102 @@
+{
+ "E0|edit": {
+  "correct": 189,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|fileops": {
+  "correct": 238,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|makerec": {
+  "correct": 106,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|perl": {
+  "correct": 81,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|zip": {
+  "correct": 134,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E3|edit": {
+  "correct": 149,
+  "stale": 10,
+  "unknown": 30
+ },
+ "E3|fileops": {
+  "correct": 168,
+  "stale": 22,
+  "unknown": 48
+ },
+ "E3|makerec": {
+  "correct": 76,
+  "stale": 2,
+  "unknown": 28
+ },
+ "E3|perl": {
+  "correct": 62,
+  "stale": 1,
+  "unknown": 18
+ },
+ "E3|zip": {
+  "correct": 101,
+  "stale": 8,
+  "unknown": 25
+ },
+ "E4|edit": {
+  "correct": 180,
+  "stale": 2,
+  "unknown": 7
+ },
+ "E4|fileops": {
+  "correct": 193,
+  "stale": 18,
+  "unknown": 27
+ },
+ "E4|makerec": {
+  "correct": 84,
+  "stale": 8,
+  "unknown": 14
+ },
+ "E4|perl": {
+  "correct": 71,
+  "stale": 2,
+  "unknown": 8
+ },
+ "E4|zip": {
+  "correct": 120,
+  "stale": 5,
+  "unknown": 9
+ },
+ "E6|edit": {
+  "correct": 189,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|fileops": {
+  "correct": 238,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|makerec": {
+  "correct": 106,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|perl": {
+  "correct": 81,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|zip": {
+  "correct": 134,
+  "stale": 0,
+  "unknown": 0
+ }
+}

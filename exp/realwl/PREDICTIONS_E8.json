@@ -1,0 +1,57 @@
+{
+ "E8|archive": {
+  "correct": 224,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|build": {
+  "correct": 541,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|edit": {
+  "correct": 189,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|fileops": {
+  "correct": 238,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|git": {
+  "correct": 488,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|makerec": {
+  "correct": 106,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|perl": {
+  "correct": 81,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|python": {
+  "correct": 170,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|shell": {
+  "correct": 205,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|text": {
+  "correct": 109,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E8|zip": {
+  "correct": 134,
+  "stale": 0,
+  "unknown": 0
+ }
+}

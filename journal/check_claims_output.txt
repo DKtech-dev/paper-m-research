@@ -97,5 +97,42 @@ PASS PREREG-S: R1/R2 incoherent E0,E3,E4,E5,E6
 PASS audit sandbox: per run uid+gid field comparisons / incoherent keys
 PASS default rules: total / condition reads affected family / fd.name in condition
 PASS Tetragon predicted post euid/ruid/suid, mid, gid
+PASS PREREG-W r1 E0: valid (0 drops, all closes joined)
+PASS PREREG-W r1 E3: valid (0 drops, all closes joined)
+PASS PREREG-W r1 E4: valid (0 drops, all closes joined)
+PASS PREREG-W r1 E6: valid (0 drops, all closes joined)
+PASS PREREG-W r2 E0: valid (0 drops, all closes joined)
+PASS PREREG-W r2 E3: valid (0 drops, all closes joined)
+PASS PREREG-W r2 E4: valid (0 drops, all closes joined)
+PASS PREREG-W r2 E6: valid (0 drops, all closes joined)
+PASS PREREG-W r1: H1 (>=99%) met in 20 of 24 cells, exact in 18; cells failing H1
+PASS PREREG-W r1 vs r2: identical non-correct counts in all 24 cells
+PASS PREREG-W r1 non-correct per workload E3
+PASS PREREG-W r1 non-correct per workload E4
+PASS PREREG-W r1 non-correct E0 and E6 (all workloads)
+PASS PREREG-W v1 min agreement among failing cells (git/archive)
+PASS post hoc v2 on PREREG-W: agree / confirmatory (both runs, all cells)
+PASS PREREG-W2: valid runs (drops, missing) all zero
+PASS PREREG-W2: v2 exact in all 40 cells
+PASS PREREG-W2: observed non-correct equals pre-registered counts in all 40 cells
+PASS PREREG-W2: v1 agreement in fileops/makerec/zip under E3 (H4')
+PASS PREREG-W2 r1 non-correct E3 / E4 per workload
+PASS PREREG-E8: 22 cells, 0 non-correct, all exact, 0 drops
+PASS 11 workloads, run 1: non-correct / confirmatory for E0,E3,E4,E6
+PASS attribution E4 r1 (fcntl F_DUPFD, F_DUPFD_CLOEXEC, dirfd, stale dup2, creat)
+PASS longitudinal census: releases / repair+default selected size constant 38 since 0.36.2
+PASS longitudinal census: fcntl uncaptured under repair+default in every release
+PASS longitudinal census: setreuid first state-writing (and uncaptured under repair) in 0.39.2
+PASS longitudinal census: state-writing live syscall events 0.35.1 -> 0.45.2
+PASS public configs: results / non-vendor repos / with YAML block / repair true / custom_set w/o repair / text-only repair
+PASS COST2 medians E1/E4/E8 (ticks) and paired E8-E4 median
+PASS percentages: E3 20.5, E4 12.3, min program E4 4.8 (edit), max E3 42.0 (shell), max E4 32.7
+PASS COST2: repair saving vs default ~9% and no-monitor wall range
+PASS attribution E4 r1 total non-correct (six programs)
+PASS paired E1-E4: sequences changed/unchanged/failed
+PASS paired E1-E4 margins real/eff/saved: changed, unchanged, all
+PASS paired E1-E4 range with per-sequence coordinate
+PASS paired E1-E4 invariant one-sided agreements
+PASS paired E1-E4 conventions to erase lead / successful sequences / changed share %
 
-99/99 claims reproduced from raw records
+136/136 claims reproduced from raw records

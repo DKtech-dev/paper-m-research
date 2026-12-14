@@ -1,0 +1,1 @@
+-o base_syscalls.custom_set[]=fcntl -o base_syscalls.custom_set[]=creat

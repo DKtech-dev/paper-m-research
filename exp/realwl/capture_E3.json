@@ -1,0 +1,1 @@
+["capset", "chdir", "chroot", "clone", "clone3", "close", "execve", "execveat", "fchdir", "flock", "fork", "open", "openat", "openat2", "prctl", "procexit", "setgid", "setpgid", "setresgid", "setresuid", "setsid", "setuid", "vfork"]

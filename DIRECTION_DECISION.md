@@ -1,0 +1,54 @@
+# Direction decision (2026-12-14, Claude; independent of earlier assessments)
+
+## Question
+Of the three manuscripts in this repository, which one should be the lead, and what research would give it
+the strongest defensible contribution for a Q1 security journal?
+
+The three candidates:
+- joint-counts, the current lead;
+- configuration-dependent telemetry;
+- shared test order and ranking stability.
+
+## Assessment
+
+| Criterion | joint-counts | telemetry | shared-order |
+|---|---|---|---|
+| Core result | Range of a paired score over a transportation polytope with fixed marginals; count budgets; simultaneous prefix optimum for inspection with inclusion floors | Documented configurations change the process state a widely used monitor reports; mechanism predicted per view and per descriptor; census-derived remedy | Shared test order changes ranking stability |
+| Mathematical novelty (self-assessed in each paper) | "We claim no new general theory of transport or information recovery"; Theorem 3 specializes Singh et al. (NeurIPS 2021) floors | Classical current-state observer stated for monitors; no new observer theory claimed | Low |
+| Security relevance | Indirect: a hypothetical auditor requesting joint counts from a workload owner; web conformance (WPT, PrivacyTests) data | Direct: the integrity of fields that detection rules and incident timelines read, in the CNCF-graduated runtime monitor | Indirect |
+| Evidence | Finite tables; one failed annual prediction | Pre-registered per-view predictions on 3 kernels; cross-architecture; versions; real programs | Public summaries |
+| Main rejection risk | "Out of scope / incremental application of known LP and transport results" at a security journal; "who asks for joint counts?" | Single monitor; the theory is classical; embargo logistics | Superseded |
+
+**Decision: telemetry is the lead.**
+- It is the only manuscript whose central claim is a new, verified security finding rather than a careful
+  application of established optimisation.
+- Its biggest weakness was that every configuration result came from synthetic harness workloads, and that
+  is addressable by experiment.
+
+joint-counts and shared-order are preserved unchanged as separate drafts. joint-counts may suit a
+measurement or operations-research venue on its own; its useful security-evaluation insight is retained in
+the lead paper's paired-reference analysis. Paired reporting means: count both directions of changed
+agreement, and declare the reference ID.
+
+## Research executed to remove the lead paper's main weaknesses (this session)
+
+1. **Real programs, not only a harness.**
+   - PREREG-W: 6 ordinary workloads (build, git, shell, archive, python, text) under E0/E3/E4/E6.
+   - Ground truth: strace -y. Predictions: replay of each program's own kernel trace through a model of
+     libsinsp's descriptor table (fdsim.py), committed before any run.
+2. **The model's one failure, investigated rather than explained away.**
+   - The pre-registered model was exact in 20 of 24 cells.
+   - The 4 failing cells share one unmodelled mechanism: `openat(dirfd)` with a dirfd unknown to the
+     engine.
+   - The extension (fdsim_v2.py) was pre-registered and tested out of sample on 5 new workloads (PREREG-W2).
+3. **Persistence over time.** Longitudinal census across 11 releases (Falco 0.35.1–0.45.2, libs
+   0.11.3–0.26.1).
+4. **Real-world use of the configuration.** Public-configuration prevalence of `repair` and `custom_set`
+   (GitHub code search; aggregate only).
+5. **Novelty re-check against current work.**
+   - New neighbours found and to be cited: Datadog's engineering account of stale process context after
+     missed exec events (Fournier, 2026); Liu et al., NDSS PRISM 2026, on the precision of EDR telemetry for
+     provenance.
+   - Neither studies configuration-induced reconstruction errors.
+
+See NOVELTY_ASSESSMENT.md and journal/REJECTION_RISK_REGISTER.md for the outcome.

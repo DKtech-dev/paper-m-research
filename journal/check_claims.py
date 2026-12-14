@@ -247,6 +247,124 @@ FIG = {"uid": [table[("sandbox-6.18", c)]["uid_grid|post|id"] for c in ["E0", "E
        "creat_memfd": [fd2(ROOT / "exp/config/runs/a1" / c) for c in ["E0", "E1", "E2", "E3", "E4", "E5"]] + [fd2(ROOT / "exp/config/runs/rmfd/E6")]}
 json.dump(FIG, open(ROOT / "journal/fig/fig1_data.json", "w"), indent=1)
 
+# --- 10. real workloads (PREREG-W, PREREG-W2, PREREG-E8), longitudinal census, prevalence, COST2 ----------
+import importlib, os as _os, statistics as _st
+RW = ROOT / "exp/realwl"; sys.path.insert(0, str(RW))
+import fdsim as _v1, fdsim_v2 as _v2, score_realwl as _sr
+W1 = ["build", "git", "shell", "archive", "python", "text"]; W2 = ["fileops", "perl", "edit", "makerec", "zip"]
+def _score(run, cfg, ws, model):
+    _sr.fdsim = model
+    return _sr.score(str(RW / "runs" / run), cfg, ws)
+def _nc(v): return v["obs"].get("stale", 0) + v["obs"].get("unknown", 0)
+RWT = {}
+for run in ("r1", "r2"):
+    for E in ("E0", "E3", "E4", "E6"):
+        r = _score(run, E, W1, _v1); RWT[("W", run, E)] = r
+        claim(f"PREREG-W {run} {E}: valid (0 drops, all closes joined)", [0, 0],
+              [r["drops"], sum(v["missing"] for v in r["workloads"].values())])
+P1 = json.load(open(RW / "PREDICTIONS_REALWL.json"))
+_cells = [(E, w, v) for E in ("E0", "E3", "E4", "E6") for w, v in RWT[("W", "r1", E)]["workloads"].items()]
+claim("PREREG-W r1: H1 (>=99%) met in 20 of 24 cells, exact in 18; cells failing H1", [20, 18, ["E3|archive", "E3|git", "E4|archive", "E4|git"]],
+      [sum(v["agree_rate"] >= 0.99 for E, w, v in _cells), sum(v["agree"] == v["confirmatory"] for E, w, v in _cells),
+       sorted(f"{E}|{w}" for E, w, v in _cells if v["agree_rate"] < 0.99)])
+claim("PREREG-W r1 vs r2: identical non-correct counts in all 24 cells", True,
+      all(_nc(RWT[("W", "r1", E)]["workloads"][w]) == _nc(RWT[("W", "r2", E)]["workloads"][w]) for E in ("E0", "E3", "E4", "E6") for w in W1))
+claim("PREREG-W r1 non-correct per workload E3", [37, 89, 86, 50, 18, 31], [_nc(RWT[("W", "r1", "E3")]["workloads"][w]) for w in W1])
+claim("PREREG-W r1 non-correct per workload E4", [29, 78, 67, 15, 9, 8], [_nc(RWT[("W", "r1", "E4")]["workloads"][w]) for w in W1])
+claim("PREREG-W r1 non-correct E0 and E6 (all workloads)", [0, 0], [sum(_nc(v) for v in RWT[("W", "r1", E)]["workloads"].values()) for E in ("E0", "E6")])
+claim("PREREG-W v1 min agreement among failing cells (git/archive)", [0.9394, 0.9866],
+      [RWT[("W", "r1", "E3")]["workloads"]["git"]["agree_rate"], RWT[("W", "r1", "E3")]["workloads"]["archive"]["agree_rate"]])
+v2all = [_score(run, E, W1, _v2) for run in ("r1", "r2") for E in ("E0", "E3", "E4", "E6")]
+claim("post hoc v2 on PREREG-W: agree / confirmatory (both runs, all cells)", [13796, 13796],
+      [sum(v["agree"] for r in v2all for v in r["workloads"].values()), sum(v["confirmatory"] for r in v2all for v in r["workloads"].values())])
+W2T = {}
+for run in ("w2r1", "w2r2"):
+    for E in ("E0", "E3", "E4", "E6"):
+        W2T[(run, E)] = (_score(run, E, W2, _v2), _score(run, E, W2, _v1))
+claim("PREREG-W2: valid runs (drops, missing) all zero", True,
+      all(a["drops"] == 0 and sum(v["missing"] for v in a["workloads"].values()) == 0 for a, b in W2T.values()))
+claim("PREREG-W2: v2 exact in all 40 cells", 40, sum(v["agree"] == v["confirmatory"] for a, b in W2T.values() for v in a["workloads"].values()))
+P2 = json.load(open(RW / "PREDICTIONS_REALWL2.json"))
+claim("PREREG-W2: observed non-correct equals pre-registered counts in all 40 cells", True,
+      all(_nc(a["workloads"][w]) == P2[f"{E}|{w}"]["stale"] + P2[f"{E}|{w}"]["unknown"] for (run, E), (a, b) in W2T.items() for w in W2))
+claim("PREREG-W2: v1 agreement in fileops/makerec/zip under E3 (H4')", [226, 105, 131],
+      [W2T[("w2r1", "E3")][1]["workloads"][w]["agree"] for w in ("fileops", "makerec", "zip")])
+claim("PREREG-W2 r1 non-correct E3 / E4 per workload", [[70, 19, 40, 30, 33], [45, 10, 9, 22, 14]],
+      [[_nc(W2T[("w2r1", E)][0]["workloads"][w]) for w in W2] for E in ("E3", "E4")])
+E8 = [_score("e8r1", "E8", W1, _v2), _score("e8w2r1", "E8", W2, _v2), _score("e8r2", "E8", W1, _v2), _score("e8w2r2", "E8", W2, _v2)]
+claim("PREREG-E8: 22 cells, 0 non-correct, all exact, 0 drops", [22, 0, 22, 0],
+      [sum(len(r["workloads"]) for r in E8), sum(_nc(v) for r in E8 for v in r["workloads"].values()),
+       sum(v["agree"] == v["confirmatory"] for r in E8 for v in r["workloads"].values()), sum(r["drops"] for r in E8)])
+tot = {E: [sum(_nc(v) for v in RWT[("W", "r1", E)]["workloads"].values()) + sum(_nc(v) for v in W2T[("w2r1", E)][0]["workloads"].values()),
+           sum(v["confirmatory"] for v in RWT[("W", "r1", E)]["workloads"].values()) + sum(v["confirmatory"] for v in W2T[("w2r1", E)][0]["workloads"].values())]
+       for E in ("E0", "E3", "E4", "E6")}
+claim("11 workloads, run 1: non-correct / confirmatory for E0,E3,E4,E6", [[0, 2411], [503, 2459], [306, 2485], [0, 2485]], [tot[E] for E in ("E0", "E3", "E4", "E6")])
+import attribute as _attr
+cap4 = set(json.load(open(RW / "capture_E4.json"))); att = sum((_attr.attribute(str(RW / "runs/r1/E4" / (w + ".strace")), cap4) for w in W1), Counter())
+claim("attribution E4 r1 (fcntl F_DUPFD, F_DUPFD_CLOEXEC, dirfd, stale dup2, creat)", [112, 37, 32, 24, 1],
+      [att[("unknown", "fcntl(F_DUPFD) (uncaptured)")], att[("unknown", "fcntl(F_DUPFD_CLOEXEC) (uncaptured)")],
+       att[("stale", "openat relative to unknown dirfd")], att[("stale", "dup2")], att[("unknown", "creat (uncaptured)")]])
+FIG2 = {"workloads": W1 + W2, "E3": [[_nc(RWT[("W", "r1", "E3")]["workloads"][w]), RWT[("W", "r1", "E3")]["workloads"][w]["confirmatory"]] for w in W1] +
+        [[_nc(W2T[("w2r1", "E3")][0]["workloads"][w]), W2T[("w2r1", "E3")][0]["workloads"][w]["confirmatory"]] for w in W2],
+        "E4": [[_nc(RWT[("W", "r1", "E4")]["workloads"][w]), RWT[("W", "r1", "E4")]["workloads"][w]["confirmatory"]] for w in W1] +
+        [[_nc(W2T[("w2r1", "E4")][0]["workloads"][w]), W2T[("w2r1", "E4")][0]["workloads"][w]["confirmatory"]] for w in W2]}
+_figdir = Path(__file__).resolve().parent / "fig"
+json.dump(FIG2, open(_figdir / "fig2_data.json", "w"), indent=1)
+json.dump(FIG, open(_figdir / "fig1_data.json", "w"), indent=1)
+CL = json.load(open(ROOT / "exp/census_long/census_long.json"))
+claim("longitudinal census: releases / repair+default selected size constant 38 since 0.36.2", [11, True],
+      [len(CL), all(v["sizes"]["rep_def"] == 38 for k, v in CL.items() if k != "0.35.1")])
+claim("longitudinal census: fcntl uncaptured under repair+default in every release", True, all("fcntl" in v["uncaptured"]["rep_def"] for v in CL.values()))
+claim("longitudinal census: setreuid first state-writing (and uncaptured under repair) in 0.39.2", ["0.39.2"],
+      [k for k in CL if "setreuid" in CL[k]["uncaptured"]["rep_def"]][:1])
+claim("longitudinal census: state-writing live syscall events 0.35.1 -> 0.45.2", [45, 50], [CL["0.35.1"]["n_state_writing"], CL["0.45.2"]["n_state_writing"]])
+PV = json.load(open(ROOT / "exp/prevalence/summary.json"))
+claim("public configs: results / non-vendor repos / with YAML block / repair true / custom_set w/o repair / text-only repair",
+      [479, 215, 78, 7, 1, 2], [PV["search_results"], PV["repositories_non_vendor"], PV["repositories_with_yaml_base_syscalls_block"],
+                                PV["repos_repair_true"], PV["repos_custom_set_without_repair"], PV["repos_repair_true_text_only"]])
+c2 = [l.split("\t") for l in open(ROOT / "exp/cost2/cost2.tsv").read().split("\n") if l]
+med = {c: _st.median(int(r[2]) for r in c2 if r[1] == c) for c in ("E1", "E4", "E8")}
+d84 = _st.median(int([r for r in c2 if r[0] == k and r[1] == "E8"][0][2]) - int([r for r in c2 if r[0] == k and r[1] == "E4"][0][2]) for k in map(str, range(1, 9)))
+claim("COST2 medians E1/E4/E8 (ticks) and paired E8-E4 median", [73.0, 66.5, 73.5, 2.5], [med["E1"], med["E4"], med["E8"], d84])
+claim("percentages: E3 20.5, E4 12.3, min program E4 4.8 (edit), max E3 42.0 (shell), max E4 32.7", [20.5, 12.3, 4.8, 42.0, 32.7],
+      [round(100 * 503 / 2459, 1), round(100 * 306 / 2485, 1),
+       round(100 * min(a / b for a, b in FIG2["E4"]), 1), round(100 * max(a / b for a, b in FIG2["E3"]), 1), round(100 * max(a / b for a, b in FIG2["E4"]), 1)])
+claim("COST2: repair saving vs default ~9% and no-monitor wall range", [8.9, 6.21, 7.27],
+      [round(100 * (med["E1"] - med["E4"]) / med["E1"], 1), min(float(r[3]) for r in c2 if r[1] == "none"), max(float(r[3]) for r in c2 if r[1] == "none")])
+claim("attribution E4 r1 total non-correct (six programs)", 206, sum(att.values()))
+# --- 11. paired reference sensitivity (independent recomputation from raw Falco records) -------------------
+_tr = defaultdict(dict) if "defaultdict" in dir() else None
+from collections import defaultdict as _dd
+_tr = _dd(dict)
+for line in open(ROOT / "exp/config/runs/r1/E1/grid_truth.tsv"):
+    q = line.rstrip("\n").split("\t"); _tr[q[0]][q[1]] = q
+_A, _, _ = load_falco(str(ROOT / "exp/config/runs/r1/E1/falco.out.gz")); _B, _, _ = load_falco(str(ROOT / "exp/config/runs/r1/E4/falco.out.gz"))
+_g = _dd(Counter); _n = Counter(); _seq = []
+for k, v in _tr.items():
+    fld = "gid" if k.startswith("gid") else "uid"
+    failed = v["post"][7] != "0"; changed = (not failed) and v["mid"][3] != v["post"][3]
+    grp = "failed" if failed else ("changed" if changed else "unchanged"); _n[grp] += 1
+    sv = {t: sum((_A[f"{k}_{vw}"][fld] == int(v[vw][ti])) - (_B[f"{k}_{vw}"][fld] == int(v[vw][ti])) for vw in ("mid", "post"))
+          for ti, t in ((2, "real"), (3, "eff"), (4, "saved"))}
+    for t in sv: _g[grp][t] += sv[t]
+    _seq.append(sv)
+claim("paired E1-E4: sequences changed/unchanged/failed", [1824, 1942, 716], [_n["changed"], _n["unchanged"], _n["failed"]])
+claim("paired E1-E4 margins real/eff/saved: changed, unchanged, all", [[0, 344, 308], [-72, -192, -156], [-72, 152, 152]],
+      [[_g["changed"][t] for t in ("real", "eff", "saved")], [_g["unchanged"][t] for t in ("real", "eff", "saved")],
+       [sum(_g[x][t] for x in _g) for t in ("real", "eff", "saved")]])
+claim("paired E1-E4 range with per-sequence coordinate", [-228, 284], [sum(min(s.values()) for s in _seq), sum(max(s.values()) for s in _seq)])
+_ia = _ib = 0
+for k, v in _tr.items():
+    fld = "gid" if k.startswith("gid") else "uid"
+    for vw in ("mid", "post"):
+        xs = [int(v[vw][i]) for i in (2, 3, 4)]; a = _A[f"{k}_{vw}"][fld]; b = _B[f"{k}_{vw}"][fld]
+        _ia += all(a == x and b != x for x in xs); _ib += all(b == x and a != x for x in xs)
+claim("paired E1-E4 invariant one-sided agreements", [96, 60], [_ia, _ib])
+_drops = sorted((s["eff"] - min(s.values()) for s in _seq), reverse=True); _lead = sum(s["eff"] for s in _seq); _m = _acc = 0
+while _acc < _lead: _acc += _drops[_m]; _m += 1
+claim("paired E1-E4 conventions to erase lead / successful sequences / changed share %", [76, 3766, 48.43],
+      [_m, _n["changed"] + _n["unchanged"], round(100 * _n["changed"] / (_n["changed"] + _n["unchanged"]), 2)])
+
 fails = [r for r in results if not r[1]]
 for cid, ok, e, c in results:
     print(("PASS " if ok else "FAIL ") + cid + (f"  expected={e} computed={c}" if not ok else ""))

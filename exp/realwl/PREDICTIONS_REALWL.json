@@ -1,0 +1,122 @@
+{
+ "E0|archive": {
+  "correct": 224,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|build": {
+  "correct": 541,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|git": {
+  "correct": 488,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|python": {
+  "correct": 170,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|shell": {
+  "correct": 205,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E0|text": {
+  "correct": 109,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E3|archive": {
+  "correct": 177,
+  "stale": 13,
+  "unknown": 34
+ },
+ "E3|build": {
+  "correct": 505,
+  "stale": 0,
+  "unknown": 36
+ },
+ "E3|git": {
+  "correct": 427,
+  "stale": 3,
+  "unknown": 58
+ },
+ "E3|python": {
+  "correct": 152,
+  "stale": 2,
+  "unknown": 16
+ },
+ "E3|shell": {
+  "correct": 119,
+  "stale": 6,
+  "unknown": 80
+ },
+ "E3|text": {
+  "correct": 78,
+  "stale": 9,
+  "unknown": 22
+ },
+ "E4|archive": {
+  "correct": 212,
+  "stale": 2,
+  "unknown": 10
+ },
+ "E4|build": {
+  "correct": 513,
+  "stale": 8,
+  "unknown": 20
+ },
+ "E4|git": {
+  "correct": 438,
+  "stale": 8,
+  "unknown": 42
+ },
+ "E4|python": {
+  "correct": 161,
+  "stale": 2,
+  "unknown": 7
+ },
+ "E4|shell": {
+  "correct": 138,
+  "stale": 2,
+  "unknown": 65
+ },
+ "E4|text": {
+  "correct": 101,
+  "stale": 2,
+  "unknown": 6
+ },
+ "E6|archive": {
+  "correct": 224,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|build": {
+  "correct": 541,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|git": {
+  "correct": 488,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|python": {
+  "correct": 170,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|shell": {
+  "correct": 205,
+  "stale": 0,
+  "unknown": 0
+ },
+ "E6|text": {
+  "correct": 109,
+  "stale": 0,
+  "unknown": 0
+ }
+}
