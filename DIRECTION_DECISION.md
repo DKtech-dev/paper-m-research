@@ -37,7 +37,7 @@ agreement, and declare the reference ID.
    - Ground truth: strace -y. Predictions: replay of each program's own kernel trace through a model of
      libsinsp's descriptor table (fdsim.py), committed before any run.
 2. **The model's one failure, investigated rather than explained away.**
-   - The pre-registered model was exact in 20 of 24 cells.
+   - The pre-registered model met its 99% criterion in 20 of 24 cells and was exact in 18.
    - The 4 failing cells share one unmodelled mechanism: `openat(dirfd)` with a dirfd unknown to the
      engine.
    - The extension (fdsim_v2.py) was pre-registered and tested out of sample on 5 new workloads (PREREG-W2).
@@ -52,3 +52,20 @@ agreement, and declare the reference ID.
    - Neither studies configuration-induced reconstruction errors.
 
 See NOVELTY_ASSESSMENT.md and journal/REJECTION_RISK_REGISTER.md for the outcome.
+
+## Update after the in-project adversarial reviews (same day)
+- **What the first review found.** PREREG-W/W2 had traced each program's setup step, including a tooling `rm`
+  wrapper, which inflated their rates.
+- **What we did.** We designed and ran PREREG-W3: setup outside the trace, a clean environment, four
+  configurations observing the same executions, an open-event probe, 15 programs (4 of them on third-party code
+  paths), and naive baselines.
+- **Clean results.**
+  - E4 (repair + default rules) misnamed 1.5% of closed files, concentrated in shell scripts (38%) and
+    directory-walking tools.
+  - E3 misnamed 3.2%; E1 and E8 misnamed none.
+  - Every prediction was exact.
+- **Changes to the manuscript.** It was refocused on these results, and the paired-reference analysis was moved
+  to the supplement.
+
+The direction decision stands. The claimed effect is smaller and more precisely located than in the
+first draft, and is now better supported.

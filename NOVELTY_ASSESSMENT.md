@@ -18,7 +18,7 @@ monitor.
 | Shadow state in userspace can drift from the kernel | Garfinkel, NDSS 2003; Datadog Workload Protection lessons (Fournier, Jan 2026): a missed exec can leave a PID-indexed cache with outdated metadata | **Not novel.** Cite both. Our cause differs: the configuration excludes events by design, with no loss or drop. |
 | Documented capture configurations change the reported identity, capabilities and descriptor names of the same kernel behaviour | Falco issue #2433 ("which syscalls are truly needed … remains open"); Falco tuning docs claim `repair` "ensures … state engine integrity" | **Novel as a measured, predicted result.** The issue raises the question without answering it. Nothing located measures it. |
 | Exact per-view and per-descriptor prediction from source semantics and the program's own trace | Provenance and EDR telemetry fidelity studies (Liu et al., NDSS PRISM 2026; Houssel et al., arXiv/ISC 2026; ProvMark 2019) evaluate expressiveness or precision, not field values per configuration | **Novel in this setting.** The method (trace replay through a handler-level model) is simple; its value is that it is checkable and was confirmed out of sample. |
-| Ordinary programs are affected (build, git, shell, archive, python, text, fileops, perl, edit, makerec, zip) | none located | **Novel evidence.** Limits: one kernel, one sandbox, hand-picked ordinary workloads, and no deployment frequencies. |
+| Ordinary programs are affected; final clean study PREREG-W3: 15 programs, same-run pairing, setup excluded | none located | **Novel evidence.** Under repair with default rules 1.5% of closed files are misnamed, 38% in a bash script; E1 and E8 misname none. Limits: one kernel, one sandbox, author-chosen programs, no deployment frequencies. |
 | Exec-time credential snapshots in Tetragon | Tetragon docs; Goni (TTB manuscript, 2026) shows it live | **Not novel.** Our per-view quantification is confirmatory. |
 | Tracee's context UID is the real UID | Tracee source | **Not novel as a fact.** Its consequence for cross-tool rule portability is a modest observation. |
 | Observer-theoretic decomposition (observability-limited vs reconstruction defect), information monotonicity, non-monotonicity for fixed estimators | Özveren & Willsky 1990; Stoller et al. RV 2011; Cimatti et al. RV 2019; Kauffman et al. STTT 2021 | **Not novel mathematics.** Retained as a diagnostic framework, and the paper says so. |
@@ -30,11 +30,17 @@ That is the strongest attack. The answer the evidence now supports:
 - **Design-level, not a single bug.** The phenomenon follows from a design (rule-driven capture plus userspace
   reconstruction) and from documented options.
 - **Predictable, and the prediction was tested.** It is predictable from source per descriptor on real
-  programs; the predictions were pre-registered and the one failure was diagnosed and then confirmed out of
-  sample.
+  programs (exact in all 120 cells of the final study, with predictions committed beforehand); the earlier
+  model failure was diagnosed, and the fix was confirmed.
 - **Long-lived.** It persists across 3.5 years of releases (longitudinal census).
 - **Used in practice.** About 9% of public configurations with an explicit `base_syscalls` block enable
   `repair`.
 
 Residual risk: only one monitor shows configuration dependence. The design-space table explains why the
 other studied architectures do not show it, which limits the claim's generality honestly.
+
+## Added after review: a theory-derived contribution
+Theorem 1 classifies stale and malformed names as failures to abstain: the reported field is not determined by
+the observed history. This yields a parser fix with no capture cost, which is to report unknown. In the model
+this removes all stale names under E4. We found no prior statement of this design rule for monitors. It is a
+modest but genuine use of the theory.
