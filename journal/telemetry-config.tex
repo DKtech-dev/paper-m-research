@@ -23,7 +23,7 @@
 \title{Configuration-Dependent Telemetry: How Rule Selection Changes What Runtime Security Monitors Report About Processes}
 \author{[Author name and affiliation to be completed by the author]}
 \begin{abstract}
-Runtime security monitors such as Falco rebuild each process's identity, capabilities and open files from captured kernel events, selected by the loaded rules and a built-in state set. We show that this makes the correctness of security telemetry a property of the configuration. On Falco 0.45.2, source-derived predictions matched all 53,784 identity reports per kernel across six documented configurations and three Linux kernels. We also ran eleven ordinary programs: builds, version control, shell, Perl and Python scripts, archiving and text processing. On these programs the vendor-recommended \texttt{repair} setting misnamed 20.5\% of closed file descriptors, and 12.3\% with the shipped default rules loaded. The default setting misnamed none. To predict these errors, we replayed each program's own kernel trace through a model of the engine's descriptor table. The pre-registered model agreed exactly in 18 of 24 cells. Adding the one mechanism it missed made the model exact in all 40 cells of five new programs. Uncaptured \texttt{fcntl} explains 205 of 206 errors under \texttt{repair} with default rules. Adding \texttt{fcntl} and \texttt{creat} removed every measured error at about the default configuration's CPU cost. Across eleven releases since 2023, the hand-maintained \texttt{repair} list never covered every state-changing call that its own parsers handle. Seven of 78 public repositories with an explicit setting enable it. Which configuration agrees more often also depends on the reference identity: switching from effective to real IDs reverses the ranking, yet 96 and 60 one-sided advantages persist. 
+Runtime security monitors such as Falco rebuild each process's identity, capabilities and open files from captured kernel events, selected by the loaded rules and a built-in state set. We show that this makes the correctness of security telemetry a property of the configuration. On Falco 0.45.2, source-derived predictions matched all 53,784 identity reports per kernel across six documented configurations and three Linux kernels. We then had four configurations watch the same executions of fifteen ordinary programs, with kernel ground truth for every descriptor. With the shipped rules, the default base set misnamed no file. The vendor-recommended \texttt{repair} setting misnamed 1.5\% of closed files overall, but 38\% in a bash script, and built malformed names at open for directory-walking tools. Without the shipped rules, \texttt{repair} misnamed 3.2\%. A model that replays each program's kernel trace through the engine's descriptor table predicted every misnamed file in advance. Almost all errors come from one uncaptured call, \texttt{fcntl}, which shells and core utilities use to duplicate descriptors. Adding \texttt{fcntl} and \texttt{creat} removed every error; on our workload the remedy cost about as much CPU as the default, which leaves little of \texttt{repair}'s saving. The observer-theoretic view also identifies a capture-free parser fix: report unknown instead of a stale name. Across eleven releases since 2023, the \texttt{repair} and default state lists have never covered every state-changing call their own parsers handle. Seven of 78 public repositories with an explicit setting enable \texttt{repair}.
 \end{abstract}
 \begin{keyword}
 Runtime security monitoring \sep eBPF \sep telemetry integrity \sep Linux credentials \sep Falco \sep state estimation
@@ -46,9 +46,9 @@ Our contributions are:
 \item \emph{Per-value prediction on synthetic and real workloads.}
   \begin{itemize}
   \item Locally committed predictions of 53,784 identity reports per kernel matched on three kernels.
-  \item A trace-replay model of the engine's descriptor table predicts Falco's report at every close in real programs, including an out-of-sample test on five programs written after the model was revised (Section~\ref{sec:realwl}).
+  \item A trace-replay model of the engine's descriptor table predicts Falco's report at every close in real programs, with predictions fixed before the runs and four configurations observing the same executions (Section~\ref{sec:realwl}).
   \end{itemize}
-\item \emph{Measurement on ordinary programs.} Under \texttt{repair}, every one of eleven programs had misnamed descriptors. One uncaptured call (\texttt{fcntl}), used routinely by shells and core utilities to save and duplicate descriptors, explains almost all of them.
+\item \emph{Measurement on ordinary programs.} With the shipped rules, \texttt{repair} misnamed 1.5\% of closed files across fifteen programs, concentrated in shell scripts (38\%) and directory-walking tools. One uncaptured call (\texttt{fcntl}), used by shells and core utilities to duplicate descriptors, explains almost all of the errors.
 \item \emph{Remedies with measured cost.}
   \begin{itemize}
   \item A configuration derived from a static census of the engine's state handlers (E6).
@@ -57,7 +57,7 @@ Our contributions are:
   Both removed every configuration-induced error we measured. E8 costs about as much CPU as the default.
 \item \emph{Persistence and use.}
   \begin{itemize}
-  \item A census over eleven releases shows that the hand-maintained \texttt{repair} list has lagged the parsers it serves since its introduction.
+  \item A census over eleven releases shows that the separately maintained state lists have never covered every state-changing call their parsers handle.
   \item Public configurations show that the setting is used.
   \end{itemize}
 \item \emph{Paired evaluation.}
@@ -119,22 +119,37 @@ The workload classes are:
 \end{itemize}
 
 \subsection{Ordinary programs and trace replay}\label{sec:realwl-method}
-The harness exercises chosen transitions. To see what happens in ordinary programs, we ran eleven offline workloads:
+The harness exercises chosen transitions. To see what happens in ordinary programs, we ran fifteen offline programs:
 \begin{itemize}
-\item \emph{First set}: a make/gcc build, a git repository lifecycle, an administrator-style bash script, tar/gzip/sha256sum archiving, a Python script with subprocess redirection, and coreutils text processing.
-\item \emph{Second set}: copy/move/link/find/diff file operations, a Perl script, in-place editing with \texttt{sed -i}/\texttt{sort -o}/\texttt{patch}, a recursive make, and zip/unzip. This set was written later and used only for out-of-sample tests.
+\item a make/gcc build, a git repository lifecycle, an administrator-style bash script, tar/gzip/sha256sum archiving, a Python script with subprocess redirection, and coreutils text processing;
+\item copy/move/link/find/diff file operations, a Perl script, in-place editing (\texttt{sed -i}, \texttt{sort -o}, \texttt{patch}), a recursive make, and zip/unzip;
+\item four standard commands whose descriptor handling is entirely third-party code: \texttt{python -m venv}, \texttt{python -m zipapp}, \texttt{python -m compileall} over a copy of pip's sources, and git's local clone, gc, fsck and archive.
 \end{itemize}
-Each workload ran under \texttt{strace -f -y}, whose decoration gives the kernel's own path for every descriptor at every \texttt{close}. A small launcher closed every inherited descriptor and reopened standard input, output and error with \texttt{open}. Both calls are captured in every configuration, so the engine's descriptor table at the start of each workload is known exactly. A probe rule naming only \texttt{close}, which every configuration already captures, reported Falco's \texttt{fd.name} at every close in the workload's session. Each probe was joined to the kernel trace by thread, descriptor number and occurrence. A \emph{confirmatory} close is one whose kernel object is a filesystem path. The close is a sampling point. For filesystem descriptors, no handler changes an entry's name between the call that last bound the descriptor and its close, so a name misreported at close was misreported for every event on that descriptor in between. Eight of the 25 shipped default rules condition on \texttt{fd.name}.
+Every program has an untraced \emph{prepare} step that creates its inputs. Only the program activity itself is measured, in a clean environment.
 
-The model (\texttt{fdsim}) replays the program's own trace through the libsinsp 0.26.1 descriptor-table handlers:
+\textbf{Ground truth.} The measured part ran under \texttt{strace -f -y}, which decorates every descriptor argument with the kernel's own path. A small launcher closed every inherited descriptor and reopened standard input, output and error with \texttt{open}. Both calls are captured in every configuration, so the engine's table at the start of each program is known exactly.
+
+\textbf{Same-run pairing.} Four Falco instances (E1, E3, E4 and E8, below) observed the same executions concurrently, so each close is compared across configurations within one run. Two probe rules, naming only calls that every configuration already captures, report Falco's \texttt{fd.name} at every \texttt{close} and at every \texttt{open}/\texttt{openat}/\texttt{openat2}. Probes are joined to the trace by thread, descriptor number and occurrence. A \emph{confirmatory} event is one whose kernel object is a filesystem path. For filesystem descriptors no handler changes an entry's name between the call that last bound the descriptor and its close, so a name misreported at close was misreported for every event on that descriptor in between. Eight of the 25 shipped default rules condition on \texttt{fd.name}.
+
+\textbf{Model.} The model (\texttt{fdsim}) replays the program's own trace through the libsinsp 0.26.1 descriptor-table handlers, applying only calls in the configuration's capture set:
 \begin{itemize}
-\item opens and other creating calls add or overwrite an entry;
+\item creating calls add or overwrite an entry;
 \item \texttt{dup}-family calls and \texttt{fcntl(F\_DUPFD)} copy an entry only if the source is known;
 \item \texttt{close} and \texttt{close\_range} remove entries;
 \item clones copy or share the table;
-\item a successful \texttt{execve} purges close-on-exec entries.
+\item a successful \texttt{execve} purges close-on-exec entries;
+\item a directory-relative \texttt{openat} on a directory descriptor unknown to the engine gets a malformed name.
 \end{itemize}
-Only calls in the configuration's capture set are applied. For each close the model predicts that the engine names the closed object (\emph{correct}), names another object (\emph{stale}), or has no entry (\emph{unknown}). Predictions of the counts were computed from Falco-free traces and committed with the model before any workload ran under Falco. Each configuration was run twice, in opposite orders.
+For each close it predicts that the engine names the closed object (\emph{correct}), names another object (\emph{stale}), or has no entry (\emph{unknown}). For each open it predicts a correct or malformed name.
+
+\textbf{Development history and baselines.} The model was developed in two earlier rounds, whose protocols are in the artifact.
+\begin{itemize}
+\item \emph{First round.} The pre-registered version lacked the directory-relative rule and failed its 99\% agreement criterion in 4 of 24 cells. The rule was added after that failure.
+\item \emph{Second round.} Five further programs confirmed the extended model.
+\item \emph{A flaw found later.} Both rounds also traced each program's setup step: deleting the previous tree, through an \texttt{rm} wrapper belonging to our tooling. An internal review found that this step caused most of their errors under E4.
+\item \emph{The study reported here.} It moves setup out of the measurement, adds same-run pairing, the open probe and the four third-party programs, and fixes the model, predictions and hypotheses beforehand.
+\end{itemize}
+We compare the model with two baselines: \emph{always correct}, and \emph{correct iff the call that last bound the descriptor was captured}.
 
 \subsection{Configurations and pre-registration}
 \begin{itemize}
@@ -154,7 +169,7 @@ Before any configuration run, we committed per-view predictions of the reported 
 The predictions encode Falco's source logic, so their agreement with measurement mainly tests whether that logic was read correctly. For identity, E0, E1 and E2 select the same set-ID calls, as do E3 and E4, so these pairs are equal by construction. Of the 8,964 views, 6,658 were predicted to differ between at least two configurations. Before the commit, exploratory runs on the 6.18 kernel had already measured the E0 grid and the K/P/X classes, and had shown that a rule naming \texttt{unshare} corrects the capabilities after it. Those results are not out of sample; E1--E6 as configured here and the other kernels were not measured before. Table~\ref{tab:dev} lists every deviation.
 
 \subsection{Platforms and controls}
-We used three kernels: 6.18.44 (cloud sandbox) and Ubuntu 6.8.0-147 and Debian 6.1.0-58 (disposable KVM guests). In the sandbox Falco needed a preload shim that raises one resource limit (locked memory); it does not touch events. We excluded runs with reported drops from validation. Marker completeness is checked separately. The claim checker recomputes 133 numerical claims from raw records and generates the figure data. Its expected values are entered by hand, and it reuses the project's scorers. A separate analysis compares structured fields with an independent recount from rendered reports. Both routes share the kernel records and test design.
+We used three kernels: 6.18.44 (cloud sandbox) and Ubuntu 6.8.0-147 and Debian 6.1.0-58 (disposable KVM guests). In the sandbox Falco needed a preload shim that raises one resource limit (locked memory); it does not touch events. We excluded runs with reported drops from validation. Marker completeness is checked separately. The claim checker recomputes 150 numerical claims from raw records and generates the figure data. Its expected values are entered by hand, and it reuses the project's scorers. A separate analysis compares structured fields with an independent recount from rendered reports. Both routes share the kernel records and test design.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -172,7 +187,7 @@ Audit & The first Ubuntu-guest run lost records under receiver backlog. The repe
 Versions & Run on an Ubuntu 6.8 guest under QEMU TCG emulation; pacing 4, 16 and 64\,ms per attempt. 0.40.0 prediction refuted; 0.41.3 runs all had drops.\\
 Ordinary tasks & The repair-versus-standard control was specified after the first ordinary-task trial was seen.\\
 Shell & The scorer first read Falco's ``0 drops'' summary as a drop; fixed to parse the count before outcomes were read.\\
-Programs & The pre-registered descriptor model failed its 99\% agreement criterion in 4 of 24 cells (git and archive under E3/E4). The model extension that explains them was written afterwards, so it was confirmed only on five new programs (and E8). In the first run, E0 ran before the workload directories existed, so its setup step closed fewer descriptors. The sandbox's command path contained an \texttt{rm} wrapper in every configuration alike.\\
+Programs & The pre-registered descriptor model failed its 99\% agreement criterion in 4 of 24 cells (git and archive under E3/E4). The model extension that explains them was written afterwards and then confirmed on five new programs. Both of the first two rounds traced each program's setup step, including an \texttt{rm} wrapper from our tooling, which inflated their error rates. The final study (Section~\ref{sec:realwl}) excludes setup and was specified before it ran. In the first run, E0 ran before the workload directories existed, so its setup step closed fewer descriptors. The sandbox's command path contained an \texttt{rm} wrapper in every configuration alike.\\
 Cost & The counterbalanced cost workload was lengthened (20 repetitions) before any cost run, for timer resolution.\\
 \bottomrule
 \end{tabular}
@@ -202,49 +217,14 @@ Under \texttt{repair} (E3, E4), \texttt{setreuid} and \texttt{setregid} are not 
 
 \textbf{Two-way changes.} E0 and E3 are not nested. Their effective-ID agreement table has 7,672 both correct, 344 E0 only, 192 E3 only and 756 neither. In separate runs with nested selected sets, moving from E5 to E0 gained 5,610 agreements and lost 360. Moving from E5 to E3 gained 5,486 and lost 388. These are matched observations across runs. They do not establish the premise of Theorem~\ref{thm:c3}.
 
-\subsection{When does one configuration agree more often?}
-\label{sec:sensitivity}
-We chose E1 and E4 for a secondary analysis because they hold the shipped rules fixed. The pair and basic contrasts were known when we fixed the sensitivity procedure. We retained all 15 pairs in the artifact. For view $i$ let $a_i,b_i$ be the respective reports and $x_i(t)$ the kernel value for coordinate $t$ (real, effective or saved). Define
-\[
- d_i(t)={\bf 1}\{a_i=x_i(t)\}-{\bf 1}\{b_i=x_i(t)\}.
-\]
-Both configurations face the same target. Choosing separate targets could reward two conflicting reports on a single view. The sum over 8,964 views measures the excess number of agreements. We use one census per build. The tables coincide across builds.
-
-\begin{table}[!htbp]
-\centering\footnotesize
-\caption{E1 minus E4 agreements. Each sequence contributes two views. The last column allows a separate common coordinate per sequence. Both endpoints are attainable.}\label{tab:sense}
-\begin{tabular}{lrrrrr}
-\toprule
-Sequences & $n$ & Real & Eff. & Saved & Range\\
-\midrule
-Changed & 1,824 & 0 & 344 & 308 & $[-36,344]$\\
-Unchanged & 1,942 & $-72$ & $-192$ & $-156$ & $[-192,-60]$\\
-Failed & 716 & 0 & 0 & 0 & $[0,0]$\\
-\midrule
-All & 4,482 & $-72$ & 152 & 152 & $[-228,284]$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{A reversal and an invariant.} E1 and E4 have the same paired effective counts as E0 and E3. All mid-view differences vanish for all three coordinates. A single common coordinate gives the three margins in Table~\ref{tab:sense}. Allowing separate conventions for users and groups yields extrema of $-72$ and $152$. Even allowing a different coordinate on each view, E1 alone agrees on 96 fixed views and E4 alone on 60. Neither preserves all agreements of the other. Here and below, varying the coordinate by sequence is a stress test of the comparison. It is not a proposed field definition.
-
-\textbf{How stable is the lead?} For sequence $j$ sum its two differences into $s_j(t)$. The sharp lower endpoint is $\sum_j\min_t s_j(t)$ since each minimizing choice is feasible independently. The upper endpoint follows by maximization. Changing 76 sequence conventions can erase the effective lead, and 77 can reverse it. Conversely, fixing 115 suitably chosen sequences to effective suffices to ensure a positive margin however the others are scored. No smaller such set exists (supplement). This is a hindsight certificate conditional on the specified references, not a sampling plan.
-
-\textbf{Workload transfer.} Among successful calls let $p$ denote the share that changed the effective ID. Holding both within-group distributions uniform, the effective margin per sequence is
-\[
- p\,344/1824-(1-p)\,192/1942.
-\]
-Its zero is $21888/63641$ (34.39\%), versus 48.43\% observed. Thus a shift of 14.04 percentage points suffices. The unchanged group favors E4 under every allowed sequence convention. The changed group has no such robust winner. Failed calls contribute zero here.
-
-If individual successful sequences can instead be reweighted, the smallest total variation distance to a tie is $76/3766$ (2.02\%). More generally, after allowing up to $m$ sequence conventions to change, the exact distance is $\max(76-m,0)/3766$ for this grid. This joint extension is exploratory. The supplement gives a lower bound and matching constructions. A claim of stability therefore needs to say which workload changes are allowed.
+\subsection{Which configuration agrees more often depends on the reference}\label{sec:paired}
+E1 and E4 load the same shipped rules, so the comparison isolates \texttt{repair}. Scored against the effective ID, E1 leads by 152 views: 344 views agree only under E1 and 192 only under E4. Scored against the real ID, the ranking reverses: E4 leads by 72. The reversal is mechanical. An uncaptured \texttt{setreuid} leaves the old value, and that value matches whichever ID the call did not change. Even with the reference chosen separately for each view, 96 views favour E1 and 60 favour E4 under every choice, so neither configuration preserves all of the other's agreements. These counts reflect the grid's composition, not deployment frequencies. The supplement gives the full paired analysis and its sensitivity to workload weights; those analyses are retrospective. For evaluators the lesson is to report the reference identity and both directions of changed agreement, not only a net count.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig1_config_matrix.pdf}
 \caption{Incoherent views by configuration (columns) and field (rows), regenerated from the raw records of the 6.18 kernel. E0--E5 are identical on kernels 6.1, 6.8 and 6.18, except the \texttt{creat} and \texttt{memfd\_create} rows, which, like E6, were measured on 6.18 only. The \texttt{cap\_effective} row is constant across configurations; see the text for its cause.}\label{fig:matrix}
 \end{figure}
-
-\textbf{External benchmark composition.} To check the influence of the grid's unequal numbers of argument combinations, we fixed an independent weighting source before extracting its counts. The Linux Test Project syscall inventory~\cite{ltp} has 26 matching entries across the six operations, excluding 16-bit variants. Giving each entry one vote for its operation and retaining uniform grid cases within each operation changes the effective lead from 3.39 to 6.59 agreements per 100 sequences, including failures. Equal operation weights give 5.86. All three favor E4 for real identity. Under the inventory shares alone the effective margin can range from $-42.31$ to $+42.31$ per 100 sequences. These sharp bounds weight each operation's minimum or maximum, attainable by concentrating its mass there. This external allocation supplies neither deployment frequencies nor independent monitor outcomes.
 
 \subsection{Rule content changes capability and descriptor state}
 Libsinsp sets full capabilities on \texttt{unshare(CLONE\_NEWUSER)}, but \texttt{unshare} is not in the default base set. After an exec as an unprivileged user, the capabilities reported after \texttt{unshare} differed from the kernel's in 20 of 20 trials in E0, E1, E3, E4 and E5. They matched in all 20 trials in E2, because the incubating ruleset contains a rule that names \texttt{unshare}. A rule that only names the call and never matches produced the same correction. The kernel value we compare with is the task's capability set inside the new user namespace, which is full but namespace-relative. Whether a rule should read it as host privilege is a question of rule semantics, which we do not settle.
@@ -274,39 +254,70 @@ R2 \texttt{cmd > file} & 0 & -- & -- & 20 & 0 & 20 & 0\\
 \end{table}
 
 \subsection{Ordinary programs}\label{sec:realwl}
-Every run of the real-program study was valid: zero reported drops, and every successful traced close was joined to exactly one probe report (about 2,000 closes per configuration for the first set and 830 for the second). Under the default configuration E0 and under E6, no confirmatory close was misnamed in any program. Under \texttt{repair} every program was affected (Fig.~\ref{fig:realwl}):
+Both runs were valid:
 \begin{itemize}
-\item E3: 503 of 2,459 confirmatory closes (20.5\%);
-\item E4, with the shipped default rules loaded: 306 of 2,485 (12.3\%);
-\item worst case, the administrator-style shell script: 86 of 205 under E3 and 67 under E4.
+\item zero reported drops in all four concurrent instances;
+\item every traced close and open (about 7,200 and 8,700 per run) joined in every configuration;
+\item every count in the second run equal to the first, apart from git's slightly varying denominators.
 \end{itemize}
-The second run, in reverse configuration order, reproduced every cell's count exactly.
+
+\textbf{How often names were wrong.} Under E1 (the default base set with the shipped rules) and under E8, no confirmatory close and no open was misnamed in any program (0 of 6,721 closes). The \texttt{repair} configurations misnamed:
+\begin{itemize}
+\item E3: 216 of 6,721 closes (3.2\%; 42 stale, 174 unknown);
+\item E4, with the shipped rules loaded: 103 (1.5\%; 8 stale, 95 unknown).
+\end{itemize}
+The errors are concentrated (Fig.~\ref{fig:realwl}):
+\begin{itemize}
+\item the bash script: 59 of its 157 closes under E4 (38\%);
+\item the file-operation program, whose fts-based \texttt{find} and \texttt{du} walk directories: 20 of 148 closes, plus 6 opens whose names Falco built as \texttt{<UNKNOWN>name};
+\item most other programs: at most a few, and five programs none under E4.
+\end{itemize}
+Per close, the pairing is one-sided. Every close was named correctly under E1, and E4 lost 103 of them; no close was correct only under E4.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig2_realwl.pdf}
-\caption{Share of closed filesystem descriptors that Falco misnamed (stale or unknown \texttt{fd.name}) in eleven ordinary programs, run~1. E0, E6 and E8 misnamed none. Starred programs form the out-of-sample set.}\label{fig:realwl}
+\caption{Share of closed filesystem descriptors that Falco misnamed (stale or unknown \texttt{fd.name}) in fifteen ordinary programs observed simultaneously by four configurations (run~1; run~2 identical). E1 and E8 misnamed none.}\label{fig:realwl}
 \end{figure}
 
-\textbf{Prediction.}
+\textbf{Prediction.} The pre-specified predictions matched Falco in every cell of both runs:
 \begin{itemize}
-\item \emph{Pre-registered model.} It agreed with Falco on every confirmatory close in 18 of 24 configuration--program cells, and on at least 99\% in 20.
-  \begin{itemize}
-  \item It failed the 99\% criterion for git and archive under E3/E4 (agreement 0.939--0.987), always by predicting fewer errors than Falco made.
-  \item All disagreements had one cause. The setup step's \texttt{rm -rf} walks directories with \texttt{openat(dirfd, name)}, where \texttt{dirfd} comes from \texttt{fcntl(F\_DUPFD\_CLOEXEC)}, which \texttt{repair} does not capture. The engine then builds the name from an unknown directory and reports \texttt{<UNKNOWN>name}.
-  \end{itemize}
-\item \emph{Extended model.} The model extended by this one rule reproduces all 13,796 confirmatory closes of both runs, but it was written after seeing them.
-\item \emph{Out-of-sample test.} We therefore committed its predictions for the five programs of the second set, then ran them. The extended model agreed with Falco on every confirmatory close in all 40 cells (two runs), and the misnamed counts equalled the committed predictions exactly.
+\item closes: all 60 program--configuration cells, each close classified exactly;
+\item opens: every malformed open predicted;
+\item counts: every cell's misnamed count equal to the committed prediction.
 \end{itemize}
+The comparison with the simple baselines keeps this in proportion:
+\begin{itemize}
+\item \emph{always correct} agrees on 6,618 of 6,721 E4 closes;
+\item \emph{lost iff last bound by an uncaptured call} agrees on 6,713;
+\item the model agrees on all 6,721.
+\end{itemize}
+Most of the effect is therefore one simple rule. The model's contribution is the stale names and the directory-relative cases, which the simple rule misses and which are the misleading ones.
 
-\textbf{Mechanism.} Tracing each misnamed close back to the call that last bound its descriptor number shows what ordinary programs do that \texttt{repair} misses. Under E4, in the first six programs:
+\textbf{Mechanism.} Under E4, 94 of the 103 errors come directly from uncaptured \texttt{fcntl} duplication:
 \begin{itemize}
-\item 149 of 206 errors come directly from an uncaptured \texttt{fcntl} duplication: bash saving a descriptor with \texttt{F\_DUPFD} before a redirection, and core utilities with \texttt{F\_DUPFD\_CLOEXEC};
-\item 24 come from a captured \texttt{dup2} whose source the engine never saw (restoring a saved descriptor), which leaves a \emph{stale} name;
-\item 32 come from directory-relative opens;
-\item 1 comes from \texttt{creat}.
+\item bash, tar and Python child processes use \texttt{F\_DUPFD}; bash does so to save a descriptor before a redirection;
+\item \texttt{find}, \texttt{du} and Python use \texttt{F\_DUPFD\_CLOEXEC}.
 \end{itemize}
-For example, when bash undoes a \texttt{2>/dev/null} redirection, the engine keeps naming standard error \texttt{/dev/null}. Later closes of the real log file were reported as \texttt{/dev/null}, and in the git and build programs standard output was reported as a repository file or the \texttt{Makefile}.
+The remaining nine:
+\begin{itemize}
+\item 6 directory-relative opens on directory descriptors that fts obtained the same way;
+\item 2 stale names after a captured \texttt{dup2} from such a source;
+\item 1 from \texttt{creat}.
+\end{itemize}
+Model counterfactuals confirm the attribution:
+\begin{itemize}
+\item E4 plus \texttt{fcntl} alone leaves 1 error and no malformed open;
+\item E4 plus \texttt{creat} alone leaves 102.
+\end{itemize}
+In the earlier rounds, which also traced the setup step, the same mechanism produced stale names visible at close. For example, when bash undid a \texttt{2>/dev/null} redirection, the engine kept naming standard error \texttt{/dev/null}.
+
+\textbf{What the model says about the stale names.}
+\begin{itemize}
+\item \emph{The diagnosis.} Theorem~\ref{thm:det} classifies these errors. After an uncaptured duplication, the name of the target descriptor is not determined by what the engine observed. The best any reconstruction can do is to report that it does not know. Falco instead keeps the previous entry, or builds a name from an unknown directory. Both are failures to abstain.
+\item \emph{A parser-side fix with no capture cost.} When the source of a duplication or the directory of a relative open is unknown, report the target as unknown.
+\item \emph{What it would achieve (model, not measured).} Under E4 this would turn every stale or malformed name into an explicit unknown: 0 stale instead of 8. Under E3, 36 stale names would remain, because there even the \texttt{dup2} is uncaptured and the engine has no signal.
+\end{itemize}
 
 \subsection{Controlled checks}
 \textbf{Shell redirection (pre-registered).} The descriptor classes call \texttt{dup2} directly. Ordinary programs often receive files through shell redirection instead, so we pre-registered a test of it on the 6.18 kernel. In each trial a shell opened a file, moved it onto standard input or output with \texttt{dup2}, and exec'd the \texttt{flock} utility, which locked that descriptor. All 15 predicted cells matched, and every run was free of drops (Table~\ref{tab:cls}, R0--R2). Under \texttt{repair} with harness rules (E3) and under E5, the probe reported the name of the redirected input descriptor as \texttt{/dev/null}, the descriptor the shell had inherited, in 20 of 20 trials. The redirected output had an empty name in 20 of 20 trials. With the default ruleset loaded (E4), or under E6, every trial was correct.
@@ -318,7 +329,7 @@ E6 matched the recorded predictions on one kernel. Its identity views equal E0's
 
 In the real-program study, E6 misnamed no descriptor in any program.
 
-E6 adds 32 calls. For the realistic \texttt{repair} deployment the attribution suggests a far smaller change. E8 adds only \texttt{fcntl} and \texttt{creat} to E4, and its committed prediction was zero errors in all eleven programs. E8 misnamed no confirmatory close in any of 22 program runs. E8 does not address identity after \texttt{setreuid} or capabilities after \texttt{unshare}; the census lists the calls those need.
+E6 adds 32 calls. For the realistic \texttt{repair} deployment, the attribution in the earlier rounds suggested a far smaller change: E8, which adds only \texttt{fcntl} and \texttt{creat} to E4. Its committed prediction was zero errors in every program. E8 misnamed nothing in the 22 program runs of the earlier rounds, and nothing in either run of the study above. E8 does not address identity after \texttt{setreuid}, capabilities after \texttt{unshare}, or \texttt{memfd\_create} descriptors; the census lists the calls those need, and E8 was not run on the harness grid.
 
 \textbf{Cost.} A pre-specified estimate used an event-heavy ordinary workload: repeated builds, shell scripts, archiving and git, plus 15,000 redirections. It ran eight rounds in two counterbalanced Latin squares over no monitor, E1 (default rules and base set), E4 and E8. Median Falco CPU time was:
 \begin{itemize}
@@ -326,7 +337,7 @@ E6 adds 32 calls. For the realistic \texttt{repair} deployment the attribution s
 \item 0.735\,s under E8 (paired median difference 25\,ms);
 \item 0.73\,s under E1.
 \end{itemize}
-Workload wall time stayed within the no-monitor range (6.21--7.27\,s). On this workload \texttt{repair} saved about 9\% of Falco's CPU time, while misnaming 4.8--33\% of descriptors in the programs above under E4; E8 restores correctness at about the default's cost. An earlier three-round check with a fixed order gave similar small differences for E0, E3 and E6. One VM and one workload mix do not establish deployment costs.
+Median wall times were 6.64\,s without a monitor and 6.81--7.12\,s with one. Individual rounds overlapped, from 6.21 to 7.58\,s. Two limits apply. We measured only Falco's userspace CPU, not the in-kernel probe time charged to the traced processes. Eight rounds at 10\,ms resolution support no equivalence claim. Within those limits, \texttt{repair} saved about 9\% of Falco's CPU on this workload, and E8 gives most of that saving back. Operators who do not need the saving should keep the default base set, which misnamed nothing here. Operators who do need it should add \texttt{fcntl} and \texttt{creat}. An earlier three-round check with a fixed order gave similar small differences for E0, E3 and E6. One VM and one workload mix do not establish deployment costs.
 
 \subsection{Other monitor architectures}
 \begin{table}[!htbp]
@@ -359,12 +370,12 @@ All 16 aggregate predictions matched on the Ubuntu and Debian guests, with 8,964
 \subsection{Persistence across releases}
 We repeated the census for eleven Falco releases from 0.35.1 (libs 0.11.3, the first with \texttt{repair}) to 0.45.2 (libs 0.26.1). Each release used its own parser source and its own dry-run capture sets.
 \begin{itemize}
-\item With the release's shipped default rules and \texttt{repair}, every release leaves \texttt{fcntl}, \texttt{unshare} and \texttt{setns} uncaptured.
-\item From 0.36.2 on, \texttt{creat} and \texttt{memfd\_create} are uncaptured as well.
-\item The \texttt{repair} selection itself has stayed at 22 syscalls with the census rule, while the state-writing events grew from 45 to 50.
-\item Libs 0.18 added parsers for \texttt{setreuid} and \texttt{setregid} (Falco 0.39.2), but the \texttt{repair} list never gained them.
+\item \texttt{repair} with the shipped default rules: every release leaves \texttt{fcntl}, \texttt{unshare} and \texttt{setns} uncaptured. These calls were never in the list.
+\item From 0.36.2, \texttt{creat} and \texttt{memfd\_create} are also uncaptured, because the shipped ruleset stopped naming them (the selected set fell from 50 to 38).
+\item The only drift between parsers and list: libs 0.18 added parsers for \texttt{setreuid} and \texttt{setregid} (Falco 0.39.2), but the list, unchanged at 22 selected syscalls with our census rule, never gained them.
+\item The default base set has gaps of its own in every release. It leaves \texttt{unshare}, \texttt{setns}, \texttt{bpf}, \texttt{getcwd} and \texttt{getrlimit} uncaptured, which is why capabilities after \texttt{unshare} were wrong even in E0 and E1.
 \end{itemize}
-A hand-maintained list has thus drifted from the handlers it serves. Deriving the list from the handlers, as the census does, would prevent this.
+Both lists are maintained separately from the handlers they serve. A census that derives them from the handlers would catch all of these cases. Its static matching yields candidates that still need testing.
 
 \subsection{Versions}
 On both guests, Falco 0.43.0 and 0.44.1 reproduced the 408/540 identity mismatches. For Falco 0.40.0 we had predicted 0/0, because its parser ignored $-1$ arguments; we observed 158/270, refuting the prediction. In libs 0.20.0 and 0.21.0 the \texttt{setreuid}/\texttt{setregid} handlers read exit parameter~1, which the event table defines as the real ID. Modelling that rule reproduces 158/270 and every one of the 4,482 post-call values. In libs 0.22.0 the handler switched to the effective-ID parameter, and the $-1$ guard disappeared.
@@ -401,7 +412,7 @@ Datadog agent & yes~\cite{fournier} & read at hook; cache resync~\cite{datadog} 
 
 \textbf{What to change.}
 \begin{enumerate}
-\item Derive the state set from the parser: any handler that writes thread or descriptor state should make its event state-modifying. The longitudinal census shows how a hand-maintained list drifts.
+\item Derive the state set from the parser: any handler that writes thread or descriptor state should make its event state-modifying. The longitudinal census shows how separately maintained lists miss calls.
 \item Until then, add \texttt{fcntl} and \texttt{creat} to \texttt{repair} (E8), and correct the documentation that calls \texttt{repair} integrity-preserving and \texttt{custom\_set} additive.
 \item Test rulesets under the configuration in which they will run. Report the field's reference and both directions of changed agreement (below).
 \end{enumerate}
@@ -417,27 +428,28 @@ Datadog agent & yes~\cite{fournier} & read at hook; cache resync~\cite{datadog} 
 \item log reduction, which can destroy forensic evidence unless dependence is preserved~\cite{hossain,michael};
 \item provenance capture benchmarked for expressiveness~\cite{provmark}, and kernel telemetry options studied for overhead and robustness~\cite{houssel}.
 \end{itemize}
-Missed events are known to leave userspace process caches stale~\cite{datadog}; our cause differs, since a documented configuration excludes events without any loss. Commercial EDR telemetry has been found less precise than whole-system provenance for causal analysis~\cite{prism}. The Detection-Trust Boundary work audits policies whose decisions depend on stale or mutable anchors, such as exec-time credentials, and showed the Tetragon case live~\cite{ttb}. Related work also treats candidate labels in learning~\cite{cour}, ranking changes from erroneous test labels~\cite{northcutt} and worst-case expectations under distribution shifts~\cite{dro}. Here the recorded identities can all be correct simultaneously. What changes is the evaluator's question. We use established observer and optimization arguments to identify which paired conclusions survive that change, with source-derived predictions and measured Linux reports.
+Syscall monitors, Falco included, can be evaded by races between the monitor's reads and user memory~\cite{phantom,watson}; we consider no adversary. Provenance auditing has been systematized~\cite{inamsok}, and misconfiguration is a leading cause of failures in configurable systems~\cite{xuzhou,knobs}. Missed events are known to leave userspace process caches stale~\cite{datadog}; our cause differs, since a documented configuration excludes events without any loss. Commercial EDR telemetry has been found less precise than whole-system provenance for causal analysis~\cite{prism}. The Detection-Trust Boundary work audits policies whose decisions depend on stale or mutable anchors, such as exec-time credentials, and showed the Tetragon case live~\cite{ttb}. Related work also treats candidate labels in learning~\cite{cour}, ranking changes from erroneous test labels~\cite{northcutt} and worst-case expectations under distribution shifts~\cite{dro}. Here the recorded identities can all be correct simultaneously. What changes is the evaluator's question. We use established observer and optimization arguments to identify which paired conclusions survive that change, with source-derived predictions and measured Linux reports.
 
 \section{Threats to validity}
 \textbf{Construct.} Effective identity is a declared target. Real and saved IDs are alternative questions about the same kernel state. Filesystem identity, namespaces and access decisions require separate analyses. Tracee's real UID is evaluated as such. The supplementary sensitivity sets are finite and omit other conventions.
 
 \textbf{Internal.} The descriptor model is our reading of libsinsp's handlers. Its pre-registered version missed one mechanism, which we found, added and then tested only on programs written after the change. Exact agreement in 40 new cells and 22 E8 cells supports the model, but it could still miss mechanisms that these programs do not exercise. Cross-checking two report representations can reveal parsing errors but cannot detect a common upstream recording error. The baseline checks reuse scorers and archived outputs, including the static census and specification summaries. Tracee completeness relies on expected markers. The Tracee retest used a modified collection procedure. Known deviations appear in Table~\ref{tab:dev}.
 
-\textbf{External.} The harness exercises chosen transitions and says nothing about how often they occur in production. Only Falco had a sweep of configurations for reconstructed field values; the census idea may transfer to other rule-driven designs with userspace state, but we measured none. E6, E8, the descriptor-creation addendum, the shell test and the eleven programs ran on one kernel in one sandbox. The programs are ordinary but hand-chosen, and they ran under \texttt{strace}, which slows a program without changing the calls it makes. The probe observes descriptors only when they are closed, so descriptors released at exit or exec are not scored. Misnamed shares are therefore per-close rates for these programs, not deployment frequencies. The sandbox needed a resource-limit shim and the guests did not. The older releases tested did not load in our 6.18 environment, so versions were compared on the guests only. Ground truth comes from the kernel's interfaces as read by the test process; audit agreed on complete runs.
+\textbf{External.} The harness exercises chosen transitions and says nothing about how often they occur in production. Only Falco had a sweep of configurations for reconstructed field values; the census idea may transfer to other rule-driven designs with userspace state, but we measured none. E6, E8, the descriptor-creation addendum, the shell test and the fifteen programs ran on one kernel in one sandbox. The programs are ordinary but hand-chosen, and they ran under \texttt{strace}, which slows a program without changing the calls it makes. The probe observes descriptors only when they are closed, so descriptors released at exit or exec are not scored. Misnamed shares are therefore per-close rates for these programs, not deployment frequencies. The sandbox needed a resource-limit shim and the guests did not. The older releases tested did not load in our 6.18 environment, so versions were compared on the guests only. Ground truth comes from the kernel's interfaces as read by the test process; audit agreed on complete runs.
 
-\textbf{Conclusion.} Grid results are finite census counts; we make no inferential population claims. Repeated runs and kernels reproduce one design; they are not independent samples. The predictions were generated by the same author who ran the experiments, with AI assistance as declared below, and registered only in local version control. Exploratory work on one kernel informed the hypotheses (Table~\ref{tab:dev}). The reference and weighting analyses are retrospective. One version prediction failed and is reported as such.
+\textbf{Conclusion.} Grid results are finite census counts; we make no inferential population claims. Repeated runs and kernels reproduce one design; they are not independent samples. The predictions were generated by the same author who ran the experiments, with AI assistance as declared below, and were registered only in local version control. We call these protocols pre-registered only in that limited sense: they are locally time-stamped, self-asserted, and several were written and executed within hours of each other. An external timestamping service would strengthen future work. Exploratory work on one kernel informed the hypotheses (Table~\ref{tab:dev}). The reference and weighting analyses are retrospective. One version prediction failed and is reported as such.
 
 \section{Ethics and disclosure}
 All tests ran on owned or disposable systems and changed only the credentials and descriptors of their own processes. No evasion tooling was built. The project includes confidential coordinated-disclosure material. All distribution, including confidential reviewer access, requires explicit clearance for the relevant findings and author approval.
 \ifsubmission [Disclosure dates and status to be completed by the author at submission.]\fi
 
 \section{Conclusion}
+In a rule-driven monitor that rebuilds process state, the configuration decides what the monitor knows.
 \begin{itemize}
-\item \emph{Configuration dependence.} In a rule-driven monitor that rebuilds process state, the configuration decides what the monitor knows. On Falco, documented settings changed reported identities, capabilities and descriptor names for the same kernel behaviour. The vendor-recommended \texttt{repair} setting misnamed between 4.8\% and 42\% of closed descriptors in every ordinary program we ran.
-\item \emph{Prediction.} The errors are predictable from source per reported value and per descriptor, including on programs the model had never seen.
-\item \emph{Remedy.} They are almost entirely explained by one uncaptured call. Adding two syscalls removed all of them at about the default configuration's cost.
-\item \emph{Persistence.} The gap has persisted for three years because the state set is maintained by hand.
+\item \emph{What we found.} On Falco, documented settings changed the identities, capabilities and file names reported for the same kernel behaviour. The vendor-recommended \texttt{repair} setting misnamed files in ordinary programs, rarely in most, often in shell scripts.
+\item \emph{Prediction.} Every one of those errors was predicted from source before the runs.
+\item \emph{Remedy.} Almost all come from one uncaptured call. Two remedies exist: capturing it, at about the default's cost, or having the parser report unknown instead of a stale name.
+\item \emph{Persistence.} Gaps of this kind have persisted for three years, because the state lists are maintained separately from the parsers.
 \item \emph{Evaluation practice.} Comparisons between configurations should state the reference field and count both directions of change, because rankings can reverse with the reference.
 \end{itemize}
 
@@ -479,6 +491,11 @@ The research concept, core methodology, experimental design, and scientific dire
 \bibitem{audit} Linux Audit Project, \url{https://github.com/linux-audit/audit-userspace}.
 \bibitem{datadog} G. Fournier, ``Hardening eBPF for runtime security: Lessons from Datadog Workload Protection,'' Datadog engineering blog, Jan.\ 7, 2026, \url{https://www.datadoghq.com/blog/engineering/ebpf-workload-protection-lessons/}.
 \bibitem{prism} J. Liu, M. A. Inam, A. Goyal, D. Greenenwald, S. Chittal, A. Bates, ``How to effectively trace provenance on Windows endpoint detection \& response telemetry,'' in \emph{Proc.\ NDSS Workshop on Attack Provenance, Reasoning, and Investigation (PRISM)}, 2026, doi:10.14722/prism.2026.23012.
+\bibitem{phantom} R. Guo, J. Zeng, ``Phantom attack: Evading system call monitoring,'' DEF CON 29, 2021.
+\bibitem{watson} R. N. M. Watson, ``Exploiting concurrency vulnerabilities in system call wrappers,'' in \emph{Proc.\ USENIX WOOT}, 2007.
+\bibitem{inamsok} M. A. Inam, Y. Chen, A. Goyal, J. Liu, J. Mink, N. Michael, S. Gaur, A. Bates, W. U. Hassan, ``SoK: History is a vast early warning system: Auditing the provenance of system intrusions,'' in \emph{Proc.\ IEEE S\&P}, 2023.
+\bibitem{xuzhou} T. Xu, Y. Zhou, ``Systems approaches to tackling configuration errors: A survey,'' \emph{ACM Comput.\ Surv.}, 47(4), 2015.
+\bibitem{knobs} T. Xu, L. Jin, X. Fan, Y. Zhou, S. Pasupathy, R. Talwadker, ``Hey, you have given me too many knobs!: Understanding and dealing with over-designed configuration in system software,'' in \emph{Proc.\ ESEC/FSE}, 2015.
 \bibitem{z3} L. de Moura, N. Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{Proc.\ TACAS}, LNCS 4963, Springer, 2008, pp.~337--340.
 \end{thebibliography}
 \end{document}

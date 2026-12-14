@@ -1,0 +1,11 @@
+# PREREG-W3 probes (names only syscalls already captured in every configuration studied: close, open, openat, openat2)
+- rule: realwl close probe
+  desc: descriptor name at every close in the traced session
+  condition: evt.type = close and proc.sname = strace and proc.name != strace
+  output: "WLCLOSE tid=%thread.tid pid=%proc.pid fd=%fd.num name=%fd.name res=%evt.res"
+  priority: WARNING
+- rule: realwl open probe
+  desc: descriptor name at every open in the traced session
+  condition: evt.type in (open, openat, openat2) and proc.sname = strace and proc.name != strace
+  output: "WLOPEN tid=%thread.tid pid=%proc.pid fd=%fd.num name=%fd.name res=%evt.res"
+  priority: WARNING

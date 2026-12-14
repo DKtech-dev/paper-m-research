@@ -100,6 +100,47 @@ A clean copy of each archive passes; removing or duplicating a marker, altering 
 
 \clearpage
 \section{Paired sensitivity analysis}
+\subsection{Paired analysis moved from the article}
+
+We chose E1 and E4 for a secondary analysis because they hold the shipped rules fixed. The pair and basic contrasts were known when we fixed the sensitivity procedure. We retained all 15 pairs in the artifact. For view $i$ let $a_i,b_i$ be the respective reports and $x_i(t)$ the kernel value for coordinate $t$ (real, effective or saved). Define
+\[
+ d_i(t)={\bf 1}\{a_i=x_i(t)\}-{\bf 1}\{b_i=x_i(t)\}.
+\]
+Both configurations face the same target. Choosing separate targets could reward two conflicting reports on a single view. The sum over 8,964 views measures the excess number of agreements. We use one census per build. The tables coincide across builds.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{E1 minus E4 agreements. Each sequence contributes two views. The last column allows a separate common coordinate per sequence. Both endpoints are attainable.}\label{tab:sense}
+\begin{tabular}{lrrrrr}
+\toprule
+Sequences & $n$ & Real & Eff. & Saved & Range\\
+\midrule
+Changed & 1,824 & 0 & 344 & 308 & $[-36,344]$\\
+Unchanged & 1,942 & $-72$ & $-192$ & $-156$ & $[-192,-60]$\\
+Failed & 716 & 0 & 0 & 0 & $[0,0]$\\
+\midrule
+All & 4,482 & $-72$ & 152 & 152 & $[-228,284]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{A reversal and an invariant.} E1 and E4 have the same paired effective counts as E0 and E3. All mid-view differences vanish for all three coordinates. A single common coordinate gives the three margins in the table below. Allowing separate conventions for users and groups yields extrema of $-72$ and $152$. Even allowing a different coordinate on each view, E1 alone agrees on 96 fixed views and E4 alone on 60. Neither preserves all agreements of the other. Here and below, varying the coordinate by sequence is a stress test of the comparison. It is not a proposed field definition.
+
+\textbf{How stable is the lead?} For sequence $j$ sum its two differences into $s_j(t)$. The sharp lower endpoint is $\sum_j\min_t s_j(t)$ since each minimizing choice is feasible independently. The upper endpoint follows by maximization. Changing 76 sequence conventions can erase the effective lead, and 77 can reverse it. Conversely, fixing 115 suitably chosen sequences to effective suffices to ensure a positive margin however the others are scored. No smaller such set exists (below). This is a hindsight certificate conditional on the specified references, not a sampling plan.
+
+\textbf{Workload transfer.} Among successful calls let $p$ denote the share that changed the effective ID. Holding both within-group distributions uniform, the effective margin per sequence is
+\[
+ p\,344/1824-(1-p)\,192/1942.
+\]
+Its zero is $21888/63641$ (34.39\%), versus 48.43\% observed. Thus a shift of 14.04 percentage points suffices. The unchanged group favors E4 under every allowed sequence convention. The changed group has no such robust winner. Failed calls contribute zero here.
+
+If individual successful sequences can instead be reweighted, the smallest total variation distance to a tie is $76/3766$ (2.02\%). More generally, after allowing up to $m$ sequence conventions to change, the exact distance is $\max(76-m,0)/3766$ for this grid. This joint extension is exploratory. The supplement gives a lower bound and matching constructions. A claim of stability therefore needs to say which workload changes are allowed.
+
+
+
+\textbf{External benchmark composition.} To check the influence of the grid's unequal numbers of argument combinations, we fixed an independent weighting source before extracting its counts. The Linux Test Project syscall inventory (Linux Test Project, runtest/syscalls, release 20240930) has 26 matching entries across the six operations, excluding 16-bit variants. Giving each entry one vote for its operation and retaining uniform grid cases within each operation changes the effective lead from 3.39 to 6.59 agreements per 100 sequences, including failures. Equal operation weights give 5.86. All three favor E4 for real identity. Under the inventory shares alone the effective margin can range from $-42.31$ to $+42.31$ per 100 sequences. These sharp bounds weight each operation's minimum or maximum, attainable by concentrating its mass there. This external allocation supplies neither deployment frequencies nor independent monitor outcomes.
+
+
 \textbf{Design and information boundary.} Protocol 7d7c10a was recorded after the initial contrasts were known. The joint shift result below was developed after computing the marginal results. Both analyses are retrospective. Each sequence contributes its two measured views. Missing or duplicate expected observations invalidate this calculation. A coordinate choice applies to both configurations. It chooses a component of a recorded triple, never an arbitrary new value.
 
 \textbf{Extrema and budgets.} Let $s_j(t)$ be the sum of paired differences in block $j$ for coordinate $t$, and let $e$ denote effective identity. Blocks are whole sequences or, in the relaxed calculation, individual views. Orient the sign toward the effective leader and put
@@ -131,7 +172,9 @@ A denotes E0--E2 and B denotes E3--E4. Global extrema use one coordinate through
 
 \textbf{Verification.} Structured fields plus sorting and rendered text plus a bounded knapsack recurrence agree on all pairs and all three builds. The latter splits multiplicities into binary chunks and maximizes attainable concession at each exact selected count. Both consume the same recorded truth. Direct enumeration verified 3,654 unordered three-block score tables over $\{-1,0,1\}^3$, including impossible reversals. The artifact constructs 77 exact ties. These computational checks supplement the arguments above.
 
-\section{Real-program study (PREREG-W, PREREG-W2, PREREG-E8)}
+\section{Earlier real-program rounds (W, W2, E8)}
+The rates in this section include each program's setup step and are superseded by the final study; the model results stand.
+
 \textbf{Model rules (fdsim).} The model mirrors the libsinsp 0.26.1 handlers \texttt{parse\_dup\_exit}, \texttt{parse\_fcntl\_exit}, \texttt{parse\_close\_exit}, \texttt{parse\_close\_range\_exit}, the open, pipe and socket handlers, clone handling, and the execve close-on-exec purge. Only calls in the configuration's dry-run capture set are applied.
 \begin{itemize}
 \item A captured creating call adds or overwrites the entry at the returned descriptor.
@@ -226,5 +269,75 @@ Falco & libs & state & rep & rep+def & unc. & key uncaptured\\\midrule
   \item E8: 7.12\,s.
   \end{itemize}
 \end{itemize}
+
+
+\section{Final real-program study (PREREG-W3)}
+\textbf{Design.}
+\begin{itemize}
+\item \emph{Untraced setup.} Every program's setup ran in an untraced \emph{prepare} step. Only the program activity was traced, in a clean environment (\texttt{env -i}, standard command path).
+\item \emph{Same-run pairing.} Four Falco 0.45.2 instances (E1, E3, E4, E8) observed the same executions.
+\item \emph{Probes.} The rules named only \texttt{close}, \texttt{open}, \texttt{openat} and \texttt{openat2}, which all four configurations capture. Dry runs confirmed the selected sets: E1 73, E3 23, E4 38 and E8 40 syscalls.
+\item \emph{Committed beforehand.} The model (fdsim\_v2's rules plus an open-name prediction), the predictions and the hypotheses were committed before the runs.
+\end{itemize}
+\textbf{Validity.} Both runs had 0 drops in every instance, and every close and open was joined in every configuration.
+\textbf{Hypotheses.} All were met:
+\begin{itemize}
+\item H1: exact agreement in all 60 cells per run, for closes and opens;
+\item H2: E1 and E8 misnamed nothing;
+\item H3: every count equalled its prediction;
+\item H4: the model was never below either baseline and was strictly above both in two E4 cells.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\caption{Misnamed confirmatory closes, PREREG-W3 run 1 (run 2 identical except git's denominators). \textdagger\ third-party code paths.}
+\begin{tabular}{lrrrr}\toprule
+Program & E1 & E3 & E4 & E8\\\midrule
+build & 0 & 4/468 & 0/468 & 0\\
+git & 0 & 12/364 & 3/364 & 0\\
+shell & 0 & 68/157 & 59/157 & 0\\
+archive & 0 & 8/98 & 1/98 & 0\\
+python & 0 & 4/134 & 1/134 & 0\\
+text & 0 & 17/73 & 0/73 & 0\\
+fileops & 0 & 32/148 & 20/148 & 0\\
+perl & 0 & 5/45 & 2/45 & 0\\
+edit & 0 & 22/141 & 1/141 & 0\\
+makerec & 0 & 11/56 & 5/56 & 0\\
+zip & 0 & 6/66 & 0/66 & 0\\
+venv \textdagger & 0 & 19/2809 & 11/2809 & 0\\
+zipapp \textdagger & 0 & 2/181 & 0/181 & 0\\
+compileall \textdagger & 0 & 1/1175 & 0/1175 & 0\\
+gitlocal \textdagger & 0 & 5/806 & 0/806 & 0\\
+\midrule
+total & 0/6,721 & 216 (3.21\%) & 103 (1.53\%) & 0\\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Stale and unknown.} E3 has 42 stale and 174 unknown; E4 has 8 stale and 95 unknown. Six opens in the file-operation program received malformed names (\texttt{<UNKNOWN>name}) under both E3 and E4.
+
+\textbf{Baselines (E4).}
+\begin{itemize}
+\item Always correct: 6,618 of 6,721.
+\item Correct iff the last binding call was captured: 6,713.
+\item Model: 6,721.
+\end{itemize}
+
+\textbf{Pairing, E1 against E4.}
+\begin{itemize}
+\item correct under both: 6,618;
+\item correct under E1, stale under E4: 8;
+\item correct under E1, unknown under E4: 95;
+\item correct only under E4: none.
+\end{itemize}
+
+\textbf{Attribution and counterfactuals (E4).}
+\begin{itemize}
+\item Attribution: 94 errors come from uncaptured \texttt{fcntl} duplication, 6 from directory-relative opens, 2 from stale \texttt{dup2}, and 1 from \texttt{creat}.
+\item E4 plus \texttt{fcntl} leaves 1 error and no malformed open.
+\item E4 plus \texttt{creat} leaves 102 errors.
+\item E4 plus both (E8, also measured) leaves none.
+\end{itemize}
+
+\textbf{Abstain variant (model).} Reporting unknown whenever the source is unknown leaves no stale name under E4 and 36 under E3.
+
+\textbf{Earlier rounds.} The PREREG-W and PREREG-W2 rounds above traced each program's setup step, including a tooling \texttt{rm} wrapper. Their rates are superseded by this study; their model results stand.
 
 \end{document}

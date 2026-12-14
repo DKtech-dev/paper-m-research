@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check 99 legacy assertions using raw records and stored summaries. See assurance/README.md for the current evidence map.
+"""Check 150 assertions (99 legacy + session-7 real-program, census, prevalence, cost and paired checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
 Usage: python3 -I journal/check_claims.py <repo_root> <laptop_unpacked_dir> <retest_unpacked_dir>
   laptop dir: contains vm-a/<build>/ and vm-b/<build>/ (from paperM_laptop_results_*.tar.gz)
   retest dir: contains ubuntu/ and debian/ (from review/evidence/{ubuntu,debian}.tgz)
@@ -364,6 +364,58 @@ _drops = sorted((s["eff"] - min(s.values()) for s in _seq), reverse=True); _lead
 while _acc < _lead: _acc += _drops[_m]; _m += 1
 claim("paired E1-E4 conventions to erase lead / successful sequences / changed share %", [76, 3766, 48.43],
       [_m, _n["changed"] + _n["unchanged"], round(100 * _n["changed"] / (_n["changed"] + _n["unchanged"]), 2)])
+
+# --- 12. PREREG-W3: clean, same-run-paired real-program study ------------------------------------------
+W3D = ROOT / "exp/realwl3"; sys.path.insert(0, str(W3D))
+import score3 as _s3, fdsim3 as _f3
+W3P = _s3.PROGS
+W3 = {r: _s3.score(str(W3D / "runs" / r), W3P) for r in ("r1", "r2")}
+claim("W3: 0 drops in all 4 instances, both runs; no missing close/open joins", True,
+      all(v == 0 for r in W3.values() for v in r["drops"].values()) and
+      all(x["close_missing"] == 0 and x["opens_missing"] == 0 for r in W3.values() for p in r["programs"].values() for c, x in p.items() if c.startswith("E")))
+claim("W3: model exact (closes) in all 60 cells per run", [60, 60],
+      [sum(x["agree"] == x["confirmatory"] for p in W3[r]["programs"].values() for c, x in p.items() if c.startswith("E")) for r in ("r1", "r2")])
+claim("W3: open predictions exact in all cells", True,
+      all(all(k.split("->")[0] == k.split("->")[1] for k in x["open_confusion"]) for r in W3.values() for p in r["programs"].values() for c, x in p.items() if c.startswith("E")))
+def _w3tot(r, c, key): return sum(W3[r]["programs"][p][c]["obs"].get(key, 0) for p in W3P)
+claim("W3 r1 totals: confirmatory; E1, E3 (stale, unknown), E4 (stale, unknown), E8 non-correct", [6721, 0, [42, 174], [8, 95], 0],
+      [sum(W3["r1"]["programs"][p]["E1"]["confirmatory"] for p in W3P), _w3tot("r1", "E1", "stale") + _w3tot("r1", "E1", "unknown"),
+       [_w3tot("r1", "E3", "stale"), _w3tot("r1", "E3", "unknown")], [_w3tot("r1", "E4", "stale"), _w3tot("r1", "E4", "unknown")],
+       _w3tot("r1", "E8", "stale") + _w3tot("r1", "E8", "unknown")])
+claim("W3 r1 rates E3 / E4 / E4-shell (%)", [3.21, 1.53, 38], [round(100 * (_w3tot("r1", "E3", "stale") + _w3tot("r1", "E3", "unknown")) / 6721, 2), round(100 * (_w3tot("r1", "E4", "stale") + _w3tot("r1", "E4", "unknown")) / 6721, 2), round(100 * sum(W3["r1"]["programs"]["shell"]["E4"]["obs"].get(k, 0) for k in ("stale", "unknown")) / W3["r1"]["programs"]["shell"]["E4"]["confirmatory"])])
+claim("W3 r2 reproduces r1 non-correct counts in every cell", True,
+      all(sum(W3["r1"]["programs"][p][c]["obs"].get(k, 0) for k in ("stale", "unknown")) == sum(W3["r2"]["programs"][p][c]["obs"].get(k, 0) for k in ("stale", "unknown"))
+          for p in W3P for c in ("E1", "E3", "E4", "E8")))
+P3 = json.load(open(W3D / "PREDICTIONS_W3.json"))
+claim("W3: observed non-correct equals pre-registered counts in every cell (r1)", True,
+      all(sum(W3["r1"]["programs"][p][c]["obs"].get(k, 0) for k in ("stale", "unknown")) == P3[f"{c}|{p}"]["close"]["stale"] + P3[f"{c}|{p}"]["close"]["unknown"] for p in W3P for c in ("E1", "E3", "E4", "E8")))
+claim("W3 r1 E4 shell / fileops / venv non-correct and confirmatory", [[59, 157], [20, 148], [11, 2809]],
+      [[sum(W3["r1"]["programs"][p]["E4"]["obs"].get(k, 0) for k in ("stale", "unknown")), W3["r1"]["programs"][p]["E4"]["confirmatory"]] for p in ("shell", "fileops", "venv")])
+claim("W3 r1 malformed opens E3/E4/E1/E8 (fileops only)", [6, 6, 0, 0],
+      [sum(v for p in W3P for k, v in W3["r1"]["programs"][p][c]["open_confusion"].items() if k.endswith("->malformed")) for c in ("E3", "E4", "E1", "E8")])
+claim("W3 r1 pairing E1|E4: correct|correct, correct|stale, correct|unknown, other", [6618, 8, 95, 0],
+      [sum(W3["r1"]["programs"][p]["pair_E1_E4"].get(k, 0) for p in W3P) for k in ("correct|correct", "correct|stale", "correct|unknown")] +
+      [sum(v for p in W3P for k, v in W3["r1"]["programs"][p]["pair_E1_E4"].items() if not k.startswith("correct|"))])
+claim("W3 r1 baselines: B agree E4 / E3; A agree E4", [6713, 6677, 6618],
+      [sum(W3["r1"]["programs"][p]["E4"]["baseline_captured_binder_agree"] for p in W3P), sum(W3["r1"]["programs"][p]["E3"]["baseline_captured_binder_agree"] for p in W3P),
+       sum(W3["r1"]["programs"][p]["E4"]["baseline_all_correct_agree"] for p in W3P)])
+claim("W3 r1 abstain counterfactual stale: E4, E3", [0, 36],
+      [sum(W3["r1"]["programs"][p][c]["abstain_counterfactual"].get("stale", 0) for p in W3P) for c in ("E4", "E3")])
+_e4 = set(json.load(open(W3D / "capture_E4.json")))
+def _cf(cap):
+    t = Counter(); om = 0
+    for p in W3P:
+        ops = []; ss = _f3.summarize(_f3.simulate(str(W3D / "runs/r1" / (p + ".strace")), cap, opens=ops)); t.update(ss)
+        om += sum(1 for o in ops if o["pred"] == "malformed" and _f3.is_fs(o["truth"]))
+    return [t["stale"] + t["unknown"], om]
+claim("W3 counterfactual non-correct/malformed: E4+fcntl, E4+creat", [[1, 0], [102, 6]], [_cf(_e4 | {"fcntl"}), _cf(_e4 | {"creat"})])
+att3 = sum((_attr.attribute(str(W3D / "runs/r1" / (p + ".strace")), cap4) for p in W3P), Counter())
+claim("W3 attribution E4: fcntl direct, dirfd, stale dup2, creat", [94, 6, 2, 1],
+      [att3[("unknown", "fcntl(F_DUPFD) (uncaptured)")] + att3[("unknown", "fcntl(F_DUPFD_CLOEXEC) (uncaptured)")],
+       att3[("stale", "openat relative to unknown dirfd")], att3[("stale", "dup2")], att3[("unknown", "creat (uncaptured)")]])
+FIG2 = {"workloads": W3P, "E3": [[sum(W3["r1"]["programs"][p]["E3"]["obs"].get(k, 0) for k in ("stale", "unknown")), W3["r1"]["programs"][p]["E3"]["confirmatory"]] for p in W3P],
+        "E4": [[sum(W3["r1"]["programs"][p]["E4"]["obs"].get(k, 0) for k in ("stale", "unknown")), W3["r1"]["programs"][p]["E4"]["confirmatory"]] for p in W3P]}
+json.dump(FIG2, open(_figdir / "fig2_data.json", "w"), indent=1)
 
 fails = [r for r in results if not r[1]]
 for cid, ok, e, c in results:

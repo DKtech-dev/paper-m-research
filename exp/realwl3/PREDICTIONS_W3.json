@@ -1,0 +1,542 @@
+{
+ "E1|archive": {
+  "close": {
+   "correct": 98,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|build": {
+  "close": {
+   "correct": 468,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|compileall": {
+  "close": {
+   "correct": 1175,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|edit": {
+  "close": {
+   "correct": 141,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|fileops": {
+  "close": {
+   "correct": 148,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|git": {
+  "close": {
+   "correct": 343,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E1|gitlocal": {
+  "close": {
+   "correct": 800,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E1|makerec": {
+  "close": {
+   "correct": 56,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|perl": {
+  "close": {
+   "correct": 45,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|python": {
+  "close": {
+   "correct": 134,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|shell": {
+  "close": {
+   "correct": 157,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|text": {
+  "close": {
+   "correct": 73,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|venv": {
+  "close": {
+   "correct": 2809,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|zip": {
+  "close": {
+   "correct": 66,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E1|zipapp": {
+  "close": {
+   "correct": 181,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|archive": {
+  "close": {
+   "correct": 90,
+   "stale": 2,
+   "unknown": 6
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|build": {
+  "close": {
+   "correct": 464,
+   "stale": 0,
+   "unknown": 4
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|compileall": {
+  "close": {
+   "correct": 1174,
+   "stale": 0,
+   "unknown": 1
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|edit": {
+  "close": {
+   "correct": 119,
+   "stale": 7,
+   "unknown": 15
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|fileops": {
+  "close": {
+   "correct": 116,
+   "stale": 10,
+   "unknown": 22
+  },
+  "open_malformed": 6,
+  "reps_identical": true
+ },
+ "E3|git": {
+  "close": {
+   "correct": 331,
+   "stale": 3,
+   "unknown": 9
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E3|gitlocal": {
+  "close": {
+   "correct": 795,
+   "stale": 1,
+   "unknown": 4
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E3|makerec": {
+  "close": {
+   "correct": 45,
+   "stale": 0,
+   "unknown": 11
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|perl": {
+  "close": {
+   "correct": 40,
+   "stale": 0,
+   "unknown": 5
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|python": {
+  "close": {
+   "correct": 130,
+   "stale": 1,
+   "unknown": 3
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|shell": {
+  "close": {
+   "correct": 89,
+   "stale": 3,
+   "unknown": 65
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|text": {
+  "close": {
+   "correct": 56,
+   "stale": 8,
+   "unknown": 9
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|venv": {
+  "close": {
+   "correct": 2790,
+   "stale": 6,
+   "unknown": 13
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|zip": {
+  "close": {
+   "correct": 60,
+   "stale": 1,
+   "unknown": 5
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E3|zipapp": {
+  "close": {
+   "correct": 179,
+   "stale": 0,
+   "unknown": 2
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|archive": {
+  "close": {
+   "correct": 97,
+   "stale": 0,
+   "unknown": 1
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|build": {
+  "close": {
+   "correct": 468,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|compileall": {
+  "close": {
+   "correct": 1175,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|edit": {
+  "close": {
+   "correct": 140,
+   "stale": 0,
+   "unknown": 1
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|fileops": {
+  "close": {
+   "correct": 128,
+   "stale": 6,
+   "unknown": 14
+  },
+  "open_malformed": 6,
+  "reps_identical": true
+ },
+ "E4|git": {
+  "close": {
+   "correct": 340,
+   "stale": 2,
+   "unknown": 1
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E4|gitlocal": {
+  "close": {
+   "correct": 800,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E4|makerec": {
+  "close": {
+   "correct": 51,
+   "stale": 0,
+   "unknown": 5
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|perl": {
+  "close": {
+   "correct": 43,
+   "stale": 0,
+   "unknown": 2
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|python": {
+  "close": {
+   "correct": 133,
+   "stale": 0,
+   "unknown": 1
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|shell": {
+  "close": {
+   "correct": 98,
+   "stale": 0,
+   "unknown": 59
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|text": {
+  "close": {
+   "correct": 73,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|venv": {
+  "close": {
+   "correct": 2798,
+   "stale": 0,
+   "unknown": 11
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|zip": {
+  "close": {
+   "correct": 66,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E4|zipapp": {
+  "close": {
+   "correct": 181,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|archive": {
+  "close": {
+   "correct": 98,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|build": {
+  "close": {
+   "correct": 468,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|compileall": {
+  "close": {
+   "correct": 1175,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|edit": {
+  "close": {
+   "correct": 141,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|fileops": {
+  "close": {
+   "correct": 148,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|git": {
+  "close": {
+   "correct": 343,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E8|gitlocal": {
+  "close": {
+   "correct": 800,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": false
+ },
+ "E8|makerec": {
+  "close": {
+   "correct": 56,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|perl": {
+  "close": {
+   "correct": 45,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|python": {
+  "close": {
+   "correct": 134,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|shell": {
+  "close": {
+   "correct": 157,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|text": {
+  "close": {
+   "correct": 73,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|venv": {
+  "close": {
+   "correct": 2809,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|zip": {
+  "close": {
+   "correct": 66,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ },
+ "E8|zipapp": {
+  "close": {
+   "correct": 181,
+   "stale": 0,
+   "unknown": 0
+  },
+  "open_malformed": 0,
+  "reps_identical": true
+ }
+}
