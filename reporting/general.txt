@@ -1,0 +1,2 @@
+permutation LP checked all prefixes: 206 3-item half-grid profiles and 50 generated feasible profiles
+incompatible request rejected

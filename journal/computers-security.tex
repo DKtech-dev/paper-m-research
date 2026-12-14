@@ -1,0 +1,447 @@
+\documentclass[final,5p,twocolumn,numbers]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{url}
+\hyphenation{Tet-ra-gon tele-me-try}
+\journal{Computers \& Security --- confidential author review}
+\begin{document}
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+\def\@oddfoot{\footnotesize Confidential author review copy --- not submitted\hfil\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\begin{frontmatter}
+\title{How Shared Test Order Changes Ranking Stability in Security Benchmarks}
+\author{Private research draft for author verification}
+\begin{abstract}
+A benchmark designer can draw one test uniformly from each group or shuffle a common list of test names once and reuse it across groups. Both procedures give every test the same inclusion probability within its group. We ask whether they preserve the same ranking of two systems. We derive the variance of a paired score from the overlap of test names and evaluate both procedures on Linux telemetry and two independently developed browser benchmarks. In a controlled Linux comparison, each retained test represented its original group size. Independent selection reversed the full ranking in about 0.0643 percent of selections by exact calculation. Shared order reversed it in 17.62 percent of 20,000 simulated orders. In a separately specified analysis of public Web Platform Tests, shared order increased variance for all three browser pairs. Among 66 PrivacyTests comparisons, variance increased in 14, decreased in six and was unchanged in 46. The difference depends on which tests recur and whether their outcomes move together. These results support recording the scope of randomization alongside group definitions and weights. They describe selection from fixed results and do not measure operational failure rates.
+\end{abstract}
+\begin{keyword}
+Security evaluation, test selection, benchmark reduction, runtime telemetry, browser privacy.
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+An evaluator wants to shorten a security regression suite without dropping any class of behavior. Each class contains several test templates. One implementation shuffles the tests independently in each class. Another shuffles the template list once and takes the first eligible template in each class. The same template can then decide many comparisons at once. The evaluator can reproduce the seed and retain every class while overlooking this dependence.
+
+Consider two groups containing the same two templates. Suppose one template favors the first system in both groups and the other favors the second. Independent choices can cancel. A shared order always selects the same winner twice. If the direction in the second group is reversed, a shared order instead forces cancellation. Whether this matters on real test tables is an empirical question.
+
+Our starting case concerns the identity in a runtime security record. An operator changes a configuration, the same workload checkpoint remains visible, and the record count stays constant. Can the operator rely on the identity carried by that record?
+
+A runtime monitor may read a credential directly, reuse a value sampled earlier, or maintain a model of the process as events arrive. In the last case, a policy can influence both which events cause alerts and which preceding observations are available to the reconstruction. Falco explicitly documents adaptive event selection and base sets for state maintenance~\cite{falco}. The existence of that mechanism alone says little about the magnitude or direction of the change at a specific checkpoint.
+
+We study an intermediate question between capture completeness and policy decisions. Given a matched operation for which both settings supply a record, how often does a value change, and in which direction does its agreement with an external reference move? A net change can be small when two large sets of cases move in opposite directions. A value can also change while remaining wrong under both settings. Collapsing these outcomes into a single accuracy number loses information needed for regression testing.
+
+Our main case study holds the Falco version, driver, measurement procedure and workload design fixed while varying rule content and base selection. We use a finite grid to expose differences across credential states. We also observe ordinary programs consuming their own inputs to check how the method transfers beyond synthetic checkpoints. The second study includes a separate monitor whose configuration controls a field's availability. We then transfer the selection analysis to public conformance and privacy results. We ask four questions.
+
+\begin{enumerate}
+\item How much does configuration change the reported identity and its agreement with kernel state?
+\item Can a smaller suite reverse the ranking despite retaining every observed identity transition? How do field semantics and configuration weights affect the result?
+\item Which parts of the evaluation transfer to ordinary tasks and other telemetry interfaces?
+\item When inclusion probabilities are fixed, how does shared order affect score dispersion on independently developed benchmarks?
+\end{enumerate}
+
+A practitioner maintaining a regression suite might keep one example of each distinct pair of initial and final identity triples. We find that two suites satisfying this same criterion can favor opposite settings. Adding the operation name stabilizes the ranking under equal group weights. Weighting by group size restores the possibility of reversal. Even unbiased selection can yield markedly different ranking stability when a generator shares one order across starting states. We quantify this effect by calculating the score variance from the templates shared between groups. Our contribution is empirical. We relate this sensitivity to what the kernel records before and after each operation, distinguish changes in field availability from changes in value, and report where the contrast does not recur. The external analysis retains both increases and decreases in variance. No attack outcomes are inferred.
+
+\section{Prior Work and Scope}
+Garfinkel described errors that arise when user-space tools mirror operating-system state~\cite{garfinkel}. Chen, Wagner and Dean systematically modeled transitions among Unix identities~\cite{chen}. Our enumeration follows this experimental tradition. We add the configuration axis to a comparison between the observed process and a monitor's reconstructed report.
+
+ProvMark uses controlled differences to measure what provenance systems express~\cite{provmark}. Houssel et al. compare kernel telemetry, filtering, overhead and integrity across capture architectures~\cite{houssel}. Counting missing events is essential to such evaluations. A complementary check is to condition on a shared event and compare the values attached to it. We retain an independent coverage denominator to avoid discarding exactly the records that are difficult to observe.
+
+Goni's Detection-Trust Boundary study identifies delegated attributes on which policies depend and demonstrates that a process snapshot can be stale~\cite{goni}. Its indistinguishability proposition concerns policies given equal attributes. A state reconstruction has a different input, namely the preceding observations from which an attribute is computed. Changing that history may change what the policy receives. The two statements are compatible. Our study quantifies differences at the reconstruction boundary, including both gains and losses relative to an external reference. We make no priority claim for observing stale credentials.
+
+Rothermel et al. evaluated the cost of reducing test suites in terms of fault detection~\cite{reduction}. Yan et al. distinguish improvements from regressions on individual examples after classifier updates~\cite{yan}. We use the same directional accounting. Zhuang et al. study subset selection for estimating scores and preserving model rankings~\cite{zhuang}. In security evaluation, Suarez-Roman and Tapiador show that node-level metrics can miss differences in provenance graph structure~\cite{structure}. Pendlebury et al. show how evaluation choices create spatial and temporal bias in security classifiers~\cite{pendlebury}. Uniform minima under random permutations and coordinated sampling with shared ranks are established ideas~\cite{minwise,cohen}. We use them to compare two designs with equal inclusion probabilities and different dependence. Our question is whether every selection satisfying a specified credential coverage rule preserves the sign of a measured configuration difference. The units are Linux operations with measured endpoints, and a change in the score need not imply a software fault.
+
+State estimation under partial observation is well established~\cite{yin}. Runtime verification with partial observations can distinguish inconsistent assumptions from inconclusive verdicts~\cite{cimatti}. Kauffman et al. analyze the stability of verdicts over unreliable channels~\cite{kauffman}. We need only the simpler observation that a guarantee must hold for every compatible state. We distinguish this guarantee from agreement on a measured execution.
+
+\section{Evaluation Method}
+\subsection{Pairing records without assuming completeness}
+Define a workload key $i$ independently of the monitor. A configuration $c$ either provides an applicable record or fails the coverage check. An applicable record may still lack the requested field. For a present field let $y_{ic}$ be its reported value and $x_{ic}$ its independently measured target. Define $b_{ic}=1$ for agreement and zero for disagreement. We compute $b$ only for a paired, defined value. A numeric zero is a present value. Missing records, absent fields, ambiguous joins and differences in field meaning require separate reporting.
+
+For settings $a$ and $b$, count cases in which both agree, only the first agrees, only the second agrees or neither agrees. Denote the middle counts by $L$ and $G$, respectively. On this complete paired subset the signed change in disagreements is $L-G$, while $L+G$ cases change agreement status. If reference values coincide, a change of agreement requires a change of report. When both reports are wrong, they may differ as well. We verify reference equality before interpreting the grid pairs. We compare executions by their measured checkpoints and make no assumption of identical full kernel histories.
+
+\subsection{An intentionally strong baseline}
+Consider an evaluator that knows every workload key and every measured result in advance but must return a single answer for each key, regardless of setting. This is a diagnostic comparator. It is allowed to memorize the best answer for each key. It cannot consult setting-specific records, execution order or an identifier correlated with the setting.
+
+Let $t_{ic}$ be a target, $w_{ic}$ fixed nonnegative comparison weights and $W=\sum_{i,c}w_{ic}>0$. Under zero-one loss the minimum weighted error rate is
+\begin{equation}
+ R^*(t)=1-\frac{1}{W}\sum_i\max_v
+       \sum_{c:t_{ic}=v}w_{ic}.
+ \label{eq:mode}
+\end{equation}
+Indeed, answering $v$ matches exactly the inner mass. Maximizing each key separately attains the sum of maxima. Conditional randomization independent of the hidden setting cannot improve expected agreement, because the expected matched mass is a convex combination. This is the empirical form of the standard maximum-posterior decision rule~\cite{classification}. It is not a limit on a monitor that observes the event stream.
+
+Evaluating (\ref{eq:mode}) on $y$, $b$ and $x$ answers different questions. A key may determine the kernel identity even when it cannot determine the software's report. When $x$ is constant within each key, a predicted report induces a predicted agreement label by comparison with that constant. Correct reports always yield correct labels. Hence $R^*(b)\leq R^*(y)$. The converse can fail when different reports are both wrong.
+
+\subsection{From an observation to a guarantee}
+Fix an eligible run set and an observation function $H$. At an observed endpoint define
+\begin{equation}
+ V(h)=\{v(r)\mid H(r)=h,\ r\text{ eligible}\},
+\end{equation}
+where $v(r)$ is the target at that endpoint. An empty set signals inconsistent assumptions or data. We require feasibility for a guarantee. A report $z$ is guaranteed correct exactly when $V(h)=\{z\}$. For a transition model whose states retain all history needed to decide admissibility, one obtains the reachable endpoint set by starting from the allowed prior, taking the closure under permitted hidden transitions before each observed event and keeping the successors that emit that observation. This follows by splitting each compatible prefix at the previous observed event. A later unobserved suffix requires a new closure.
+
+Suppose the poorer history is a fixed projection of the richer history for every eligible run at the same endpoint. Each run compatible with the richer history is then compatible with the poorer one. A singleton on the poorer side remains a singleton on the richer side for a feasible observation. A selected-event subset alone does not establish this projection if observations alias labels or the eligible runs differ. A measured agreement on one execution provides no singleton premise.
+
+Two distinct quantities follow. The number of rows in nonsingleton classes counts instances where the key alone provides no guarantee. Equation~(\ref{eq:mode}) counts the fewest mistakes under a specified weighting. A frequent value in a nonsingleton class can still be right on many cases.
+
+\section{Experiments}
+\subsection{Controlled transitions and references}
+Each test process supplies one observation after initialization and another after a tested operation. We refer to these as mid and post. The key contains the identity family, initial triple, operation and arguments, and phase. For each user and group family the design enumerates $3^3=27$ triples of real, effective and saved IDs. Operations with one, two or three argument positions give $4+16+64=84$ combinations, including the unchanged-value convention. One invalid single-argument case per triple is excluded from the monitor grid. Other unsuccessful calls remain in the data. The kernel-only check includes all $2\times27\times84=4,536$ transitions. The monitor design gives $27\times83=2,241$ cases per family and $2\times2\times2,241=8,964$ views.
+
+The child samples real, effective and saved identifiers through kernel interfaces and reads capability masks from process status immediately before opening a uniquely named marker. No credential change is intended between sampling and opening. A separate kernel-only program records transitions, filesystem identifiers, return codes and error numbers. We match the in-process observations to that table. These measurements use the same kernel and share workload conventions. A correlated setup error or an intervening state change could affect both comparisons.
+
+Our primary reference is the effective identifier at the marker, reflecting the question of current process authority. Falco's field documentation uses the more general label of user ID~\cite{fields}. We therefore test alternative targets and the subset where the three identity definitions coincide. A disagreement with the chosen target is insufficient by itself to establish violation of a vendor contract.
+
+\begin{table}[t]
+\caption{Falco 0.45.2 configurations and disagreements with the effective identity. Each family and phase has 2,241 views.}
+\label{tab:grid}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\hline
+ID & Selection & Calls & \multicolumn{2}{c}{User} & \multicolumn{2}{c}{Group}\\
+ & & & Mid & Post & Mid & Post\\ \hline
+E0 & Standard &66&0&408&0&540\\
+E1 & Standard, shipped &73&0&408&0&540\\
+E2 & E1, incubating &86&0&408&0&540\\
+E3 & Repair &23&0&452&0&648\\
+E4 & Repair, shipped &38&0&452&0&648\\
+E5 & Minimal process &12&1494&1716&1494&1494\\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Settings and prediction protocol}
+Table~\ref{tab:grid} gives the primary settings. All include measurement rules. The shipped settings add the default rule set. The minimal process setting serves as a boundary case for the design. Falco 0.45.2 used the modern eBPF driver and container plugin. We compared dry-run selections across a cloud Linux 6.18.44 build, Ubuntu 6.8.0-147 and Debian 6.1.0-58. Dry runs specify intended selection. They cannot by themselves prove that every selected event arrived.
+
+The frozen predictor models how selected events update reported identity. It starts from the harness initial identity, applies modeled state updates for selected successful operations and carries its previous estimate otherwise. Predicted reports and aggregate class counts were recorded in local version history before the corresponding primary runs. The planned criterion was at least 99 percent agreement with predicted grid values and exact class counts. Earlier baseline measurements informed the predictor. The laptop runs reused the same design after an emulated pilot. The E0 to E3 directional counts were specified in advance. The shipped pair E1 to E4, stratification by transition, suite reduction, hindsight comparisons, alternative weights and target sensitivity are retrospective. For E1 and E4 we also parsed the human-readable event text independently of the structured field reader. These are two encodings of the same records. Local history does not provide third-party timestamp certification.
+
+We checked event-loss counters, unique keys and expected row counts. A second reader recomputed losses from raw records using both grouped SQL frequencies and direct enumeration of possible answers. It did not consume the prediction files. We separately compared records with frozen predictions. Scorer controls rejected missing and duplicate markers, a changed identity and a nonzero loss flag. Repetition on another build tests reproducibility of a particular table. We use descriptive counts without binomial intervals or significance tests.
+
+\subsection{Ordinary tasks and a second configurable interface}
+We froze a separate protocol before running four guest tasks. Each reads an input essential to its work. A compiler reads a project header, a package manager reads a locally built package, a transient service reads a configuration file and a checksum utility verifies a source archive. The compiler and service use the guest's ordinary account. Package inspection and archive verification use its administrative account. The tasks cover a compiler subprocess, package administration, a service-manager launch and an integrity check. They are selected examples of stable identity. No deployment frequencies are assumed.
+
+Each guest ran each task once per setting. We reversed the setting order between guests. We required successful output from the compiled program, the expected package version, the service's expected response and a verified digest. A concurrent Linux Audit record had to show a successful operation on the exact input, the expected process and account. We linked records using the full path and process identifier and checked all distinct processes. Repeated opens would count as one task. We excluded readiness probes from the denominator.
+
+The first Falco comparison used a measurement rule alone and with shipped rules. It did not recreate every grid setting. The Tetragon v1.7.1 comparison held the file policy fixed and varied the process credential option documented in its API~\cite{tetragon}. We predicted complete records, agreement for reported effective IDs and availability of the nested effective UID only when enabled. We evaluated the top-level UID separately. The two configuration interventions have different meanings.
+
+After inspecting these results we recorded a separate follow-up protocol and used fresh overlays to compare standard and repair selection under fixed shipped rules on the same four tasks. We predicted agreement in both settings. This matches the main grid comparison's policy factor. The application measurement rule differs from the grid probes, so the selected event streams need not be identical.
+
+\section{Results}
+\subsection{Opposing changes with the same rule content}
+All three builds supplied complete primary grids. Identity reports and effective references agreed across builds at every corresponding cell. The model matched all 53,784 reports and 216 class totals per build. Each primary run reported zero drop occurrences. We established completeness from marker joins separately.
+
+E1 and E4 both contain shipped and measurement rules. Switching from E1 to E4 increased the number of disagreements from 948 to 1,100. The net change of 152 conceals 344 losses and 192 gains. More than three times as many views changed agreement as the net difference suggests. The paired table for E0 versus E3 is identical. Thus removing the shipped rules on both sides leaves this particular contrast unchanged.
+
+\begin{table}[t]
+\caption{Paired agreement with effective identity per build. Gain and loss refer to the move from the first to the second setting.}
+\label{tab:pair}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\hline
+Pair & Both agree & Loss & Gain & Neither & Total\\ \hline
+E1 to E4 &7,672&344&192&756&8,964\\
+E0 to E3 &7,672&344&192&756&8,964\\
+E5 to E0 &2,406&360&5,610&588&8,964\\
+E5 to E3 &2,378&388&5,486&712&8,964\\
+E1 to E4$^*$ &1,084&96&60&96&1,336\\ \hline
+\end{tabular}\\[3pt]
+$^*$Real, effective and saved identifiers coincide.
+\end{table}
+
+Table~\ref{tab:pair} distinguishes changing the selected set from strictly expanding it. The E0 and E3 sets are incomparable, as are E1 and E4. E5 is a strict subset of both E0 and E3. Expanding from E5 improves thousands of cases and loses hundreds. The wider set did not preserve all measured agreements. No guarantee about individual histories is inferred.
+
+E5 and E0 differ in reported identity at 6,558 keys. Only 5,970 change agreement. At the other 588 keys both reports disagree with the effective reference. A suite retaining only agreement flags could not distinguish those changes from identical wrong answers.
+
+\subsection{Which sequences change the comparison?}
+We count each sequence once and require agreement at both checkpoints. All 4,482 initial observations agree in both settings, so the paired classification is identical to scoring only the final checkpoint. All 716 unsuccessful operations agree in both settings. Consequently the same 536 changes represent 536 of 8,964 views, 536 of 4,482 sequences or 536 of 3,766 successful sequences. These denominators answer different questions.
+
+\begin{table}[t]
+\caption{Successful sequences by kernel effective identity transition, E1 to E4. The last two rows restrict the first two to coincident final real, effective and saved IDs.}
+\label{tab:sequence}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\hline
+Transition & Both agree & Loss & Gain & Neither & Total\\ \hline
+Changed &1,480&344&0&0&1,824\\
+Unchanged &994&0&192&756&1,942\\ \hline
+Changed, restricted &252&96&0&0&348\\
+Unchanged, restricted &194&0&60&96&350\\ \hline
+\end{tabular}
+\end{table}
+
+The two directions separate completely in Table~\ref{tab:sequence}. This is an empirical property. A change in the reference alone imposes no ordering on the two reports. The separation holds within each family. User sequences contribute 128 losses and 84 gains, group sequences 216 and 108. Preserving an effective ID across a credential operation is distinct from simply reading a file without such an operation.
+
+Let $q$ be the weight assigned to successful sequences that change effective identity. Weight sequences uniformly within each of the two strata. The E4 error rate minus the E1 error rate is
+\[
+ D(q)=q\frac{344}{1,824}-(1-q)\frac{192}{1,942}.
+\]
+The sign changes at $q=21,888/63,641$, approximately 34.39 percent. At 25 percent, E4 has 2.70 percentage points fewer errors. At 50 percent it has 4.49 points more. We choose these weights to illustrate sensitivity. A deployment with the same $q$ could behave differently if the operations within either stratum differ.
+
+\subsection{Can a reduced suite preserve the ranking?}
+Group successful sequences by identity family and the ordered pair of measured real, effective and saved ID triples. This rule retains transitions even when the effective ID is unchanged. It omits other process state. For each sequence $j$ write $d_j$ for its E4 error indicator minus its E1 error indicator. A loss contributes $+1$ and a gain $-1$. A reduced suite retains exactly one sequence per group, with equal weight per group.
+
+For a partition into $K$ disjoint nonempty groups $B$, the smallest and largest possible net error counts are
+\[
+  S_{\min}=\sum_B\min_{j\in B}d_j,\qquad
+  S_{\max}=\sum_B\max_{j\in B}d_j.
+\]
+Every choice lies between the sums. Picking a minimizer in every group attains the lower endpoint, and picking a maximizer attains the upper one. This argument requires independently selectable representatives. Divide by $K$ for rate differences. Given a positive full-suite difference, all such suites preserve the strict ranking exactly when $S_{\min}>0$.
+
+\begin{figure}[t]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(240,135)
+\scriptsize
+\put(131,13){\line(0,1){121}}
+\put(4,120){\makebox(120,9)[l]{Equal groups}}
+\put(76.35,115){\rule{141.34pt}{1.5pt}}
+\put(76.35,105){\makebox(0,8)[r]{$-14.77$}}
+\put(217.69,105){\makebox(0,8)[l]{$+23.43$}}
+\put(4,91){\makebox(120,9)[l]{Equal groups, add operation}}
+\put(152.37,86){\rule{31.43pt}{1.5pt}}
+\put(152.37,76){\makebox(0,8)[r]{$+5.78$}}
+\put(183.80,76){\makebox(0,8)[l]{$+14.27$}}
+\put(4,62){\makebox(120,9)[l]{Group size}}
+\put(10.16,57){\rule{219.48pt}{1.5pt}}
+\put(10.16,47){\makebox(0,8)[l]{$-32.66$}}
+\put(229.64,47){\makebox(0,8)[l]{$+26.66$}}
+\put(4,33){\makebox(120,9)[l]{Group size, add operation}}
+\put(127.07,28){\rule{35.37pt}{1.5pt}}
+\put(127.07,18){\makebox(0,8)[r]{$-1.06$}}
+\put(162.44,18){\makebox(0,8)[l]{$+8.50$}}
+\put(126,2){\makebox(10,9){0}}
+\put(4,2){\makebox(80,9)[l]{E4 fewer errors}}
+\put(150,2){\makebox(87,9)[r]{E1 fewer errors}}
+\end{picture}
+\caption{Attainable extremes of E4 minus E1 error rates in percentage points. Each pair of lines compares grouping by identity pairs alone and additionally by operation. Spans show discrete selection limits, not confidence intervals.}
+\label{fig:span}
+\end{figure}
+
+Of 1,178 groups, 950 contain multiple cases. In 686 groups the ordered agreement indicators vary. In 450 even their signed difference varies. Equal weighting of groups and uniform weighting within groups gives E4 6.17 percentage points more errors. Yet choosing one case per group allows extremes of $-174$ and $+276$ net errors. Identical coverage of identity pairs therefore permits opposite rankings (Fig.~\ref{fig:span}).
+
+Adding the operation name produces 1,766 groups. The signed difference still varies within 150 groups, but the extremes are now $+102$ and $+252$. Every permitted selection favors E1 under equal group weights.
+
+This result changes if one representative stands for all the original cases in its group. For fixed nonnegative row weights summing to one, multiply each group extremum by the sum of its row weights before adding. With uniform weight per original successful sequence, the identity-pair extremes become $-1,230/3,766$ and $+1,004/3,766$. Adding the operation narrows these to $-40/3,766$ and $+320/3,766$. Reversal remains possible. Refinement can only narrow the span when row weights stay fixed, since every subgroup score lies within the parent's range and the subgroup weights sum to the parent weight.
+
+As a control, give each original identity pair equal weight and divide it uniformly among its sequences. Keeping these row weights fixed while adding operation gives a span from $+3.59$ to $+8.45$ percentage points. Thus the choice of weighting matters even with a common grouping rule. The extrema use outcomes to choose representatives. They say little about typical selection.
+
+\subsection{Does reversal require inspecting reports?}
+We checked two simple ways to remove duplicates. Keep the first, or keep the last, successful sequence in each group in archived reference order. Neither rule consults the monitor. We examined both on the original build before recording expected results for the guest ordering check. The successful row order matched in both settings on all builds, reflecting shared enumeration.
+
+Under group-size weights, the first identity-pair representative gave a net $-104$ errors instead of the full $+152$ out of 3,766. The last gave a tie. With the operation added, first and last gave $+32$ and $+320$. Under equal group weights the corresponding counts were $+80$ and zero out of 1,178, then $+126$ and $+252$ out of 1,766. The order effect is specific to this archive. A time-ordered production log need not follow it.
+
+As a comparison, select one sequence independently and uniformly within each group. Let $n_B(d)$ count cases with signed difference $d$ in group $B$, and let $m_B$ equal one or the group size. Start with one choice at total zero. For each group, extend each partial total $s$ to $s+m_Bd$ with multiplicity $n_B(d)$. Summing multiplicities for negative final totals and dividing by the product of group sizes gives the exact fraction of reversing selections. Each tuple of representatives contributes once by induction. Ties are separate.
+
+For identity pairs with group-size weights, the reversal fraction was approximately $0.00064333$ and the tie fraction $0.00004733$. Adding operation reduced the reversal fraction to approximately $2.64\times10^{-27}$. With equal group weights, the two reversal fractions were approximately $8.76\times10^{-16}$ and exactly zero. Thus the reversal under first occurrence is unusual under this specified random rule. None of these fractions measures how people select tests.
+
+Group-size weighting with uniform selection reproduces the full error difference in expectation because each row contributes its group's weight divided by its size. Equal weighting changes the quantity estimated. With operation included, its expected difference was 10.25 percentage points, compared with 4.04 on the full successful suite.
+
+\subsection{What if the generator reuses one order?}
+A benchmark generator may iterate over the same list of operations for each starting state. We tested the effect of that choice after the independent analysis. We recorded the two order models and simulation size before evaluating them. All comparisons rescore stored outcomes. They do not simulate new kernel executions.
+
+First, prioritize the three operations within each family, preserving reference order within each operation. The $3!\times3!=36$ combinations give 21 reversals and nine ties for identity pairs weighted by group size. With equal group weights there are no reversals and nine ties. When operation is already part of the group, every ordering retains the same first representative as before.
+
+Next, call an operation together with its arguments a template. Independently permute the 83 templates of each family and reuse that order across all starting triples in the family. Choose the earliest eligible template in each group. We verified at most one row per template in every group. Each candidate is still equally likely to be selected. Shared priorities couple groups whose template sets intersect.
+
+\begin{table}[t]
+\caption{Rank reversals under two uniform selection designs. Shared counts use 20,000 simulated orders. Ties are excluded from reversals and included in the denominator. SD is the analytic standard deviation of the net count under independent and shared orders, respectively.}
+\label{tab:shared}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\hline
+Groups & Weights & Shared & Ties & SD pair\\ \hline
+Pairs & Equal &273&21&9.23 / 32.75\\
+Pairs & Size &3,524&34&46.00 / 163.65\\
+Add operation & Equal &0&0&6.07 / 21.18\\
+Add operation & Size &13&6&15.10 / 50.64\\ \hline
+\end{tabular}
+\end{table}
+
+For template sets $S,T$ write $d_S(i)$ for the signed difference of template $i$ in group $S$, $\mu_S$ for its mean over that group and $D_S$ for the selected difference. Group labels are implicit, so even identical template sets can carry different scores. With shared random priorities,
+\[
+ \mathrm{Cov}(D_S,D_T)=
+ \frac{\sum_{i\in S\cap T}(d_S(i)-\mu_S)(d_T(i)-\mu_T)}
+ {|S\cup T|}.
+\]
+Condition on the first template in the union. If it belongs to both sets it fixes both centered scores. Otherwise the remaining group's minimum is uniform, with conditional centered mean zero. Each template has equal probability of being first. Different families have disjoint sets and independent orders. For the total, sum covariances over ordered group pairs multiplied by both representative weights. Independent selection retains only the diagonal.
+
+With size weights the expected net count is 152 under either design. Its standard deviation rises from 46.00 to 163.65 for identity pairs. The exact independent reversal fraction of approximately 0.0643 percent becomes an estimated 17.62 percent under shared order (Table~\ref{tab:shared}). The Monte Carlo standard error is 0.27 percentage points under independent permutation draws. This error describes simulation precision only. We used Python's random permutation generator with seed 20261214. A separate reader reproduced all 3,524 reversals from structured fields using the same permutation stream. Shared templates need not increase variance in general because centered scores may have opposite signs.
+
+\subsection{Sensitivity to identity definition}
+Substituting real identity for the effective reference yields 6,064 mismatches for E0 and 5,992 for E3. The net comparison reverses. Using saved identity yields 5,768 and 5,920. This sensitivity matters when interpreting a field as evidence of process authority.
+
+We therefore restrict the comparison to checkpoints where real, effective and saved identifiers in the relevant family coincide. On these 1,336 views, E0 and E1 each disagree on 156 and E3 and E4 each disagree on 192. The two directions of change remain visible in Table~\ref{tab:pair}. The restriction uses only kernel values. It removes one semantic ambiguity without selecting cases by monitor output. It cannot establish which instant a field represents.
+
+\subsection{Weighting the settings}
+At 6,658 of 8,964 keys the settings supplied multiple identities. The most frequent answer occurred six times at 2,306 keys, five times at 6,122, four times at 100 and three times at 436. Hence the minimum number of mistakes predicting software reports under equal weighting is
+\[
+6,122+2(100)+3(436)=7,630.
+\]
+Reusing the E0 report attains this optimum. E0, E1 and E2 produced identical grid identities, so their answer is at least tied for the mode at every key. Reporting zero everywhere misses 32,558 values. A lookup table indexed by both setting and key would fit all observations. What matters about the model is its agreement with predictions recorded before the primary measurements. This agreement does not establish a unique causal explanation.
+
+\begin{table}[t]
+\caption{Minimum report error for a single answer per key. Percentages describe design weights.}
+\label{tab:weight}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\hline
+Design & Errors / cells & Rate (\%)\\ \hline
+Six settings equally & 7,630 / 53,784 & 14.19\\
+Exclude E5 & 1,072 / 44,820 & 2.39\\
+Shipped pair E1, E4 & 536 / 17,928 & 2.99\\
+Standard base E0--E2 & 0 / 26,892 & 0.00\\
+E5 given 1\% mass & --- & 3.10\\
+E5 given 5\% mass & --- & 5.93\\
+Equal operation types & --- & 15.44\\
+Equal output profiles & --- & 25.58\\ \hline
+\end{tabular}
+\end{table}
+
+Of the mistakes made by the E0 predictor, 6,558 arise in E5. Table~\ref{tab:weight} shows the effect of varying this setting's weight. The 1 and 5 percent schemes divide the remaining mass equally among E0--E4. Equal operation weighting gives each of the six operations equal mass and divides it equally within the operation. Equal profile weighting assigns one third to each distinct complete output vector, split equally among settings with that vector. This last scheme is explicitly outcome-dependent. Removing E5 sharply reduces the effect. The standard-base group alone shows no identity variation.
+
+For the full design, predicting the agreement label incurs at least 7,042 errors, while predicting the kernel identity itself incurs zero hindsight errors. The reference for a given key is constant across settings. The 7,630 count therefore measures variation in software reports. It cannot establish a lower bound on errors in reconstructing kernel state.
+
+\subsection{Ambiguity under restricted observations}
+We separately partition the 2,241 user-family post rows by the initial effective UID, permitted and effective capability masks, operation and arguments. Including the result and error number yields 565 groups. Of these, 38 have multiple final permitted masks. Their 190 rows lack a guaranteed answer from this key. A best single answer per group nevertheless agrees on 116 of those rows, leaving 74 errors. The effective UID and effective mask are determined at this resolution in the default table.
+
+\begin{table}[t]
+\caption{Final permitted mask under finite observation restrictions. Inputs accumulate down the table.}
+\label{tab:ambiguity}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\hline
+Information & Rows & Ambiguous & Min. errors\\ \hline
+Snapshot and operation &2,241&378&124\\
+Add result and error &2,241&190&74\\
+Add initial ID triple &2,241&0&0\\
+Pool three hidden modes &6,723&824&316\\ \hline
+\end{tabular}
+\end{table}
+
+Adding the initial triple produces one row per key in the default mode. The resulting zero is a property of that finite table. Pooling default, keep-capabilities and disabled UID fix-up modes while hiding the mode changes the run set and restores ambiguity (Table~\ref{tab:ambiguity}). This comparison uses a different prior. It does not contradict the fact that adding information over a fixed set cannot increase minimum error. These partitions are deliberately restricted views of measured kernel behavior. We do not assert that deployed software sees precisely those keys.
+
+\subsection{Ordinary tasks and other interfaces}
+All four tasks produced their required outputs on each guest in each setting. Every designated input had one successful Audit reference and one matched monitor record. No repeated or unmatched processes occurred. All Falco settings agreed with the effective reference throughout, including the separate fixed-content follow-up. The opposing grid changes did not recur in these stable reads. This is a negative result for configuration-dependent identity variation in the ordinary tasks.
+
+\begin{table}[t]
+\caption{Ordinary input reads per guest. Availability refers to the scored Falco user field or the nested Tetragon effective UID.}
+\label{tab:tasks}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\hline
+Setting & Paired & Field & Agreement\\ \hline
+Falco measurement &4/4&4/4&4/4\\
+Falco plus shipped &4/4&4/4&4/4\\
+Tetragon basic &4/4&0/4&undefined\\
+Tetragon enriched &4/4&4/4&4/4\\ \hline
+Shipped, standard$^*$ &4/4&4/4&4/4\\
+Shipped, repair$^*$ &4/4&4/4&4/4\\ \hline
+\end{tabular}\\[3pt]
+$^*$Separate Falco follow-up using the same four tasks.
+\end{table}
+
+Tetragon's optional field behaved as documented~\cite{tetragon}. The top-level UID remained available and agreed on all tasks in both settings. A consumer of the nested field encounters a schema change at identical record coverage (Table~\ref{tab:tasks}). The basic setting has no defined agreement rate for that field. This positive control shows that the method distinguishes field availability from record coverage. It provides no evidence of a second implementation exhibiting the same reconstruction behavior.
+
+Earlier grid measurements show the distinct issue of freshness. With one Tetragon policy per guest, all 8,964 markers were observed and all 16 planned aggregate snapshot comparisons matched. The reported effective UID differed from current state on 1,716 of 2,241 post views. We did not establish configuration invariance on the grid.
+
+In separate Tracee v0.24.1 trials, the user identifier matched real UID on all 4,482 user-family views per guest. Against effective UID it differed on 1,494 mid and 1,300 post views. Neither original collection produced a usable grid. A readiness writer was outside the Ubuntu process filter. The Debian executable required an unavailable library version. The successful Debian trial used an isolated Ubuntu runtime. We have no global Tracee loss estimate or matching group-field result.
+
+Linux Audit supplied all 8,964 planned grid views on Debian. The Ubuntu export contained 5,329 despite a zero lost counter. The daemon logged receive-buffer errors. Shutdown records increased coverage to 5,981. A separate slower collection with a longer drain achieved full coverage. All three directly sampled identifiers in the relevant family agreed on joined rows. We do not pool attempts or attribute recovery to a single change.
+\section{Transfer to Public Security and Privacy Tests}
+\subsection{What transfers}
+We tested the sampling argument on two published evaluation tables developed outside this project. We specified sources, cutoff, eligibility, grouping and outcomes before examining scores. We fixed schema details after inspecting metadata. The Linux analysis was already known. This was a local protocol with Git history, without an independent timestamp. We did not run browser tests or search for vulnerabilities.
+
+For each pair $A,B$, set $d$ to the pass indicator for $A$ minus that for $B$. Each retained case represents its original group size. The target is the full sum over matched cases. A reversal has strictly opposite sign to that sum. A full tie has no preferred direction. The primary outcome is the change in variance under shared priorities, computed for every pair even when reversal is impossible. We used one independent random order per group or one shared order over distinct template labels. We simulated 20,000 draws per design for nontrivial sign comparisons using PCG64 with seed 20261214. We also computed exact independent reversal fractions for the principal file comparisons.
+
+\subsection{Web Platform Tests}
+We used the latest aligned stable desktop runs completed before December 14, 2026 UTC for Chrome, Firefox and Safari at revision 3d7a5a5ccb~\cite{wpt,wptapi}. Two products ran on Linux and one on macOS. We selected 15 security and privacy path prefixes by subject, including origin policies, content restrictions, referrer controls and storage access. Thirteen contained test files. The two empty prefixes were both cross-origin policy directories. The supplement lists all prefixes, run identifiers and exclusions.
+
+A file was eligible with positive subtest count. We scored it as passing when all counted subtests passed. This measures reported completion and conformance together. A partial run can change the score. Of 3,700 paths per run, 3,688, 3,658 and 3,647 were eligible, respectively. We matched exact paths, grouped by parent directory and shared priorities by final path component including query. This tests a filename-based selection rule. Equal filenames need not imply equivalent behavior.
+
+\begin{table}[t]
+\caption{Public file contrasts using 275 representatives. Letters C, F and S denote Chrome, Firefox and Safari. Standard deviations apply to the estimated full signed count. Reversals are percentages of selections.}
+\label{tab:public}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\hline
+Pair & Cases & Net & \multicolumn{2}{c}{SD} & \multicolumn{2}{c}{Reversal (\%)}\\
+ & & & Indep. & Shared & Indep. & Shared\\ \hline
+C/F &3,658&204&114.48&212.54&6.82&13.10\\
+C/S &3,647&361&137.18&243.93&0.87&7.19\\
+F/S &3,647&163&117.60&142.89&4.53&8.83\\ \hline
+\end{tabular}
+\end{table}
+
+Shared order increased dispersion for every file comparison (Table~\ref{tab:public}). The shared reversal counts were 2,619, 1,438 and 1,766, with 15, seven and 40 ties. Monte Carlo standard errors were at most 0.24 percentage points. A second implementation using another generator returned 2,682, 1,412 and 1,732 reversals. These results quantify uncertainty from selection within fixed tables.
+
+All three variance increases persisted after restricting to 3,647 files eligible for every product. They also persisted when requiring matching positive totals and normal harness completion, leaving 3,440 files common to all three. Two exploratory checks retained the direction in every pair. We limited name sharing to each specification, then separately omitted each populated specification in turn.
+
+We also grouped individual subtests by file and shared exact subtest names within each specification. Only explicit pass or fail outcomes entered the comparison. The three intersections contained 24,679, 23,918 and 23,899 subtests. Variance increased for all three. For C/S we observed zero reversals in both sets of 20,000 draws. Increased variance need not produce an observable reversal.
+
+\subsection{PrivacyTests}
+The November 9, 2026 default desktop release of PrivacyTests~\cite{privacy} included 12 products and five observations per product. We used all 66 unordered pairs. Each category and exact test name defined one case. The primary score required five unanimous Boolean outcomes without unsupported or failed-test flags. Among 170 candidate cases, 114 to 151 were jointly eligible per pair. We grouped by publisher category and shared priorities by test name across categories.
+
+Shared order increased variance for 14 pairs, decreased it for six and left it unchanged for 46. In 45 of the unchanged comparisons no two groups with varying scores shared a template. Using only the 111 cases eligible for every product gave four increases, one decrease and 61 unchanged comparisons. Requiring five valid responses but using their majority gave 13 increases, seven decreases and 46 unchanged comparisons on pairwise intersections. Thus coverage decisions affect the magnitude of the result. These are correlated comparisons involving the same products, not independent replications.
+
+\subsection{What does guaranteed coverage cost?}
+As an exploratory baseline, sample $K$ of the $N$ eligible rows uniformly without replacement, where $K$ is the number of groups. Expand the sample mean to a total. Writing $s^2$ for the full finite-population variance with divisor $N-1$, the total has variance $N(N-K)s^2/K$. This follows by using row inclusion probability $K/N$ and joint probability $K(K-1)/(N(N-1))$ for distinct rows.
+
+The resulting standard deviations for the three file pairs were 73.63, 79.19 and 71.58, below both grouped alternatives. Conversely, independent grouped selection gave lower dispersion than this baseline in 62 of 66 PrivacyTests comparisons. In the Linux experiment the simple baseline had SD 34.12 for 1,178 cases versus 46.00 independently grouped. With operation included, the baseline had SD 24.50 for 1,766 cases versus 15.10 independently grouped. A fixed count does not imply fixed runtime. Only the grouped designs guarantee one case per group.
+
+\section{Robustness and Practical Implications}
+\subsection{Negative results and limits of remediation}
+A forecast of zero post identity disagreements for Falco 0.40.0 failed on both guests. We observed 158 user and 270 group differences out of 2,241 each. Versions 0.43.0 and 0.44.1 matched the predicted 408 and 540. The first affected version cannot be established from these releases. This refutation illustrates the limits of source-derived predictions.
+
+We applied the identity-pair reduction check to all three historical E0 runs against 0.45.2 on both guests. On the same 3,766 successful sequences, moving from 0.40.0 to 0.45.2 lost 864 agreements and gained 344 per guest. With group-size weights the possible net counts ranged from $-1,296$ to $+1,942$. Keeping the first case in historical reference order gave $+616$, preserving the full sign, and keeping the last gave zero. Against either later historical release every paired agreement indicator was unchanged. These comparisons show that the first-case reversal depends on the contrast. They reuse the grid and cannot isolate a cause across releases.
+
+\subsection{Implications for regression testing}
+An evaluator should specify the identity and instant a downstream consumer needs. Record expected operations independently of the sensor and match application inputs and processes. Count missing records and absent fields before judging values. Finally, retain gains and losses separately alongside workloads and settings. An operator can then check a proposed correction against the lost cases while verifying that it preserves the gains.
+
+Before shortening a benchmark, group the full results by the proposed coverage criterion and compute the two sums. Use the intended weights. If the span crosses zero, arbitrary representatives can reverse the comparison. Avoid silently keeping the first example in file order. For an unbiased estimate, retain group sizes and sample uniformly within groups. To decide whether to share priorities, compare the signed covariances. Logging only the seed without the scope of each shuffle leaves the selection design ambiguous. If preserving the sign is mandatory, keep the full results or test a finer rule. The check requires both settings on the original suite. It cannot certify that a future version will preserve the ranking.
+
+\section{Threats to Validity}
+\textbf{Construct validity.} Current effective identity is an explicit use case. Coincident identifiers reduce ambiguity but do not address every time or namespace convention. The process reference precedes its marker. Concurrent Audit reduces dependence on that timing assumption only for the ordinary tasks.
+
+\textbf{Internal validity.} The prediction model and harness share grid conventions. A common incorrect assumption could survive both. The cloud build used a resource-limit shim and reported probe attachment warnings. Laptop repetitions reduce concern for common outcomes. Equal references do not establish identical scheduling. Each configuration can change several event types simultaneously. The offline calculations are reproducibility checks within the project.
+
+\textbf{External validity.} Only one implementation underwent the full reconstruction sweep. Environments vary in more than kernel version. The grid assigns equal weight to cases with unknown operational frequencies. The reduction analysis rescores existing rows. Running a smaller workload could change sensor history or scheduling. The small offline tasks do not represent long-running, concurrent or containerized deployments. Reading package metadata does not test installation. The negative control constrains claims of prevalence. We cannot estimate operational risk or missed detections from these data.
+
+\textbf{Transfer limits.} The two public suites supply independently designed cases and third-party observations. We chose the reductions. We have no evidence that either project uses them in reporting results. The suites share browser products, and a single release of each cannot establish temporal stability. Missing and inconsistent cases may be systematic. Pass counts are benchmark outcomes, not measures of browser security. The external analysis tests the sampling mechanism, not the Linux identity findings.
+
+\section{Ethics and Reproducibility}
+The Linux measurements used isolated research environments and benign processes. The additional tasks ran in disposable guest overlays with restricted networking. The independent selection calculation uses exact integer counts. Public replay files contain coded case labels, retrieval details and input hashes. We verified the external moments with a separate calculation of joint expectations. An aggregate file gives the number of groups with each combination of gains, neutral cases and losses. This permits recalculation of the extrema and independent-selection fractions without raw traces. Shared-order analysis also requires group membership by template. The private research package separates original predictions, failed collections, new measurements, mathematical corrections and exploratory analyses. An offline reader verifies denominators and unique joins. Sensitive implementation details and raw evidence remain restricted pending coordinated disclosure. The aggregate tables specify denominators and the grouping rules needed to repeat the analysis. Access to original records requires clearance. No public release or third-party review is assumed.
+
+\section{Conclusion}
+Equal inclusion probabilities did not ensure equally stable rankings. Shared order increased dispersion on the Linux benchmark and all three Web Platform Tests file comparisons, while most PrivacyTests contrasts were unchanged and some were more stable. Evaluators should specify the target score, grouping, weights and scope of each shuffle. When coverage is optional, a simple sample at the same case count provides a useful baseline. When coverage is required, the overlap calculation can reveal whether shared priorities amplify or cancel score differences before a suite is shortened.
+
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+The research concept, core methodology, experimental design, and scientific direction were independently developed by the author, who also implemented a substantial portion of the research software. Generative AI tools, including Anthropic Claude and OpenAI Codex, were used under the author's direction to assist with experimental execution, code enhancement, debugging, validation, mathematical verification, data analysis, and manuscript preparation. The author retains full responsibility for the scientific findings, originality, accuracy, and integrity of the research.
+
+\begin{thebibliography}{15}
+\raggedright
+\bibitem{falco} Falco Project, ``Advanced performance tuning,'' kernel event source documentation, accessed Dec. 14, 2026. [Online]. Available: \url{https://falco.org/docs/concepts/event-sources/kernel/tuning/}
+\bibitem{garfinkel} T. Garfinkel, ``Traps and pitfalls: Practical problems in system call interposition based security tools,'' in \emph{Proc. NDSS}, 2003.
+\bibitem{chen} H. Chen, D. Wagner, and D. Dean, ``Setuid demystified,'' in \emph{Proc. 11th USENIX Security Symp.}, 2002.
+\bibitem{provmark} S. C. Chan \emph{et al.}, ``ProvMark: A provenance expressiveness benchmarking system,'' arXiv:1909.11187, 2019.
+\bibitem{houssel} P. R. B. Houssel, O. Levillain, S. Laniepce, N. Dejon, and H. Debar, ``A study of kernel telemetry options for security-oriented provenance,'' arXiv:2608.11418, 2026.
+\bibitem{goni} O. Goni, ``The observed-but-not-detected gap: A detection-trust boundary model for eBPF-based container runtime security,'' public manuscript, GitHub, osmangonihq, accessed Dec. 14, 2026, manuscript blob b5baa84d713f.
+\bibitem{reduction} G. Rothermel, M. J. Harrold, J. von Ronne, and C. Hong, ``Empirical studies of test-suite reduction,'' \emph{Software Testing, Verification and Reliability}, vol. 12, no. 4, pp. 219--249, 2002, doi: 10.1002/stvr.256.
+\bibitem{yan} S. Yan \emph{et al.}, ``Positive-congruent training: Towards regression-free model updates,'' in \emph{Proc. IEEE/CVF CVPR}, 2021.
+\bibitem{zhuang} Y. Zhuang \emph{et al.}, ``Efficient benchmarking via bias-bounded subset selection,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 47, no. 12, pp. 11785--11801, 2025, doi: 10.1109/TPAMI.2025.3598031.
+\bibitem{structure} M. Suarez-Roman and J. Tapiador, ``Attack structure matters: Causality-preserving metrics for provenance-based intrusion detection systems,'' \emph{Computers \& Security}, vol. 157, art. 104578, 2025.
+\bibitem{pendlebury} F. Pendlebury \emph{et al.}, ``TESSERACT: Eliminating experimental bias in malware classification across space and time,'' in \emph{Proc. 28th USENIX Security Symp.}, 2019.
+\bibitem{minwise} A. Z. Broder, M. Charikar, A. M. Frieze, and M. Mitzenmacher, ``Min-wise independent permutations,'' \emph{J. Comput. Syst. Sci.}, vol. 60, pp. 630--659, 2000.
+\bibitem{cohen} E. Cohen and H. Kaplan, ``Summarizing data using bottom-k sketches,'' 2007. [Online]. Available: \url{https://cris.tau.ac.il/en/publications/summarizing-data-using-bottom-k-sketches/}
+\bibitem{yin} X. Yin, ``Estimation and verification of partially-observed discrete-event systems,'' arXiv:1903.11413, 2019.
+\bibitem{cimatti} A. Cimatti, C. Tian, and S. Tonetta, ``Assumption-based runtime verification with partial observability and resets,'' in \emph{Runtime Verification}, 2019, pp. 165--184, doi: 10.1007/978-3-030-32079-9\_10.
+\bibitem{kauffman} S. Kauffman, K. Havelund, and S. Fischmeister, ``What can we monitor over unreliable channels?'' author manuscript. [Online]. Available: \url{https://havelund.com/Publications/sttt-lossy-channels-2020.pdf}
+\bibitem{classification} Pennsylvania State University, ``Classification,'' \emph{STAT 508}, lesson 10, accessed Dec. 14, 2026. [Online]. Available: \url{https://online.stat.psu.edu/stat508/Lesson10.html}
+\bibitem{fields} Falco Project, ``Supported fields for conditions and outputs,'' accessed Dec. 14, 2026. [Online]. Available: \url{https://falco.org/docs/rules/supported-fields/}
+\bibitem{tetragon} Tetragon Project, ``gRPC API,'' Process and ProcessCredentials, accessed Dec. 14, 2026. [Online]. Available: \url{https://tetragon.io/docs/reference/grpc-api/}
+\bibitem{wpt} Web Platform Tests, ``Web-platform-tests documentation,'' accessed Dec. 14, 2026. [Online]. Available: \url{https://web-platform-tests.org/}
+\bibitem{wptapi} Web Platform Tests, ``wpt.fyi API,'' results summaries and run metadata, accessed Dec. 14, 2026. [Online]. Available: \url{https://github.com/web-platform-tests/wpt.fyi/blob/main/api/README.md}
+\bibitem{privacy} A. Edelstein, ``PrivacyTests.org,'' desktop browser results, Nov. 9, 2026, accessed Dec. 14, 2026. [Online]. Available: \url{https://privacytests.org/}
+\end{thebibliography}
+\end{document}

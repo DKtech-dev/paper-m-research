@@ -1,0 +1,101 @@
+PASS sandbox-6.18: per-view identity predictions matched
+PASS sandbox-6.18: all class counts match
+PASS sandbox-6.18: zero drops in E0-E5
+PASS vm-a-6.8.0-147-generic: per-view identity predictions matched
+PASS vm-a-6.8.0-147-generic: all class counts match
+PASS vm-a-6.8.0-147-generic: zero drops in E0-E5
+PASS vm-b-6.1.0-58-amd64: per-view identity predictions matched
+PASS vm-b-6.1.0-58-amd64: all class counts match
+PASS vm-b-6.1.0-58-amd64: zero drops in E0-E5
+PASS sandbox-6.18: Table1/Fig1 uid_grid|post|id
+PASS sandbox-6.18: Table1/Fig1 gid_grid|post|id
+PASS sandbox-6.18: Table1/Fig1 uid_grid|post|capE
+PASS sandbox-6.18: Table1/Fig1 uid_grid|post|capP
+PASS sandbox-6.18: Table1/Fig1 N1x|post|capE
+PASS sandbox-6.18: Table1/Fig1 F1|fd|fdname
+PASS sandbox-6.18: Table1/Fig1 F2|fd|fdname
+PASS sandbox-6.18: Table1/Fig1 F3|fd|fdname
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 uid_grid|post|id
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 gid_grid|post|id
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 uid_grid|post|capE
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 uid_grid|post|capP
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 N1x|post|capE
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 F1|fd|fdname
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 F2|fd|fdname
+PASS vm-a-6.8.0-147-generic: Table1/Fig1 F3|fd|fdname
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 uid_grid|post|id
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 gid_grid|post|id
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 uid_grid|post|capE
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 uid_grid|post|capP
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 N1x|post|capE
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 F1|fd|fdname
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 F2|fd|fdname
+PASS vm-b-6.1.0-58-amd64: Table1/Fig1 F3|fd|fdname
+PASS sandbox-6.18: paired E0/E3 [both, E0 only, E3 only, neither]
+PASS sandbox-6.18: E5->E0 [corrected, broken]
+PASS sandbox-6.18: E5->E3 [corrected, broken]
+PASS vm-a-6.8.0-147-generic: paired E0/E3 [both, E0 only, E3 only, neither]
+PASS vm-a-6.8.0-147-generic: E5->E0 [corrected, broken]
+PASS vm-a-6.8.0-147-generic: E5->E3 [corrected, broken]
+PASS vm-b-6.1.0-58-amd64: paired E0/E3 [both, E0 only, E3 only, neither]
+PASS vm-b-6.1.0-58-amd64: E5->E0 [corrected, broken]
+PASS vm-b-6.1.0-58-amd64: E5->E3 [corrected, broken]
+PASS addendum1 F4,F5 incoherent per E0..E5
+PASS E6 remedy: all counts match, per-view
+PASS E6 remedy: N1x caps / F1 / F2 / F3 incoherent
+PASS E6 remedy: F4/F5
+PASS vm-a: Tetragon aggregate predictions matched / missing views
+PASS vm-b: Tetragon aggregate predictions matched / missing views
+PASS ubuntu: Tracee uid-family records equal real UID; differ from effective mid/post
+PASS debian: Tracee uid-family records equal real UID; differ from effective mid/post
+PASS vm-a: Falco 0.40.0 uid/gid post mismatches
+PASS vm-a: Falco 0.43.0 uid/gid post mismatches
+PASS vm-a: Falco 0.44.1 uid/gid post mismatches
+PASS vm-b: Falco 0.40.0 uid/gid post mismatches
+PASS vm-b: Falco 0.43.0 uid/gid post mismatches
+PASS vm-b: Falco 0.44.1 uid/gid post mismatches
+PASS vm-b: audit views present / incoherent keys
+PASS PREREG-V 0.42.0 valid run: agree/views/drops/post
+PASS PREREG-V 0.41.3 attempts 1-2 agree all views, drops >0
+PASS PREREG-V 0.41.3 attempt 3 missing/mismatches
+PASS cost: median Falco CPU s E6/E0/E3; wall range
+PASS Table 1 grid uid_grid|mid|capE E0..E6 (sandbox)
+PASS Table 1 grid uid_grid|mid|capP E0..E6 (sandbox)
+PASS Table 1 grid uid_grid|mid|id E0..E6 (sandbox)
+PASS Table 1 grid gid_grid|mid|id E0..E6 (sandbox)
+PASS Table 1 grid uid_grid|post|id E0..E6 (sandbox)
+PASS Table 1 grid gid_grid|post|id E0..E6 (sandbox)
+PASS Table 1 grid uid_grid|post|capE E0..E6 (sandbox)
+PASS Table 1 grid uid_grid|post|capP E0..E6 (sandbox)
+PASS Table 3 class K1|post|capE E0..E6 (sandbox)
+PASS Table 3 class K1|post|uid E0..E6 (sandbox)
+PASS Table 3 class K2|post|uid E0..E6 (sandbox)
+PASS Table 3 class K3|k3|uid E0..E6 (sandbox)
+PASS Table 3 class P1|p1|capE E0..E6 (sandbox)
+PASS Table 3 class P1|p1|uid E0..E6 (sandbox)
+PASS Table 3 class X1|x1|capE E0..E6 (sandbox)
+PASS Table 3 class X1|x1|uid E0..E6 (sandbox)
+PASS Table 3 class N1x|post|capE E0..E6 (sandbox)
+PASS Table 3 class N1x|post|capP E0..E6 (sandbox)
+PASS Table 3 class F0|fd|fdname E0..E6 (sandbox)
+PASS Table 3 class K1|post|capP E0..E6 (sandbox)
+PASS Table 3 class K2|post|capE E0..E6 (sandbox)
+PASS Table 3 class K3|k3|capE E0..E6 (sandbox)
+PASS census: dispatch cases / state-writing live syscall events
+PASS census: repair starves syscalls / distinct handlers / also starved by default
+PASS dry run: selected sizes E0..E7
+PASS E6 extra labels beyond repair+census / repair starves with default rules
+PASS dry run: E3 minus E0 / E5 subset of E0 and of E3
+PASS predictions: views / identical in all configs / E0 vs E3 differ
+PASS spec: validated transitions / general-process cap_prm observability-limited
+PASS model: recursive-estimate histories / config field-views / failures
+PASS model: observed flips / not certificates
+PASS model: GC lost with more capture (fixed monitor) witnesses, three runs
+PASS SMT: lemmas proved / controls not provable / CE suite
+PASS PREREG-S: all configs valid, 15 cells match
+PASS PREREG-S: R1/R2 incoherent E0,E3,E4,E5,E6
+PASS audit sandbox: per run uid+gid field comparisons / incoherent keys
+PASS default rules: total / condition reads affected family / fd.name in condition
+PASS Tetragon predicted post euid/ruid/suid, mid, gid
+
+99/99 claims reproduced from raw records

@@ -1,0 +1,12 @@
+a v0.40.0 to 0.45.2 loss gain 864 344 equal group extremes -288 410 size-weighted extremes -1296 1942
+first and last by historical reference, size weights 616 0
+a v0.43.0 to 0.45.2 loss gain 0 0 equal group extremes 0 0 size-weighted extremes 0 0
+first and last by historical reference, size weights 0 0
+a v0.44.1 to 0.45.2 loss gain 0 0 equal group extremes 0 0 size-weighted extremes 0 0
+first and last by historical reference, size weights 0 0
+b v0.40.0 to 0.45.2 loss gain 864 344 equal group extremes -288 410 size-weighted extremes -1296 1942
+first and last by historical reference, size weights 616 0
+b v0.43.0 to 0.45.2 loss gain 0 0 equal group extremes 0 0 size-weighted extremes 0 0
+first and last by historical reference, size weights 0 0
+b v0.44.1 to 0.45.2 loss gain 0 0 equal group extremes 0 0 size-weighted extremes 0 0
+first and last by historical reference, size weights 0 0

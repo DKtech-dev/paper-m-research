@@ -1,0 +1,8 @@
+linux start effective E1 E4 257 budgets, mixed answer endpoints verified
+linux endpoints effective E1 E4 184 budgets, mixed answer endpoints verified
+strict all original 1 2 94 budgets, mixed answer endpoints verified
+strict all scoped 1 2 90 budgets, mixed answer endpoints verified
+strict all original 1 3 117 budgets, mixed answer endpoints verified
+strict all scoped 1 3 104 budgets, mixed answer endpoints verified
+strict all original 2 3 102 budgets, mixed answer endpoints verified
+strict all scoped 2 3 89 budgets, mixed answer endpoints verified

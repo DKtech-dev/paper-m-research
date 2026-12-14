@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\thelemma}{S\arabic{lemma}}\renewcommand{\theproposition}{S\arabic{proposition}}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\title{Supplementary material for\\``Configuration-Dependent Telemetry: How Rule Selection Changes What Runtime Security Monitors Report About Processes''}
+\author{Confidential author draft --- not for distribution before coordinated disclosure}
+\date{}
+\begin{document}
+\maketitle
+
+Theorem numbers match the paper (Theorems 1--3); lemmas and propositions that appear only here are numbered S1, S2, \ldots
+
+\section{Model}
+\begin{definition}[Kernel, observation, monitor]
+A kernel is $K=(X,X_0,\Sigma,\rightarrow)$ with $X=\prod_f V_f$, $X_0\subseteq X$, labels $\Sigma=\Sigma_o\uplus\Sigma_u$ and a (possibly nondeterministic, partial) relation ${\rightarrow}\subseteq X\times\Sigma\times X$. An observable step $x\xrightarrow{\sigma}x'$ yields $o=\mathrm{obs}(x,\sigma,x')=(\sigma,\mathrm{rc}(x,\sigma,x'),x'|_{R(\sigma)})$, where $\mathrm{rc}$ is the step's return code (the machine checks use the special case of a return code that depends on the pre-state only). A monitor is a deterministic automaton $(Q,q_0,\mu,v)$ with $\mu:Q\times O\to Q$; after history $h$ it reports $\hat v_f(h)=v_f(\mu^*(q_0,h))$.
+\end{definition}
+\begin{definition}[Estimate]
+$E(h)$ is the set of final states $x_n$ of runs $x_0\sigma_1x_1\cdots\sigma_nx_n$ with $x_0\in X_0$ whose projection onto observations equals $h$ and whose last step is observable ($n=0$ if $h=\varepsilon$). $\mathrm{UR}(S)$ is the closure of $S$ under unobservable steps and $\mathrm{Post}_o(S)=\{x':\exists x\in S,\ \ x\xrightarrow{\sigma}x',\ \mathrm{obs}(x,\sigma,x')=o\}$.
+\end{definition}
+\begin{lemma}\label{lem:rec}
+$E(\varepsilon)=X_0$ and $E(h\cdot o)=\mathrm{Post}_o(\mathrm{UR}(E(h)))$.
+\end{lemma}
+\begin{proof}
+A run consistent with $h\cdot o$ is a run consistent with $h$, followed by unobservable steps, followed by one observable step producing $o$; conversely every such concatenation is consistent with $h\cdot o$. \qedhere
+\end{proof}
+\begin{definition}[Coherence]
+For $E(h)\neq\emptyset$: $f$ is guaranteed coherent (GC) if $\forall x\in E(h): x(f)=\hat v_f(h)$; guaranteed incoherent (GI) if $\forall x\in E(h): x(f)\neq\hat v_f(h)$; uncertain otherwise; determined (D) if $|\{x(f):x\in E(h)\}|=1$. $E(h)=\emptyset$ is reported as a model violation.
+\end{definition}
+
+\section{Proofs}
+\begin{theorem}[Determinacy decomposition; paper Theorem 1]
+$\mathrm{GC}(h,f)\iff \mathrm{D}(h,f)\wedge \hat v_f(h)=$ the determined value. Consequently, if $f$ is determined, it is GC or GI; and no deterministic monitor is GC where $f$ is not determined.
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) Under GC every $x(f)$ equals $\hat v_f(h)$, so the value set is the singleton $\{\hat v_f(h)\}$. ($\Leftarrow$) Immediate. If D holds with value $u$, then either $\hat v_f=u$ (GC) or $\hat v_f\neq u$ and every state disagrees (GI). The last claim is the contrapositive of ($\Rightarrow$). \qedhere
+\end{proof}
+
+\begin{proposition}[One-step criterion and sufficient conditions]
+Let $P=\mathrm{UR}(E(h))$ and $\hat v'=\hat v_f(h\cdot o)$. Say that $f$ is \emph{coherent on $P$} if every $x\in P$ has $x(f)=\hat v_f(h)$; this is stronger than GC, which constrains only $E(h)$, because unobservable steps can change $f$. If $E(h\cdot o)\neq\emptyset$, GC after $o$ holds iff every $o$-successor of every $x\in P$ has $f=\hat v'$. Each of the following is sufficient: (C-read) $f\in R(\sigma)$ and the monitor copies the read value; (C-reset) every $\sigma$-successor of every $x\in P$ has $f=c$ and $\hat v'=c$; (C-carry) $f$ is coherent on $P$, the kernel update satisfies $x'(f)=\varphi(x(f))$ on $P$, and $\hat v'=\varphi(\hat v_f(h))$; (C-joint) as C-carry for a field set $F\ni f$, coherent on $P$, with $x'(f)=\psi(x|_F)$ and $\hat v'=\psi(\hat v_F(h))$.
+\end{proposition}
+\begin{proof}
+The criterion follows from Lemma~\ref{lem:rec}. C-read: successors consistent with $o$ carry the read value in $f$. C-reset: all consistent successors have $f=c=\hat v'$. C-carry: for consistent $x$, $x'(f)=\varphi(x(f))=\varphi(\hat v_f(h))=\hat v'$, without any injectivity assumption. C-joint is identical with $\psi$. \qedhere
+\end{proof}
+One witness defeats necessity of all four conditions, even their disjunction. Let $P=X_0=\{0,1,2\}$ for one field, with initial report 0 and no hidden steps. A visible label reads nothing, maps 0 and 1 to 0 and maps 2 to 2. It returns success precisely on 0 and 1. Let the monitor apply the same update. After success, the estimate is $\{0\}$ and GC holds. No read occurred. The update is nonconstant on $P$, so C-reset as defined on all label successors fails. Prior coherence fails for every field set containing $f$. A reset defined only on observation-consistent successors would give a different condition.
+
+\begin{proposition}[Persistence]
+If no READ of $f$ occurs, kernel and monitor apply the same field-local injective function $\varphi$, and some state $x\in P$ with $x(f)\neq\hat v_f(h)$ has a successor consistent with $o$, then $f$ is not GC after $o$. Neither injectivity nor the survival condition can simply be dropped.
+\end{proposition}
+\begin{proof}
+The surviving state $x\in P$ has a consistent successor with value $\varphi(x(f))\neq\varphi(\hat v_f(h))=\hat v'$ by injectivity. The preceding witness shows that the claim fails without injectivity, and an observation that eliminates the only witness shows that it fails without survival; neither shows that the hypotheses are necessary. \qedhere
+\end{proof}
+
+\subsection{Configurations}
+The prior is common and every fine history projects by label deletion to the coarse history of the same run. A configuration $\kappa$ fixes $\Sigma_o(\kappa)$; the kernel, the observation map on observed labels and the monitor code are shared. Configurations are compared at events observed under both (in particular at markers); after an event observed only by $\kappa_2$ the two estimates refer to different time points and are not compared.
+\begin{theorem}[Information monotonicity; paper Theorem 2]
+If $\Sigma_o(\kappa_1)\subseteq\Sigma_o(\kappa_2)$ then, at every event of a run observed under both configurations, $E_{\kappa_2}(h_{\kappa_2})\subseteq E_{\kappa_1}(h_{\kappa_1})$; D under $\kappa_1$ implies D under $\kappa_2$.
+\end{theorem}
+\begin{proof}
+Initially $h=\varepsilon$ under both configurations and both estimates equal $X_0$. Let $Q_1=\mathrm{UR}_{\kappa_1}(E_{\kappa_1})$ at the last common event. Induction over the run with the invariant $E_{\kappa_2}\subseteq Q_1$ after each $\kappa_2$ observation since the last common event. Base: at a common event $E_{\kappa_2}\subseteq E_{\kappa_1}\subseteq Q_1$. (a) Labels unobservable to both: $\Sigma_u(\kappa_2)\subseteq\Sigma_u(\kappa_1)$, and $Q_1$ is closed under $\kappa_1$-unobservable steps, so $\mathrm{UR}_{\kappa_2}(E_{\kappa_2})\subseteq Q_1$ by induction on the length of the unobservable chain (closure monotonicity). (b) A label observed only by $\kappa_2$ is unobservable for $\kappa_1$; its consistent successors of states in $Q_1$ lie in $Q_1$. (c) At the next event observed by both, both configurations see the same observation $o$ and $E'_{\kappa_2}=\mathrm{Post}_o(\mathrm{UR}_{\kappa_2}(E_{\kappa_2}))\subseteq\mathrm{Post}_o(Q_1)=E'_{\kappa_1}$, since $\mathrm{Post}_o$ is monotone. The cases (a), (b), the base and the step in (c) are each proved by SMT over uninterpreted sorts (\url{model/z3_config.py}). \qedhere
+\end{proof}
+\begin{theorem}[Non-monotonicity and certificate; paper Theorem 3]
+For a fixed monitor, adding observable labels can change GC in either direction. If $\Sigma_o(\kappa_1)\subseteq\Sigma_o(\kappa_2)$ and, at a common event, $E_{\kappa_2}\neq\emptyset$, $f$ is GC under $\kappa_1$ and not GC under $\kappa_2$, then $f$ is determined under $\kappa_2$ and GI there.
+\end{theorem}
+\begin{proof}
+Existence (loss): one field $f\in\{0,1\}$, $X_0=\{f=0\}$, a label $a$ that leaves $f$ unchanged and a marker $m$ that reads nothing. The monitor starts with $\hat v_f=0$ and sets $\hat v_f=1$ when it observes $a$. Let $\kappa_1=\{m\}$, $\kappa_2=\{a,m\}$ and the run $a\,m$. Under $\kappa_1$, $\mathrm{UR}$ keeps $f=0$, so $f$ is determined as 0 and GC; under $\kappa_2$ the monitor reports 1, GI. Existence (gain): same $X_0$, $m$ and runs, but $a$ sets $f$ to 1, $f\in R(a)$ and the monitor copies the read value; under $\kappa_1$ the estimate at $m$ contains $f=0$ and $f=1$ (not GC), under $\kappa_2$ it is $\{f=1\}$ (GC). The bounded search found 10,773 field-views on which GC was lost with more capture (Table below). No measured flip is used as a witness of GC. Omitting a label need not hide the transition if another observation, including a marker argument, identifies the case. Certificate: by information monotonicity $E_{\kappa_2}\subseteq E_{\kappa_1}$, on which $f$ is constant; so D holds under $\kappa_2$ with that value, and not GC means the reported value differs from it on every state. \qedhere
+\end{proof}
+The certificate requires \emph{guaranteed} coherence under $\kappa_1$. In a bounded search over simulated systems (\url{model/OUTPUT_check_config_seed4242_L3_flips.json}), 6,693 of 18,217 actual-level flips (counted once per pair of histories, with the actual state of the first enumerated run, so the counts depend on enumeration order) did not have a determined wrong value in the finer estimate. A single observed flip cannot certify the theorem premise.
+
+\section{Machine verification}
+{\small\begin{tabular}{lrl}
+\toprule
+Check & Scope & Result\\
+\midrule
+Recursive vs brute-force estimate & 471,372 histories & 0 mismatches\\
+Theorem 1, Prop.~S1 conditions, Prop.~S2 & 1.70\,M field-views, 1.58\,M steps & 0 failures\\
+Theorems 2--3 (three runs) & 2,009,176 field-views & 0 failures\\
+Theorem 3: GC lost with more capture & same & 10,773 field-views\\
+Earlier necessity/persistence claims & same systems & $>10^5$ counterexamples\\
+SMT (Z3) lemmas, uninterpreted sorts & 12 lemmas & proved; 4 controls not provable\\
+Named counterexample suite & 25 assertions & 25 pass\\
+\bottomrule
+\end{tabular}}
+
+\section{Corrections made during the project}
+(1) An earlier ``if and only if'' characterisation and the claim that coherence is restored only by a read were false. (2) A later necessity claim for read/reset/carry conditions and its persistence corollary were false. (3) The configuration certificate was first described as usable on observed flips without a kernel model; that was overstated. (4) The pair E0/E3 is not nested; non-monotonicity is therefore claimed from nested pairs. (5) A pre-registered prediction for Falco 0.40.0 failed and is reported. Earlier statements are preserved in the version history.
+
+\section{Pre-registration timeline (local version control)}
+Configuration predictions committed 03:41:43 UTC before the first configuration run (03:42:18); addendum~1 at 03:44:57 before its run (03:45:06); addendum~2 at 03:51:55, E6 start 03:52:10, in the same second as a wording clarification of addendum~2 (prediction file unchanged; strict precedence unproven); cross-kernel and cross-monitor predictions at 03:51:24, laptop collections from 05:25; out-of-sample version predictions (Falco 0.41.3, 0.42.0) at 08:21:01 before their runs; cost-measurement plan at 09:40:22 before its runs; shell-redirection predictions at 09:54:58 before its runs (first run started 09:55:00). The ordinary-task repair-versus-standard control was specified after the first ordinary-task trial had been seen. These timestamps support ordering only; no third-party registration was made.
+
+\section{Scorer controls}
+A clean copy of each archive passes; removing or duplicating a marker, altering a reported identity or reporting a drop each fails the scorer. These controls concern the tested scorer and mutations. Reported drops disqualify a run even if a repeat is unavailable.
+
+\clearpage
+\section{Paired sensitivity analysis}
+\textbf{Design and information boundary.} Protocol 7d7c10a was recorded after the initial contrasts were known. The joint shift result below was developed after computing the marginal results. Both analyses are retrospective. Each sequence contributes its two measured views. Missing or duplicate expected observations invalidate this calculation. A coordinate choice applies to both configurations. It chooses a component of a recorded triple, never an arbitrary new value.
+
+\textbf{Extrema and budgets.} Let $s_j(t)$ be the sum of paired differences in block $j$ for coordinate $t$, and let $e$ denote effective identity. Blocks are whole sequences or, in the relaxed calculation, individual views. Orient the sign toward the effective leader and put
+\[
+ M=\sum_j s_j(e)>0,\qquad
+ c_j=s_j(e)-\min_t s_j(t),\qquad L=M-\sum_j c_j .
+\]
+\begingroup\emergencystretch=2em The lowest possible margin is $L$ since the block choices are unconstrained across blocks. The largest is $\sum_j\max_t s_j(t)$. Each endpoint is attainable. Interior integers may be skipped. Ordering the nonnegative $c_j$ from largest to smallest, let $C_k$ sum the first $k$ and $C_0=0$. Among at most $k$ changes the minimum is $M-C_k$. Indeed no subset can remove more, and the chosen blocks can each realize the minimizing coordinate. Conversely the best lower guarantee after fixing $k$ blocks to effective is $L+C_k$. Every other block can still attain its minimum. Thus erasure, strict reversal and strict certification require the first $k$ for which $C_k\ge M$, $C_k>M$ and $C_k>-L$, respectively. An unattainable threshold is reported as NA. Effective ties have no designated leader.\par\endgroup
+
+For E1/E4, $M=152$, $L=-228$. Each block can concede at most two, and 132 concede two and 116 concede one. Hence the budget triple is $(76,77,115)$. Among successful changed sequences the corresponding triple is $(212,213,19)$. The unchanged stratum requires no confirmations for the E4 lead. The failed stratum ties. No conclusion about required human review time follows.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+First versus second & Pairs & Effective & Global extrema & Sequence extrema & View extrema\\
+\midrule
+Within A or B & 4 & 0 & $[0,0]$ & $[0,0]$ & $[0,0]$\\
+A versus B & 6 & 152 & $[-72,152]$ & $[-228,284]$ & $[-228,284]$\\
+A versus E5 & 3 & 5,250 & $[-18,5250]$ & $[-2400,5558]$ & $[-2662,5558]$\\
+B versus E5 & 2 & 5,098 & $[54,5098]$ & $[-2384,5428]$ & $[-2666,5506]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A denotes E0--E2 and B denotes E3--E4. Global extrema use one coordinate throughout. Choosing once per family gives the same extrema in these data. The last row illustrates that robustness under fixed field meanings can disappear if meanings may vary across sequences. The 15 pairs share reports and reduce to three distinct nonzero contrasts.
+
+\textbf{External allocation.} Protocol 0100fc9 preceded extraction. In alphabetical operation order (setgid, setregid, setresgid, setresuid, setreuid, setuid) the LTP counts were $(3,4,4,5,7,3)$. We matched a name followed solely by digits in the first token. The 26 other prefix hits were paired 16-bit variants. The margin is the weighted sum of operation means. No test operands were inferred from names.
+
+\textbf{Joint shift proof.} Restrict to $N=3766$ successful E1/E4 sequences, with uniform distribution $u$. Mid reports coincide and every sequence difference is in $[-1,1]$ for all coordinates. With at most $m$ reference changes and an arbitrary distribution $q$ over the same sequences, write $\delta=\frac12\sum_j|q_j-u_j|$. Under $u$, changing the coordinates can reduce the mean by at most $2m/N$. Holding the new scores fixed, transferring mass $\delta$ can reduce it by at most $2\delta$. A nonpositive mean therefore requires $\delta\ge\max(0,76-m)/N$. For $0\le m\le76$ choose $m$ blocks that change from $+1$ to $-1$, then shift the mass of $76-m$ other positive blocks to an existing negative block. The resulting mean is exactly zero. For larger budgets use the 76 changes alone. This proof uses the available counts of extreme scores. It does not assume the same construction works on other tables.
+
+\textbf{Verification.} Structured fields plus sorting and rendered text plus a bounded knapsack recurrence agree on all pairs and all three builds. The latter splits multiplicities into binary chunks and maximizes attainable concession at each exact selected count. Both consume the same recorded truth. Direct enumeration verified 3,654 unordered three-block score tables over $\{-1,0,1\}^3$, including impossible reversals. The artifact constructs 77 exact ties. These computational checks supplement the arguments above.
+\end{document}

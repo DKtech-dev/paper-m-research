@@ -1,0 +1,6 @@
+common marker projection and coarse guarantee unsat
+no projection sat
+only actual agreement sat
+vacuous without feasibility sat
+minimum weighted loss under refinement unsat
+strict decrease unnecessary sat

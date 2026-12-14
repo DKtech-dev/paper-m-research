@@ -1,0 +1,10 @@
+block 36
+pairs equal range 0 126 reversed 0 ties 9 mean 55.33333 se -
+pairs size range -104 15 reversed 21 ties 9 mean -36.66667 se -
+operation equal range 126 126 reversed 0 ties 0 mean 126.0 se -
+operation size range 32 32 reversed 0 ties 0 mean 32.0 se -
+template 20000
+pairs equal range -45 204 reversed 273 ties 21 mean 72.51205 se 0.00082
+pairs size range -570 699 reversed 3524 ties 34 mean 151.40335 se 0.002694
+operation equal range 109 252 reversed 0 ties 0 mean 180.8927 se -
+operation size range -22 320 reversed 13 ties 6 mean 151.7441 se 0.00018

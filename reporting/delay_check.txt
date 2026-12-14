@@ -1,0 +1,1 @@
+402 small oracle LP checks of discovery bound; 0 strict gaps at tolerance 1e-7

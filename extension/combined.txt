@@ -1,0 +1,16 @@
+ubuntu
+Fbase {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+Fplus {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+Tbase {'explicit': 0, 'agree': 0, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'top_present': 4, 'top_agree': 4}
+Tplus {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'top_present': 4, 'top_agree': 4}
+debian
+Fbase {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+Fplus {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+Tbase {'explicit': 0, 'agree': 0, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'top_present': 4, 'top_agree': 4}
+Tplus {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'top_present': 4, 'top_agree': 4}
+a-52
+Fbase {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+Fplus {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+b-52
+Fbase {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}
+Fplus {'explicit': 4, 'agree': 4, 'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4}

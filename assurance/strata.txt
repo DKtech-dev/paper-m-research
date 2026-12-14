@@ -1,0 +1,4 @@
+changed 1824 0 344 308 -36 344 212 213 19
+unchanged 1942 -72 -192 -156 -192 -60 NA NA 0
+failed 716 0 0 0 0 0 tie tie tie
+effective crossover 21888/63641

@@ -1,0 +1,10 @@
+file all n 3 matched 3647 3647 up same down 3 0 0 net ties 0 no overlap 0
+file pair n 3 matched 3647 3658 up same down 3 0 0 net ties 0 no overlap 0
+majority all n 66 matched 141 141 up same down 6 59 1 net ties 1 no overlap 58
+majority pair n 66 matched 141 155 up same down 13 46 7 net ties 0 no overlap 44
+privacy all n 66 matched 111 111 up same down 4 61 1 net ties 0 no overlap 60
+privacy pair n 66 matched 114 151 up same down 14 46 6 net ties 0 no overlap 45
+strict all n 3 matched 3440 3440 up same down 3 0 0 net ties 0 no overlap 0
+strict pair n 3 matched 3450 3557 up same down 3 0 0 net ties 0 no overlap 0
+subtest all n 3 matched 23863 23863 up same down 3 0 0 net ties 0 no overlap 0
+subtest pair n 3 matched 23899 24679 up same down 3 0 0 net ties 0 no overlap 0

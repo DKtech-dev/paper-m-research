@@ -1,0 +1,44 @@
+All three builds agree on rendered family values, triples and call results
+subset n both loss gain neither
+mid 4482 4482 0 0 0
+post 4482 3190 344 192 756
+complete 4482 3190 344 192 756
+success 3766 2474 344 192 756
+post only 3766 2474 344 192 756
+successful, coincident post 698 446 96 60 96
+failed 716 716 0 0 0
+post only 716 716 0 0 0
+uid 2241 1705 128 84 324
+gid 2241 1485 216 108 432
+successful, effective changed True 1824 1480 344 0 0
+successful, effective changed True, coincident post 348 252 96 0 0
+successful, effective changed False 1942 994 0 192 756
+successful, effective changed False, coincident post 350 194 0 60 96
+pooled changed=True 1824 1480 344 0 0
+pooled changed=False 1942 994 0 192 756
+pooled tie 21888/63641 0.3439292280133876 25%,50% net excess error pp -2.7001 4.4865
+uid changed=True 690 562 128 0 0
+uid changed=False 835 427 0 84 324
+uid tie 1449/4121 0.35161368599854403 25%,50% net excess error pp -2.9072 4.2454
+gid changed=True 1134 918 216 0 0
+gid changed=False 1107 567 0 108 432
+gid tie 21/62 0.3387096774193548 25%,50% net excess error pp -2.5552 4.6458
+coincident changed=True 348 252 96 0 0
+coincident changed=False 350 194 0 60 96
+coincident tie 87/227 0.3832599118942731 25%,50% net excess error pp -5.9606 5.2217
+triple pairs True 768 heterogeneous 276 loss gain net pp 13.31349 0.0 13.31349
+triple pairs False 410 heterogeneous 410 loss gain net pp 0.0 7.22351 -7.22351
+triple pairs None 1178 heterogeneous 686 loss gain net pp 8.67976 2.51412 6.16564
+repeat groups 950
+net extremes -174 276 1178
+distinct net scores within group 450
+operation refinement 1766 150 102 252
+fixed mass refined False equal parent False range pp -32.66065 26.65959
+fixed mass refined False equal parent True range pp -14.7708 23.42954
+fixed mass refined True equal parent False range pp -1.06213 8.49708
+fixed mass refined True equal parent True range pp 3.58684 8.45339
+reference order E1 refine False first then last (equal, size) [(80, -104), (0, 0)]
+reference order E1 refine True first then last (equal, size) [(126, 32), (252, 320)]
+reference order E4 refine False first then last (equal, size) [(80, -104), (0, 0)]
+reference order E4 refine True first then last (equal, size) [(126, 32), (252, 320)]
+identical successful post order in each setting and build [True, True, True, True, True, True]

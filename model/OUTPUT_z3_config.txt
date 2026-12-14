@@ -1,0 +1,8 @@
+PROVED  C1 step, label observed by both
+PROVED  C1 step, label observed only by the finer configuration
+PROVED  C1 base: P2 subset of closed k1 estimate
+PROVED  C1 step, label unobservable to both (closure monotonicity)
+NOT PROVED (sat)  [control, expected NOT PROVED] closure monotonicity when k2 hides a label k1 observes
+PROVED  C3 GC with less capture & different value with more capture => GI (determined, wrong)
+NOT PROVED (sat)  [control, expected NOT PROVED] converse of C1
+ALL PROVED | controls OK

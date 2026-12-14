@@ -1,0 +1,10 @@
+PROVED  S1 READ => GC after
+PROVED  S2 RESET-MATCH (consistent domain) => GC after
+PROVED  S3 CARRY-MATCH (no injectivity) => GC after
+PROVED  S3j JOINT CARRY-MATCH => GC after
+PROVED  T4 => direction
+PROVED  T4 <= direction
+PROVED  Cor4.2 injective same-fn persistence => not GC after
+NOT PROVED (sat)  [control, expected NOT PROVED] persistence without injectivity
+NOT PROVED (sat)  [control, expected NOT PROVED] v2 necessity without READ/RESET
+ALL LEMMAS PROVED | negative controls behave as expected

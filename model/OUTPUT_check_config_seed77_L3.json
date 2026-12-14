@@ -1,0 +1,14 @@
+{
+ "seed": 77,
+ "n": 6000,
+ "max_len": 3,
+ "counts": {
+  "C2_fixed_monitor_GC_gained_with_more_capture": 177855,
+  "C2_fixed_monitor_GC_lost_with_more_capture": 2068,
+  "actual_coherent_less_incoherent_more": 36510,
+  "field_views": 431250,
+  "views": 241601
+ },
+ "FAILURES": {},
+ "example_GC_lost_with_more_capture": "(('a0', 'm'), ((1,), (1,), (1,)), ['m'], ['a0', 'm'], 0)"
+}

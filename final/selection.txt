@@ -1,0 +1,6 @@
+pairs 1178 cases 3766 net 152
+equal -174 276 den 1178 expected pp 6.16564 reversal 8.7645544e-16 tie 1.2407976e-15
+group size -1230 1004 den 3766 expected pp 4.03611 reversal 0.00064333112 tie 4.7327946e-05
+operation 1766 cases 3766 net 152
+equal 102 252 den 1766 expected pp 10.24915 reversal 0 tie 0
+group size -40 320 den 3766 expected pp 4.03611 reversal 2.6374117e-27 tie 3.9538196e-27

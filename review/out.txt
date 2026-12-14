@@ -1,0 +1,60 @@
+identity errors [948, 948, 948, 1100, 1100, 6198] gains losses 192 344 distinct truth signatures 63
+paired outcomes [both correct, E0 only, E3 only, neither] [7672, 344, 192, 756]
+E5 to E0 gains/losses 5610 360
+E5 to E3 gains/losses 5486 388
+E3 to E4 gains/losses 0 0
+E0 to E1 gains/losses 0 0
+E1 to E2 gains/losses 0 0
+value mismatches copying E0 [0, 0, 0, 536, 536, 6558]
+value mismatches constant zero [6558, 6558, 6558, 6442, 6442, 0]
+best configuration-blind per-key hindsight errors 7630
+distinct keys with multiple reported values 6658
+set sizes [66, 73, 86, 23, 38, 12] E3 subset E0 False
+all strict inclusions [(0, 1), (0, 2), (1, 2), (3, 4), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4)]
+Audit 9104 missing 0 direct 27312 inferred 9104
+Audit 9104 missing 0 direct 27312 inferred 9104
+Audit 9104 missing 0 direct 27312 inferred 9104
+ubuntu-6.8.0-147-generic
+identity errors [948, 948, 948, 1100, 1100, 6198] gains losses 192 344 distinct truth signatures 63
+paired outcomes [both correct, E0 only, E3 only, neither] [7672, 344, 192, 756]
+E5 to E0 gains/losses 5610 360
+E5 to E3 gains/losses 5486 388
+E3 to E4 gains/losses 0 0
+E0 to E1 gains/losses 0 0
+E1 to E2 gains/losses 0 0
+value mismatches copying E0 [0, 0, 0, 536, 536, 6558]
+value mismatches constant zero [6558, 6558, 6558, 6442, 6442, 0]
+best configuration-blind per-key hindsight errors 7630
+distinct keys with multiple reported values 6658
+v0.40.0 {'E0|gid_grid|mid|id': [0, 2241], 'E0|gid_grid|post|id': [270, 2241], 'E0|uid_grid|mid|capE': [1494, 2241], 'E0|uid_grid|mid|capP': [664, 2241], 'E0|uid_grid|mid|id': [0, 2241], 'E0|uid_grid|post|capE': [1716, 2241], 'E0|uid_grid|post|capP': [980, 2241], 'E0|uid_grid|post|id': [158, 2241]}
+v0.43.0 {'E0|gid_grid|mid|id': [0, 2241], 'E0|gid_grid|post|id': [540, 2241], 'E0|uid_grid|mid|capE': [1494, 2241], 'E0|uid_grid|mid|capP': [664, 2241], 'E0|uid_grid|mid|id': [0, 2241], 'E0|uid_grid|post|capE': [1716, 2241], 'E0|uid_grid|post|capP': [980, 2241], 'E0|uid_grid|post|id': [408, 2241]}
+v0.44.1 {'E0|gid_grid|mid|id': [0, 2241], 'E0|gid_grid|post|id': [540, 2241], 'E0|uid_grid|mid|capE': [1494, 2241], 'E0|uid_grid|mid|capP': [664, 2241], 'E0|uid_grid|mid|id': [0, 2241], 'E0|uid_grid|post|capE': [1716, 2241], 'E0|uid_grid|post|capP': [980, 2241], 'E0|uid_grid|post|id': [408, 2241]}
+Tetragon complete, 16 aggregates match
+Audit 5329 missing 3635 direct 15987 inferred 5329
+Audit 5981 missing 2983 direct 17943 inferred 5981
+Audit 8964 missing 0 direct 26892 inferred 8964
+Tracee UID mid real 0 2241
+Tracee UID mid effective 1494 2241
+Tracee UID post real 0 2241
+Tracee UID post effective 1300 2241
+localhost-6.1.0-58-amd64
+identity errors [948, 948, 948, 1100, 1100, 6198] gains losses 192 344 distinct truth signatures 63
+paired outcomes [both correct, E0 only, E3 only, neither] [7672, 344, 192, 756]
+E5 to E0 gains/losses 5610 360
+E5 to E3 gains/losses 5486 388
+E3 to E4 gains/losses 0 0
+E0 to E1 gains/losses 0 0
+E1 to E2 gains/losses 0 0
+value mismatches copying E0 [0, 0, 0, 536, 536, 6558]
+value mismatches constant zero [6558, 6558, 6558, 6442, 6442, 0]
+best configuration-blind per-key hindsight errors 7630
+distinct keys with multiple reported values 6658
+v0.40.0 {'E0|gid_grid|mid|id': [0, 2241], 'E0|gid_grid|post|id': [270, 2241], 'E0|uid_grid|mid|capE': [1494, 2241], 'E0|uid_grid|mid|capP': [664, 2241], 'E0|uid_grid|mid|id': [0, 2241], 'E0|uid_grid|post|capE': [1716, 2241], 'E0|uid_grid|post|capP': [980, 2241], 'E0|uid_grid|post|id': [158, 2241]}
+v0.43.0 {'E0|gid_grid|mid|id': [0, 2241], 'E0|gid_grid|post|id': [540, 2241], 'E0|uid_grid|mid|capE': [1494, 2241], 'E0|uid_grid|mid|capP': [664, 2241], 'E0|uid_grid|mid|id': [0, 2241], 'E0|uid_grid|post|capE': [1716, 2241], 'E0|uid_grid|post|capP': [980, 2241], 'E0|uid_grid|post|id': [408, 2241]}
+v0.44.1 {'E0|gid_grid|mid|id': [0, 2241], 'E0|gid_grid|post|id': [540, 2241], 'E0|uid_grid|mid|capE': [1494, 2241], 'E0|uid_grid|mid|capP': [664, 2241], 'E0|uid_grid|mid|id': [0, 2241], 'E0|uid_grid|post|capE': [1716, 2241], 'E0|uid_grid|post|capP': [980, 2241], 'E0|uid_grid|post|id': [408, 2241]}
+Tetragon complete, 16 aggregates match
+Audit 8964 missing 0 direct 26892 inferred 8964
+Tracee UID mid real 0 2241
+Tracee UID mid effective 1494 2241
+Tracee UID post real 0 2241
+Tracee UID post effective 1300 2241

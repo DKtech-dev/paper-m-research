@@ -1,0 +1,9 @@
+refined False size False mu 72.63124 SD independent and shared 9.231 32.7505 block range/reversals/ties 0 126 0 9
+refined False size True mu 152.0 SD independent and shared 46.0 163.651 block range/reversals/ties -104 15 21 9
+refined True size False mu 181.0 SD independent and shared 6.069 21.1771 block range/reversals/ties 126 126 0 0
+refined True size True mu 152.0 SD independent and shared 15.0997 50.6393 block range/reversals/ties 32 32 0 0
+pairs False P negative 8.7645544e-16 P zero 1.2407976e-15
+pairs True P negative 0.00064333112 P zero 4.7327946e-05
+operation False P negative 0 P zero 0
+operation True P negative 2.6374117e-27 P zero 3.9538196e-27
+SQL first unseen 3524 34

@@ -1,0 +1,7 @@
+design variant separate_union packing pair_bound_if_needed lower upper
+start all 2472 689 1543 1543 1810
+start effective 1390 773 875 875 912
+endpoints all 930 333 333 333 779
+endpoints effective 183 183 0 183 183
+strict original 167 155 0 155 155
+strict scoped 152 140 0 140 140

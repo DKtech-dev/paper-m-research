@@ -1,0 +1,330 @@
+\documentclass[final,5p,twocolumn,numbers]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z}\makeatother
+\usepackage{booktabs}
+\usepackage{graphicx}
+\newtheorem{theorem}{Theorem}
+\hyphenation{Tet-ra-gon tele-me-try lib-sinsp}
+% \submissiontrue only after coordinated-disclosure clearance (see Ethics and Data availability).
+\newif\ifsubmission \submissionfalse
+\journal{Computers \& Security}
+\begin{document}
+\ifsubmission\else
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+\def\@oddfoot{\footnotesize Confidential author draft --- contains embargoed findings; not for distribution before coordinated disclosure\hfil\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\fi
+\begin{frontmatter}
+\title{Which counts should a security benchmark report? Exact recovery and the cost of early discovery}
+\author{[Author details pending verification]}
+\begin{abstract}
+Security benchmarks often report totals without the joint counts needed to interpret them. Which extra counts should an auditor request? We study two decisions, reducing uncertainty in a comparison and finding a counterexample to a claim about it. For fixed case scores and unknown workload frequencies, we give checkable certificates for optimal measurement budgets. In a Linux monitoring comparison, a lead of 152 agreements can range from $-104$ to $408$ while two workload histograms remain fixed and each case receives at most twice its original weight. For published web conformance summaries, we reconstruct matched outcomes across four annual snapshots. Recent annual pass totals concealed no opposing changes within eligible files. A prediction that this would repeat on an earlier transition failed in two of three comparisons. We derive one randomized inspection order distribution that minimizes expected remaining interval width at every fixed budget under individual coverage constraints. At half of uniform singleton coverage, exact finite certificates show that every such optimum takes longer in expectation than uniform inspection to find the first exception on all seven panels with exceptions. The results identify a tradeoff in auditing finite tables. They do not estimate detection accuracy.
+\end{abstract}
+\begin{keyword}
+Security measurement \sep benchmark design \sep runtime monitoring \sep partial identification \sep robustness
+\end{keyword}
+\end{frontmatter}
+\section{Introduction}
+The number of passing security checks in a file stayed the same after an update. Did the same checks pass? A second team repeats a runtime monitoring comparison with the same frequencies of starting states and operations. Must the same configuration lead? In each case the totals are accurate. The answer depends on an association missing from the report.
+
+One way to improve such a report is to add joint counts. An auditor might want the narrowest possible range for a comparison, or might want to find one exception to a reassuring claim as quickly as possible. These objectives need different evidence. We give a test for when every policy that optimizes the former under a coverage requirement must be slower than random inspection for the latter on a given table.
+
+This matters for security measurements because even a simple endpoint such as process identity is often reconstructed from events. Different capture configurations can supply different information to the same state engine~\cite{falco,tuning}. Rules and incident timelines consume the resulting attributes. Reporting only a net gain hides the records that lost agreement. Reporting that the comparison is sensitive to weights leaves an evaluator without a procedure for deciding what else to measure.
+
+We first consider a lab holding paired case scores and a workload owner supplying exact counts at selected intersections of two attributes. The owner need not receive the score table. We combine an additive fit with disjoint changes to case frequencies to prove sufficient and necessary count budgets on measured comparisons. We evaluate whether an optimal report can be extended economically across releases.
+
+We then study a public reporting format in which the missing cells are pairs of outcomes. The same cycle argument reduces this problem to inspections with unequal information value. We derive a single distribution over orders achieving the best expected width reduction simultaneously at every budget subject to per-item inclusion floors. A second certificate uses just the number of uncertain files, the number containing exceptions and the width rank of the widest exception to bound discovery time across all optima. We check both results using historical public reports.
+
+Our unit is one exact cell count. When the owner can provide an arbitrary target total directly, one scalar suffices. If both parties have the detailed tables, they can simply compute the answers. We study the information left out when selected intersections are the available form of reporting.
+
+\section{A known score table with unknown weights}
+\label{sec:problem}
+Represent the measured cases as edges $E$ of a simple bipartite graph. Each edge $e=(u,v)$ links a context to a template. These might be a starting state and an operation with its arguments. We have one measured case per occupied cell. Missing cells remain outside the support. The first system's score minus the second's on that case, $d_e$, is known and fixed during a rescore.
+
+Let $A$ be the vertex-by-edge incidence matrix with $+1$ at the context and $-1$ at the template. With one unit per observed case the reference difference is $B=\sum_e d_e$. Write the unknown weights as $w=\mathbf1+x$. Our primary uncertainty set is
+\[
+ \mathcal X=\{x:Ax=0,\quad -1\le x_e\le1\}.
+\]
+Both marginal histograms and total weight $|E|$ stay unchanged. A case can disappear and no case can more than double. We chose a symmetric perturbation to make omission and duplication comparable. We also evaluate the effect of removing the upper bound. The signed total is $T(x)=B+d^\top x$. Dividing by $|E|$ gives the difference per case. We consider integer multiplicities and fractional weights. They have identical extrema here, though an interval between extrema need not contain only attainable integer totals.
+
+\subsection{A four-case example}
+Suppose the first system alone is correct on the diagonal of a two-by-two table and the second alone off the diagonal. The two mixes below give identical row and column totals.
+\[
+ d=\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\quad
+ w_1=\begin{pmatrix}2&0\\0&2\end{pmatrix},\quad
+ w_2=\begin{pmatrix}0&2\\2&0\end{pmatrix}.
+\]
+The signed totals are $4$ and $-4$. One joint count determines the other three from the histograms. A large range need not require many measurements.
+
+\subsection{What the two histograms determine}
+For vertex potentials $p$ write $d=A^\top p+r$. The additive part vanishes against every permissible change because $p^\top Ax=0$. Thus $T(x)=B+r^\top x$. The greatest absolute deviation is
+\begin{equation}
+ R=\max_{x\in\mathcal X}d^\top x
+   =\min_p\|d-A^\top p\|_1 .
+ \label{eq:dual}
+\end{equation}
+The first equality uses symmetry. The second is linear programming duality for a circulation with unit bounds~\cite{flow,transport}. Integral optima exist because the incidence matrix is totally unimodular. The supplement gives the argument and numerical checks.
+
+The score is therefore determined iff $d$ is additive on the occupied cells. Equivalently, every cycle has zero alternating sum. To see sufficiency, propagate potentials along a spanning forest. Each remaining edge closes a cycle whose zero alternating sum forces the edge to agree with those potentials. This connects to earlier work on linear invariants of tables~\cite{kao}. The strict sign of a nonzero reference margin is determined iff $|B|>R$.
+
+\section{Choosing additional counts}
+A query reveals one $w_e$ exactly. Every query costs one unit. We measure the absolute error of an estimate of $T$. A deterministic adaptive strategy can choose each query after seeing previous answers. We consider its worst-case error over $\mathcal X$.
+
+\begin{theorem}[Budget and residual]\label{thm:budget}
+With at most $k$ queries the smallest worst-case error is
+\[
+ R_k=\min_{\substack{S\subseteq E\\ |S|\le k}}\;\min_p
+             \sum_{e\notin S}|d_e-(A^\top p)_e|.
+\]
+This holds also for integer multiplicities.
+\end{theorem}
+\textbf{Proof.} Fix $S$ and $p$. Estimate $T$ by $B+\sum_{e\in S}r_ex_e$. The absolute contribution of the remaining cells is at most the displayed sum. Conversely, follow any adaptive strategy while answering every query with one. This feasible transcript chooses a set $S$ with $x_S=0$. The remaining problem is the same circulation on the graph with those edges removed. By Eq.~\eqref{eq:dual}, an optimum and its negative give precisely the residual radius for this $S$ after fitting the potentials. Both give identical answers and both can be integral. No estimate on the transcript can be closer than that radius to both. Minimizing over sets proves the claim. \hfill$\square$
+
+This is an application of symmetry in worst-case linear recovery~\cite{adaptive}. The formula alone does not yield an efficient search over all subsets. A least absolute deviation fit need not minimize the number of nonzero residuals. Instead we seek instances for which a constructive lower bound matches the fitted plan.
+
+\begin{theorem}[Matching certificates]\label{thm:match}
+Suppose a fit has $q$ nonzero residuals of magnitude one and there are $q$ edge-disjoint cycles, each with absolute alternating score sum one. Then
+\[
+                         R_k=\max(q-k,0).
+\]
+For integer scores and $B\ne0$, the minimum number of counts certifying the strict sign at the reference mix is $\max(0,q-|B|+1)$.
+\end{theorem}
+\textbf{Proof.} Query any $k$ residual locations, or all if fewer. Each removes one unit from the sum. For $k\le q$, at least $q-k$ cycles remain untouched on the all-one transcript. Add and subtract one alternately around each, orienting the cycles to increase the score. Disjoint edges keep the sum feasible even at shared vertices. Reversing all orientations decreases the score by the same amount. This proves the lower bound. The sign is certified when the remaining radius is strictly below $|B|$. \hfill$\square$
+
+\textbf{A stopping rule for actual answers.} These same witnesses give a stronger property. Every witness cycle must contain a residual edge since the alternating sum of the additive part is zero. There are exactly $q$ disjoint cycles and $q$ residual edges, so each cycle contains exactly one such edge. For any subset $S$ of residual queries the exact conditional endpoints are
+\[
+ B+\sum_{e\in S}r_e(w_e-1)\ \pm\ (q-|S|).
+\]
+To attain them, scale each queried cycle to give its observed answer and orient every unqueried cycle toward the desired endpoint. The cycles use disjoint edges. Each scaling lies between $-1$ and 1 and can be integral for integer answers. A lab can stop as soon as the interval excludes zero. This conclusion requires queries from the fitted support. Arbitrary queries can leave different constraints.
+
+\textbf{Two meanings of a sign budget.} The sign budget in Theorem~\ref{thm:match} is conditional on the reference answers. It does not guarantee a strict winner at every mix. If the evaluator must always return the correct three-way verdict (positive, tie or negative) and $|B|\le q$, all $q$ queries can be necessary. Choose a feasible tie by activating $|B|$ witness cycles against the lead. Any strategy using fewer queries leaves some cycle untouched on this input. Altering its amplitude gives a different verdict with identical answers. On the other hand, $|B|>q$ requires no queries.
+
+In the four-case example the cycle has alternating sum four. The radius drops from four to zero with one query, illustrating why the simpler formula needs hypotheses.
+
+\subsection{Constructing and checking a plan}
+We solve one bounded circulation and recover integral potentials. For each nonzero residual edge we try to connect its endpoints by an unused path of zero-residual edges. We reserve the path and close the cycle with the residual edge. Breadth-first searches use up to 60 fixed orderings. A complete packing proves optimality in the unit case. A failed search gives no impossibility result. Producing a candidate takes one flow solve followed by at most $60q$ graph traversals. Verification checks the fitted equations, disjointness, zero changes at each vertex and score changes with integer arithmetic.
+
+For simultaneous comparisons we fit a vector of differences. Querying the union of residual supports suffices. Conversely, a collection of edge-disjoint cycles on which at least one score changes requires at least one query per cycle for exact recovery. The affected coordinate may differ by cycle. This proves a lower bound for exact vector recovery without asserting an error curve for a vector loss. In an update, if $q_o$ is the earlier minimum and $q_{on}$ the joint minimum, extending any minimum earlier plan requires at least $q_{on}-q_o$ more counts. Equality needs a joint plan containing an earlier optimum. We verify containment explicitly where we claim equality.
+
+\section{Evaluation design}
+The Linux outcomes and recent public results had already been examined for different questions. We fixed both-histogram comparisons and eligibility in local version control before computing the new extrema. We developed the adaptive and simultaneous query certificates after seeing the first radii. We locked a separate historical comparison before retrieving older scores. These are local ordering records without independent registration. The supplement identifies the checkpoints and qualifications.
+
+\subsection{Linux identity agreement}
+The private study compares six configurations of Falco 0.45.2 on a common credential grid. A test process records real, effective and saved identifiers through Linux credential interfaces before each of two marker events per sequence. A separate monitor report is matched to each marker. The two families cover user and group IDs. In each family the grid crosses 27 starting triples with 83 requested operations including arguments. All $2\times27\times83=4,482$ sequences enter the primary comparison, including 716 failed requests. Contexts include family and starting triple. Templates include family, operation and arguments. These attributes are defined without monitor scores.
+
+The primary pair, E1 and E4, holds the shipped rule content fixed and changes the event selection setting. It was studied in prior internal analyses. Each score counts agreements with the effective ID across the two markers. Effective ID is the evaluator's target. Linux distinguishes several identifiers~\cite{credentials}, and a generic ID field description does not establish a unique contract~\cite{fields}. We repeat comparisons for real and saved identities, always applying the same convention to both settings. A secondary design keeps only successful sequences and conditions on both observed endpoint triples. This histogram requires more information and changes the population. It cannot be treated as a free refinement.
+
+We require complete, unique joins. Each sequence is a distinct child process. The process records the kernel values immediately before each marker. The reference is a process measurement, not a separate external sensor. E1 uses the standard event set and E4 the alternative repair setting with the same shipped rules. No claim about the cause of a particular mismatch follows from this pairing alone. Structured reports and a second parser of rendered text reproduced the same six columns and credential references across three Linux builds (6.18, 6.8 and 6.1). This repeated design counts once. Earlier source-derived predictions matched 53,784 identity reports per build. Prediction of the report is distinct from agreement with the kernel. The supplement describes ordinary workload controls and failed predictions.
+
+\subsection{Independently produced outcomes}
+Web Platform Tests (WPT) publishes results from different browser implementations~\cite{wpt,wptapi}. We use existing results without executing tests. The selection retains 15 security and privacy prefixes fixed during an earlier study, including two with no files in the current inventory. A context is a specification and directory. A template is the final filename including its query string. A repeated filename defines a weighting constraint. It need not signify identical behavior. As a control we qualify the template by specification.
+
+The main public panel uses stable aligned runs completed on 13 December 2026. We require a common path, positive equal subtest totals and file status O or P for all three products. A file scores one if every counted subtest passed. We keep all pairs and give each eligible file one unit. Further panels relax the status and equal-total filters, use individual PASS/FAIL subtests or use published desktop privacy checks~\cite{privacy}. Product codes identify contrasts. These independently generated data test the comparison method. They cannot validate Linux behavior or establish a ranking of browser security.
+
+\subsection{Comparators}
+We compare a fixed context histogram alone, both histograms under the unit perturbation bound, and both without the upper bound on counts. With contexts alone the radius is the sum of absolute deviations from each context's median score difference. To recover every joint count, a reference plan queries the chords of a spanning forest. It uses $|E|-|V|+c$ counts where $c$ is the number of components and $V$ the vertex set. The remaining counts follow by eliminating leaves. We also compare uniform random queries without replacement by counting untouched witness cycles. All comparisons describe finite tables.
+
+\textbf{Reproducibility checks.} We computed 384 design and pair combinations, including alternate references, matching rules and negative controls. After solving the linear programs we verified the feasible changes and dual objectives in integer arithmetic. A separate implementation reconstructed the joins and calculated extrema with an integer network simplex. A third check propagated fitted values without the optimizer and verified the cycle equations for the main contrasts. These checks share the underlying records. They cannot detect a common upstream error.
+
+\section{Results}
+\subsection{A reversal with identical histograms}
+E1 alone agrees with the effective reference on 344 views and E4 alone on 192. All initial comparisons tie, so the net $+152$ comes entirely from the second marker. Under a real-ID reference the margin is $-72$. Among the 8,964 paired views, 96 favor E1 and 60 favor E4 whatever common coordinate is chosen at each view. No tested convention removes all opposing changes.
+
+\begin{table}[t]
+\centering\small
+\caption{Sharp signed totals. $R_C$ uses only context totals. The interval preserves both histograms with counts from zero to two. The final column is the minimum number of joint counts that certifies the strict sign at the original mix.}\label{tab:primary}
+\begin{tabular}{lrrrr}
+\toprule
+Design & $B$ & $R_C$ & $[B-R,B+R]$ & Sign\\
+\midrule
+Linux start &152&536&$[-104,408]$&105\\
+Linux endpoints &152&536&$[-31,335]$&32\\
+WPT 1/2 &170&288&$[77,263]$&0\\
+WPT 1/3 &252&352&$[136,368]$&0\\
+WPT 2/3 &82&239&$[-19,183]$&20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/joint-ranges.pdf}
+\caption{The effect of preserving the template histogram in addition to the context histogram. Both designs allow weights from zero to two. Crossing zero permits reversal. The endpoint row uses only successful Linux sequences. Vertical comparisons of effect size across domains have no common security interpretation.}\label{fig:range}
+\end{figure}
+The initial Linux histogram alone leaves a radius of 536. Preserving all 166 template totals as well reduces it to 256, still above the observed lead (Table~\ref{tab:primary}). We found 256 unit residuals and 256 disjoint unit cycles. Thus 104 queries can still leave a tie on the reference transcript, while 105 chosen counts exclude it. Exact recovery needs 256, compared with 4,264 to reconstruct every count. For a verdict that must also identify ties at any feasible mix, the worst case needs all 256. A uniform subset of 256 leaves an expected 202.32 of these particular cycles untouched. This lower bounds the mean unresolved radius of that random design at the reference mix.
+
+The successful endpoint design still permits reversal, with 183 counts needed for exact recovery. Without the upper cap the respective ranges for the start and endpoint designs are $[-216,513]$ and $[-192,344]$. The assumed bound on case duplication materially affects uncertainty.
+
+\subsection{Which results transfer?}
+On 3,440 strictly comparable WPT files, none of the three signs is guaranteed by the context histogram alone. With both histograms, two are guaranteed and one can reverse (Fig.~\ref{fig:range}). Exact recovery costs 93, 116 and 101 individual counts for the three comparisons in table order. The certificate meets its lower bound in each case. Without the upper cap only the second comparison retains a guaranteed strict sign. Qualifying templates by specification preserves the capped sign conclusions but changes the three exact budgets to 89, 103 and 88.
+
+A single report supporting all three WPT differences needs exactly 155 counts. The union of three separately fitted residual supports uses 167. Contrast additivity permits dropping a redundant difference, and a vector packing proves the smaller plan optimal. For all six Linux settings under effective identity we obtained bounds of 875 to 912 on the start design. We did not close this gap.
+
+On the less restrictive WPT file panel all three signs are stable. On the subtest panel one of three can reverse. In the unanimous desktop privacy panel 62 of 66 comparisons retain their strict sign, one can tie without reversing and three can reverse. Neither repeated templates nor a nonzero uncertainty radius imply instability. The panels share cases or products and cannot be treated as independent replications.
+
+\subsection{Can a count plan survive an update?}
+The historical test uses the same WPT query one year earlier, retaining only files with equal positive subtest totals and valid statuses across all six runs. The 2,696 matched paths hold the reporting graph fixed. File contents may have changed even at identical paths and counts.
+
+\begin{table}[t]
+\centering\small
+\caption{Exact budgets on the two-snapshot overlap. Joint means recovering both margins for the same unknown mix. Extra is the minimum extension retaining an optimal old plan.}\label{tab:reuse}
+\begin{tabular}{lrrrrr}
+\toprule
+Pair & Margins 2025 to 2026 & Old & New & Joint & Extra\\
+\midrule
+1/2 & $280\to183$ &71&74&74&3\\
+1/3 & $245\to210$ &75&90&90&15\\
+2/3 & $-35\to27$ &78&86&88&10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every old minimum is below the corresponding new minimum (Table~\ref{tab:reuse}). More importantly, for pair 2/3 the increase in the single-release optimum is eight, but extending an optimal old report requires at least ten counts. A vector packing proves that supporting both needs at least 88. The union of the two fitted plans attains 88. This proves the minimum extension over optimal old plans. It does not guarantee the same cost for every optimal old plan.
+
+At the reference answers the earlier fitted counts leave radii 3, 15 and 10 under the updated scores. All three are smaller than the new absolute margins. Thus the old counts still settle the new signs on this transcript, even though the third reference sign itself changed. Reuse for a decision and reuse for exact reporting are distinct requirements.
+
+\section{Auditing the pairings missing from public summaries}
+\label{sec:paired}
+The previous application assumed a particular split of work between two parties. A related information gap occurs in an actual reporting format. The WPT summary gives the number of passes in a file for each run. It cannot in general tell us how many passes occurred only in the earlier run. A maintainer who sees an unchanged pass count might reasonably want to know whether the same subtests passed. We measure what the summaries omit by reconstructing the pairs from the published detailed reports. The full reports already exist. An inspection here costs one extra joint count retained or released for a file. This models a choice of summary content, with no assumption of a metered query service.
+
+\subsection{One cycle per file}
+For $n$ corresponding binary subtests, let $a,b$ be the pass totals in the first and second report. The first-only count $L$ is one cell of a two-by-two table with known margins. Its sharp bounds and width are
+\begin{align*}
+ \ell&=\max(0,a-b), &u&=\min(a,n-b),\\
+ h&=u-\ell=\min(a,b,n-a,n-b).
+\end{align*}
+Indeed the other cells are $L+b-a$, $a-L$ and $n-b-L$. Nonnegativity is sufficient since any such integer table can be assigned to the $n$ labels~\cite{eco}. Under only these pairwise margins, the files vary independently. Each is a four-edge cycle with a possibly different range. The signed difference $a-b$ is already known. The excess $z=L-\ell$ counts the smaller of the two directional differences. Disagreement is $|a-b|+2z$. We call $z>0$ an exception to the hypothesis that all within-file differences point in at most one direction.
+
+A single joint count resolves a file. If $m$ files have $h>0$, all $m$ counts are necessary to certify zero total excess by individual inspections. Any uninspected one could have $z=1$ in an otherwise identical table. The same argument shows necessity for guaranteed exact recovery. For reducing the width of the total, inspecting files in descending order of $h$ is optimal at every budget, since the reduction is exactly the sum of inspected widths.
+
+\subsection{A failed prediction across periods}
+For the three 2025--26 same-product contrasts we started with the 2,696 files of Table~\ref{tab:reuse}. We required unique binary results, agreement with summary counts and identical name sets across all six detailed reports. Four files contained nonbinary outcomes and 17 further files had different names. The remaining 2,675 files had 16,501 corresponding subtests per run. Eligibility is conditional on information checked in the detailed reports. Matching totals alone cannot establish correspondence.
+
+\begin{table}[t]
+\centering\small
+\caption{Earlier-only passes in annual comparisons. The range uses the summary counts on the validated panel. $L$ and the opposite count $R$ use detailed reports. $r$ counts files with $z>0$. Product codes follow the supplement.}\label{tab:annual}
+\begin{tabular}{lrrrrrr}
+\toprule
+Years & ID & Range & $L$ & $R$ & $m$ & $r$\\
+\midrule
+2025--26&1&376--839&376&94&124&0\\
+&2&4--746&4&374&184&0\\
+&3&7--832&7&122&232&0\\
+\midrule
+2023--24&1&2--498&4&36&137&2\\
+&2&40--696&40&236&168&0\\
+&3&25--795&27&114&230&2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every annual total attained its lower bound in the recent period. We then fixed the prediction that this would also hold for all three products in 2023--24, before retrieving those reports. The earlier period retained 2,534 files and 15,946 subtests per run after excluding two nonbinary files and nine further name mismatches from 2,545. Two comparisons refuted the prediction (Table~\ref{tab:annual}). In product 3 both exceptions had equal pass totals. The two files together hid four disagreeing subtests. Using pair-specific validation gave the same annual excesses. The gaps are small. Large possible uncertainty can coexist with near agreement at an endpoint.
+
+We also tested all three between-product pairs in each later year of a transition. In pair order 1/2, 1/3, 2/3, aggregate excesses were $0,9,2$ in 2024 and $3,4,5$ in 2026. These comparisons share data. No count establishes an implementation defect or a security regression.
+
+\section{When the audit may stop at different budgets}
+\label{sec:policy}
+In the two annual comparisons containing exceptions, width order took 116 and 89 inspections to find one. Ordering by absolute net change took 5 and 126. Both skip zero widths and break ties by path. This divergence prompted an exploratory question. How much uncertainty can the auditor resolve while guaranteeing a chance of discovering any fixed exception, even if the final budget is unknown?
+
+Draw a permutation of $m>0$ uncertain files before inspection. Write $P_i(k)$ for the probability of inspecting file $i$ by step $k$. If the set of exceptions is fixed before the draw and nonempty, the worst-case discovery probability is $\min_i P_i(k)$. This follows by considering a singleton, which is feasible at every uncertain file. We can therefore require $P_i(k)\ge \rho k/m$ for $0\le\rho\le1$. This guarantees a fraction of the uniform singleton probability at each fixed budget. It gives no conditional guarantee at a data-dependent stopping time.
+
+\subsection{One distribution for all budgets}
+We solve the more general problem with item-specific floors. The objective at step $k$ is expected width removed, $\sum_i h_iP_i(k)$. A separate optimizer at each step can give incompatible answers. For example, with four files, a floor of zero at step one and $1/2$ for every file at step two prevents always inspecting the unique largest width first.
+
+\begin{theorem}[Simultaneous prefix optimum]\label{thm:prefix}
+Order $h_1\ge\cdots\ge h_m>0$. Let $F_i(k)\in[0,1]$ be nondecreasing in $k$ with $\sum_i F_i(k)\le k$ for $0\le k\le m$. For integers $j$ between zero and $m$, put
+\[
+ H_j(k)=\min\left\{j,\ \min_{k\le t\le m}
+           \left(t-\sum_{i>j} F_i(t)\right)\right\}.
+\]
+There is one distribution of permutations with $P_j(k)=H_j(k)-H_{j-1}(k)$ for all $j\ge1$. It satisfies all floors and maximizes expected width removed at every $k$ among distributions satisfying the entire schedule.
+\end{theorem}
+\textbf{Proof.} By time $t\ge k$, probability mass already spent on the first $j$ cannot displace the floors of the rest. Thus $H_j(k)$ bounds the mass on the first $j$ at $k$. Its successive differences lie between $F_j(k)$ and 1 since each term inside the minimum has increments in that interval. We have $H_0(k)=0$ and $H_m(k)=k$.
+
+To advance $k$, remove the term $b_j=k-\sum_{i>j}F_i(k)$. Its increments in $j$ are no larger than those of any remaining term. Hence $H_j(k+1)-b_j$ is nondecreasing in $j$. Its positive part equals $H_j(k+1)-H_j(k)$, so $P_j(k+1)\ge P_j(k)$. The time differences of $P$ form a doubly stochastic matrix, realizable by a mixture of permutations~\cite{singh}. Summation by parts gives the upper bound
+\[
+ h_m k+\sum_{j<m}(h_j-h_{j+1})H_j(k)
+\]
+on utility at $k$. The same mixture attains every bound. \hfill$\square$
+
+Two suffix sums or minima, first over items and then over time, give the marginals in $O(m^2)$ arithmetic operations after sorting. Decomposing the matrix is additional work. For the linear floors the inner minimum occurs at $k$. Give every file its floor, then fill the remaining capacity in width order up to probability one. The supplement extends the worst-case guarantee to adaptive count queries on the disjoint cycle certificates. Equal cycle widths, as in the main Linux certificate, leave no width advantage from changing priority.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{fig/audit-policy.pdf}
+\caption{Competing audit objectives on common panels. A year range denotes an annual comparison for one product, a single year denotes a product pair. (A) At $\lfloor m/2\rfloor$ inspections, the optimal schedule removes more expected width than a fair coin between uniform and width order. Both meet $\rho=1/2$. (B) Each square is a tight lower bound on mean time to first exception for \emph{every} schedule attaining all the width optima at that floor. The circles give exact uniform means. Only the seven panels containing exceptions have a first discovery.}\label{fig:tradeoff}
+\end{figure*}
+
+\subsection{A cost that tie-breaking cannot remove}
+For illustration we set $\rho=1/2$, without fitting a value to maximize gains. At half the eligible inspections rounded down, the optimum removed 61.92--72.21\% of width across the twelve comparisons. The gain over a single fair coin choosing uniform or width order was 2.30--7.86 percentage points (Fig.~\ref{fig:tradeoff}). Unconstrained width order removed more, but can give a possible singleton zero chance of early inspection.
+
+Does the timing of the first exception simply depend on an unlucky permutation decomposition? Let $r>0$ be the number of exceptions, $p$ one plus the number of files strictly wider than the widest exception, and $\tau$ the first exception position. With $f=\rho k/m$, define $[x]_+=\max(x,0)$. For every policy attaining the width optimum at each prefix,
+\begin{equation}
+ \mathrm{E}\tau\ \ge\ \sum_{k=0}^{m-1}
+ \left[1-rf-\left[k-p+1-(m-p+1)f\right]_+\right]_+ .
+ \label{eq:delay}
+\end{equation}
+Indeed, when $p>1$ there is a strict width drop at $p-1$. Equality in the utility bound forces the first $p-1$ items to have combined inclusion $H_{p-1}(k)$. For $p=1$ that mass is zero. After reserving floors for the remaining nonexceptions, the mass on exceptions is at most $rf+[k-p+1-(m-p+1)f]_+$. A union bound and summation of survival probabilities give Eq.~\eqref{eq:delay}.
+
+This lower bound exceeds the uniform mean $(m+1)/(r+1)$ on \emph{all seven} comparisons containing exceptions. For example, with $m=137$, $r=2$ and $p=96$, it is $9153/137$, or 66.81 checks, versus 46 under uniform inspection. We checked attainability by granting an oracle the exception locations and allowing any mixture meeting every width optimum. In each of the seven panels, $2m$ equally weighted permutations attain the bound exactly. The supplement gives the verification and a sensitivity result covering every $\rho\le1/2$ in six panels. Even favorable ties cannot close the gap at $\rho=1/2$. Thus an auditor seeking rapid falsification has a concrete reason to decline a width-optimal plan on these tables. The certificate uses the realized exceptions retrospectively. The deployable width policy uses only the widths.
+
+\section{Related work and contribution boundary}
+A classical disclosure question asks whether published table margins reveal a linear form on hidden cells~\cite{kao}. Optimal transport characterizes extrema under dependence uncertainty~\cite{transport}. Approximation under restricted information has a substantial literature on when adaptivity helps~\cite{adaptive}. Removing the fewest inconsistent difference equations is related to established equation-deletion problems~\cite{delete}. We use these principles to connect a specific query interface to checkable budgets on measured security comparisons. We claim no new general theory of transport or information recovery.
+
+Security measurement research has examined telemetry capture~\cite{houssel}, stale observation anchors~\cite{ttb} and gaps between proxies and security-relevant endpoints~\cite{bilot,structure}. Our endpoint is narrower than incident detection. Benchmark selection methods seek smaller test collections that preserve rankings~\cite{gusev}. In our workload application case scores are already known. Additional measurements concern the frequencies assigned to cases. The historical test quantifies the cost of preserving an earlier comparison while adding a new one.
+
+Recent work makes ranking reversal alone a weak contribution. Berriche et al.~\cite{pipeline} show that choices in cybersecurity evaluation pipelines can change rankings. Lin and Lin~\cite{balance} study how to control the influence of repeated benchmark evidence. Neuhof and Benjamini~\cite{ranking} quantify statistical uncertainty in ranks, while Hardy et al.~\cite{signal} examine signal and measurement error under distribution shift. Our interval is a feasible range with no sampling distribution. We hold the pipeline and outcome table fixed within each snapshot and seek the minimum extra count information needed to evaluate a prespecified contrast. The workload comparison across snapshots then asks whether those same locations suffice after the pipeline outputs change.
+
+Bounds on a hidden cell given two binary margins are classical~\cite{eco}. The distinction between net improvements and individual losses is also familiar from work on negative flips~\cite{yan}. Regression testing has examined random orders and the position of a first failure~\cite{yi}. Here each inspection resolves an interval of known width while its contribution to falsification is unknown.
+
+Singh, Kempe and Joachims~\cite{singh} already impose lower probabilities of inclusion at each rank, optimize a position-weighted utility by linear programming and decompose the result into permutations. Our linear floors are a special case of their constraints under uniform merit ranks. We give a direct simultaneous solution for ordered widths with general feasible floors, then use the necessary equalities at strict width drops to certify a discovery cost shared by all optima. Wang and Joachims~\cite{wang} also optimize a secondary diversity objective in selecting a decomposition. Our witnesses target the first exception and verify equality with a lower bound across all admissible decompositions and optimal marginals.
+
+\section{Limitations and implications}
+First determine whether the target score can be released directly. If it can, individual count requests may be unnecessary. When only a catalogue of intersections is available, the evaluator can use the fitted plan and request more counts only if the interval still includes zero. A new scoring definition or release requires checking the remaining residuals. Count queries themselves can disclose sensitive associations. This method supplies no confidentiality guarantee.
+
+The model changes weights on measured support with fixed conditional scores. Changes in concurrency, ordering or system state can alter scores. No result estimates the distribution of actual deployments. Directory and filename constraints are explicit benchmark choices without evidence of equivalent vendor practices. The Linux study provides one detailed engine and repeated builds. Four stable tasks showed no identity difference. No independent external table of paired Linux monitor reports with these references was established.
+
+The unit cap and equal query costs simplify the problem. The adaptive lower bound applies to exact coordinate answers and deterministic worst-case estimation. It does not address noisy counts, arbitrary linear queries, expected loss under a prior or general cost structures. Tight packing certificates on these tables do not ensure success on new graphs. The update analysis uses two snapshots. The separate pairing analysis uses four. Browser, host and test changes remain confounded. Identical names need not imply identical semantics. Both parsers share the public source and inclusion rules. The discovery result concerns a retrospective objective selected after observing the earlier period. Neither the inspection budget nor the improvement over a coin mixture measures engineering time saved. Discovery penalties are conditional on the measured positions of exceptions and the stated floor.
+
+\section{Conclusion}
+Joint counts that settle a comparison can be chosen economically on tables admitting a matching certificate. But an optimal plan for narrowing the range can systematically delay discovery of a counterexample. Benchmark authors should report the comparison, the pairing rule, what can be queried and whether early discovery or precision determines the inspection order.
+
+\section*{Ethics and data availability}
+Linux measurements used authorized isolated systems. The comparative analyses read archived outputs and public results only. No external system was tested. The project includes confidential coordinated-disclosure material. Access to private evidence requires explicit clearance and author approval. No distribution date is assumed.
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+The research concept, core methodology, experimental design, and scientific direction were independently developed by the author, who also implemented a substantial portion of the research software. Generative AI tools, including Anthropic Claude and OpenAI Codex, were used under the author's direction to assist with experimental execution, code enhancement, debugging, validation, mathematical verification, data analysis, and manuscript preparation. The author retains full responsibility for the scientific findings, originality, accuracy, and integrity of the research.
+\setlength{\bibsep}{0pt}
+\begin{thebibliography}{99}
+\raggedright\small\setlength{\itemsep}{0pt}
+\bibitem{falco} Falco Project, Falco runtime security, \url{https://falco.org}, accessed Dec.\ 14, 2026.
+\bibitem{tuning} Falco Project, ``Advanced performance tuning,'' kernel event source documentation, \url{https://falco.org/docs/concepts/event-sources/kernel/tuning/}, accessed Dec.\ 14, 2026.
+\bibitem{flow} R. K. Ahuja, T. L. Magnanti, J. B. Orlin, Network Flows: Theory, Algorithms, and Applications, Prentice Hall, 1993.
+\bibitem{transport} D. Bartl, M. Kupper, T. Lux, A. Papapantoleon, S. Eckstein, Marginal and dependence uncertainty: Bounds, optimal transport, and sharpness, SIAM J. Control Optim. 60 (2022), doi:10.1137/21M144709X.
+\bibitem{kao} M.-Y. Kao, D. Gusfield, Efficient detection and protection of information in cross tabulated tables I: Linear invariant test, SIAM J. Discrete Math. 6 (1993) 460--476, doi:10.1137/0406037.
+\bibitem{adaptive} D. Krieg, E. Novak, M. Ullrich, On the power of adaption and randomization, Forum of Mathematics, Sigma 13 (2025) e152.
+\bibitem{credentials} Linux man-pages project, credentials(7), \url{https://man7.org/linux/man-pages/man7/credentials.7.html}.
+\bibitem{fields} Falco Project, Supported fields for conditions and outputs, \url{https://falco.org/docs/reference/rules/supported-fields/}.
+\bibitem{wpt} Web Platform Tests, Documentation, \url{https://web-platform-tests.org/}.
+\bibitem{wptapi} WPT dashboard, API documentation, \url{https://github.com/web-platform-tests/wpt.fyi/blob/main/api/README.md}.
+\bibitem{privacy} PrivacyTests.org, About the tests, \url{https://privacytests.org/about.html}.
+\bibitem{delete} K. K. Dabrowski, P. Jonsson, S. Ordyniak, G. Osipov, M. Wahlstr\"om, Almost consistent systems of linear equations, SODA, 2023, doi:10.1137/1.9781611977554.ch121.
+\bibitem{houssel} P. R. B. Houssel, O. Levillain, S. Laniepce, N. Dejon, H. Debar, ``A study of kernel telemetry options for security-oriented provenance,'' arXiv:2608.11418v2, 2026.
+\bibitem{ttb} O. Goni, ``The observed-but-not-detected gap: A detection-trust boundary model for eBPF-based container runtime security,'' manuscript and artifacts, 2026, \url{https://github.com/osmangonihq/The-Observed-but-Not-Detected-Gap-A-TTB-Model-for-eBPF-Based-Container-Runtime-Security}.
+\bibitem{bilot} T. Bilot et al., Sometimes simpler is better: A comprehensive analysis of state-of-the-art provenance-based intrusion detection systems, USENIX Security, 2025.
+\bibitem{structure} M. Suarez-Roman, J. Tapiador, Attack structure matters: Causality-preserving metrics for provenance-based intrusion detection systems, Computers \& Security 157 (2025), \url{https://www.sciencedirect.com/science/article/pii/S0167404825002676}.
+\bibitem{gusev} R. Gusev, A. Zaytsev, Benchmarking on tasks that matter: Dataset selection for preserving model rankings, arXiv:2606.27997, 2026.
+\bibitem{pipeline} A. Berriche, C. Shalby, M. Alhanahnah, Y. Boshmaf, Benchmark scores are pipeline-dependent: A reliability audit of cybersecurity LLM benchmarks, arXiv:2609.08765, 2026.
+\bibitem{balance} J.-K. Lin, H.-Y. Lin, Balance of benchmarks: Evidence retention and multiplicity-aware model comparison, arXiv:2608.30044v4, 2026.
+\bibitem{ranking} B. Neuhof, Y. Benjamini, Quantifying ranking uncertainty in LLM benchmarks, arXiv:2607.16259, 2026.
+\bibitem{signal} M. Hardy et al., Benchmarks as measurement instruments: Quantifying signal and noise for more efficient AI evaluations under distribution shift, arXiv:2612.12308v2, 2026.
+\bibitem{eco} K. Imai, Y. Lu, A. Strauss, eco: R package for ecological inference in $2\times2$ tables, Journal of Statistical Software 42 (5), 2011, doi:10.18637/jss.v042.i05.
+\bibitem{yan} S. Yan et al., Positive-congruent training: Towards regression-free model updates, CVPR, 2021.
+\bibitem{yi} P. Yi, H. Wang, T. Xie, D. Marinov, W. Lam, A theoretical analysis of random regression test prioritization, TACAS, 2022, doi:10.1007/978-3-030-99527-0\_12.
+\bibitem{singh} A. Singh, D. Kempe, T. Joachims, Fairness in ranking under uncertainty, Advances in Neural Information Processing Systems 34, 2021.
+\bibitem{wang} L. Wang, T. Joachims, User fairness, item fairness, and diversity for rankings in two-sided markets, ICTIR, 2021, doi:10.1145/3471158.3472260.
+\end{thebibliography}
+\end{document}

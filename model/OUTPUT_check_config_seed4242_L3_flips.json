@@ -1,0 +1,16 @@
+{
+ "seed": 4242,
+ "n": 3000,
+ "max_len": 3,
+ "counts": {
+  "C2_fixed_monitor_GC_gained_with_more_capture": 95180,
+  "C2_fixed_monitor_GC_lost_with_more_capture": 1205,
+  "actual_coherent_less_incoherent_more": 18217,
+  "actual_flip_NOT_certificate": 6693,
+  "actual_flip_is_reconstruction_defect": 11524,
+  "field_views": 220662,
+  "views": 124149
+ },
+ "FAILURES": {},
+ "example_GC_lost_with_more_capture": "(('a0', 'a2', 'm'), ((1, 0), (0, 0), (0, 0), (0, 0)), ['a0', 'a1', 'm'], ['a0', 'a1', 'a2', 'm'], 0)"
+}

@@ -1,0 +1,10 @@
+ubuntu
+Fbase {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'explicit': 4, 'agree': 4}
+Fplus {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'explicit': 4, 'agree': 4}
+Tbase {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'top_present': 4, 'top_agree': 4}
+Tplus {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'explicit': 4, 'agree': 4, 'top_present': 4, 'top_agree': 4}
+debian
+Fbase {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'explicit': 4, 'agree': 4}
+Fplus {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'explicit': 4, 'agree': 4}
+Tbase {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'top_present': 4, 'top_agree': 4}
+Tplus {'planned': 4, 'ref_records': 4, 'sensor_records': 4, 'missing_process': 0, 'extra_process': 0, 'repeat_records': 0, 'paired': 4, 'explicit': 4, 'agree': 4, 'top_present': 4, 'top_agree': 4}

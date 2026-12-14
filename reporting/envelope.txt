@@ -1,0 +1,2 @@
+195 discrete nondecreasing floor profiles, 103 with incompatible separate optima
+deadline example [[0, 0, 0, 0], [1, 1, 0, 0], [1, 1, 1, 1], [2, 2, 1, 1], [2, 2, 2, 2]] denominator 2

@@ -1,0 +1,10 @@
+729 complete 2 by 3 score tables, all budgets. Checkerboard control passed.
+case margin radius exact reference_sign mean_untouched_at_exact mean_untouched_at_sign
+linux/start/effective/E1/E4 152 256 256 105 202.318 232.833
+linux/endpoints/effective/E1/E4 152 183 183 32 149.928 176.857
+strict/all/original/1/2 170 93 93 0 83.34 93.0
+strict/all/scoped/1/2 170 89 89 0 80.137 89.0
+strict/all/original/1/3 252 116 116 0 101.121 116.0
+strict/all/scoped/1/3 252 103 103 0 91.202 103.0
+strict/all/original/2/3 82 101 101 20 89.646 98.671
+strict/all/scoped/2/3 82 88 88 7 79.331 87.286

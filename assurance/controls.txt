@@ -1,0 +1,11 @@
+3654 three-block tables including ties, impossible reversals and negative leads
+77 exact joint tie constructions, TV at m=0 38/1883
+changed fraction 912/1883 stratum displacement 16825488/119836003
+E0 path discrepancies R0/R1/R2 0 0 0
+E3 path discrepancies R0/R1/R2 0 20 20
+E4 path discrepancies R0/R1/R2 0 0 0
+E5 path discrepancies R0/R1/R2 0 20 20
+E6 path discrepancies R0/R1/R2 0 0 0
+shell endpoint incompatible with identity and E1 absent
+E6 minus E0 ticks 1 2 0
+E6 minus E3 ticks 2 4 3

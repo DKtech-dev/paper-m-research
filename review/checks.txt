@@ -1,0 +1,5 @@
+legacy grid triplicates identical
+kcls [(('k1', 'p1', 'E'), 60), (('k1', 'post', 'E'), 60)]
+smoke [(('n1', 'post', 'E'), 20), (('n1', 'post', 'P'), 20)]
+unsharecfg []
+clean pass, missing, duplicate, altered ID and drop rejected

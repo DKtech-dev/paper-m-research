@@ -1,0 +1,11 @@
+target mismatch counts by E0-E5, label loss
+real [6064, 6064, 6064, 5992, 5992, 6046] 4750
+effective [948, 948, 948, 1100, 1100, 6198] 7042
+saved [5768, 5768, 5768, 5920, 5920, 6028] 5216
+weighted binary partitions 20480
+projection cases 4096
+negative controls passed
+coincident real/effective/saved 1336 mismatches [156, 156, 156, 192, 192, 944]
+coincident design 8016 report 1308 label 1204
+coincident design 6680 report 312 label 312
+coincident E0 to E3 gains and losses 60 96

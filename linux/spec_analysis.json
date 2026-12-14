@@ -1,0 +1,132 @@
+{
+ "full_caps_hex": "0x1fffeffffff",
+ "validation": {
+  "n": 4536
+ },
+ "first_mismatches": [],
+ "falco_implied_counts_harness": {
+  "excluded_set1_minus1": 54,
+  "mid_uid_capE_incoh": 1494,
+  "mid_uid_capP_incoh": 664,
+  "post_gid_id_incoh": 540,
+  "post_uid_capE_incoh": 1716,
+  "post_uid_capP_incoh": 980,
+  "post_uid_id_incoh": 408,
+  "views_gid": 2241,
+  "views_uid": 2241
+ },
+ "analysis": {
+  "H": {
+   "counts": {
+    "mid_gid_capE_GC": 2241,
+    "mid_gid_capP_GC": 2241,
+    "mid_gid_id_GC": 2241,
+    "mid_uid_capE_GC": 747,
+    "mid_uid_capE_GI": 1494,
+    "mid_uid_capE_notGC_recon_defect": 1494,
+    "mid_uid_capP_GC": 1577,
+    "mid_uid_capP_GI": 664,
+    "mid_uid_capP_notGC_recon_defect": 664,
+    "mid_uid_id_GC": 2241,
+    "post_gid_capE_GC": 2241,
+    "post_gid_capE_estimator_GC": 2241,
+    "post_gid_capP_GC": 2241,
+    "post_gid_capP_estimator_GC": 2241,
+    "post_gid_id_GC": 1701,
+    "post_gid_id_GI": 540,
+    "post_gid_id_actual_incoherent": 540,
+    "post_gid_id_estimator_GC": 2241,
+    "post_gid_id_notGC_recon_defect": 540,
+    "post_uid_capE_GC": 525,
+    "post_uid_capE_GI": 1716,
+    "post_uid_capE_actual_incoherent": 1716,
+    "post_uid_capE_estimator_GC": 2241,
+    "post_uid_capE_notGC_recon_defect": 1716,
+    "post_uid_capP_GC": 1261,
+    "post_uid_capP_GI": 980,
+    "post_uid_capP_actual_incoherent": 980,
+    "post_uid_capP_estimator_GC": 2241,
+    "post_uid_capP_notGC_recon_defect": 980,
+    "post_uid_id_GC": 1833,
+    "post_uid_id_GI": 408,
+    "post_uid_id_actual_incoherent": 408,
+    "post_uid_id_estimator_GC": 2241,
+    "post_uid_id_notGC_recon_defect": 408
+   },
+   "notGC_by_call": {
+    "gid_id_recon_defect": {
+     "setregid": 108,
+     "setresgid": 432
+    },
+    "uid_capE_recon_defect": {
+     "setuid": 62,
+     "setreuid": 332,
+     "setresuid": 1322
+    },
+    "uid_capP_recon_defect": {
+     "setuid": 42,
+     "setreuid": 206,
+     "setresuid": 732
+    },
+    "uid_id_recon_defect": {
+     "setreuid": 84,
+     "setresuid": 324
+    }
+   }
+  },
+  "G": {
+   "counts": {
+    "post_gid_capE_GC": 2241,
+    "post_gid_capE_estimator_GC": 2241,
+    "post_gid_capP_GC": 2241,
+    "post_gid_capP_estimator_GC": 2241,
+    "post_gid_id_GC": 1701,
+    "post_gid_id_GI": 540,
+    "post_gid_id_actual_incoherent": 540,
+    "post_gid_id_estimator_GC": 2241,
+    "post_gid_id_notGC_recon_defect": 540,
+    "post_uid_capE_GC": 1707,
+    "post_uid_capE_GI": 534,
+    "post_uid_capE_actual_incoherent": 534,
+    "post_uid_capE_estimator_GC": 2241,
+    "post_uid_capE_notGC_recon_defect": 534,
+    "post_uid_capP_GC": 1835,
+    "post_uid_capP_GI": 216,
+    "post_uid_capP_U": 190,
+    "post_uid_capP_actual_incoherent": 316,
+    "post_uid_capP_estimator_GC": 2051,
+    "post_uid_capP_notGC_observability": 190,
+    "post_uid_capP_notGC_recon_defect": 216,
+    "post_uid_id_GC": 1833,
+    "post_uid_id_GI": 408,
+    "post_uid_id_actual_incoherent": 408,
+    "post_uid_id_estimator_GC": 2241,
+    "post_uid_id_notGC_recon_defect": 408
+   },
+   "notGC_by_call": {
+    "gid_id_recon_defect": {
+     "setregid": 108,
+     "setresgid": 432
+    },
+    "uid_capE_recon_defect": {
+     "setuid": 28,
+     "setreuid": 100,
+     "setresuid": 406
+    },
+    "uid_capP_observability": {
+     "setreuid": 28,
+     "setresuid": 162
+    },
+    "uid_capP_recon_defect": {
+     "setuid": 18,
+     "setreuid": 66,
+     "setresuid": 132
+    },
+    "uid_id_recon_defect": {
+     "setreuid": 84,
+     "setresuid": 324
+    }
+   }
+  }
+ }
+}

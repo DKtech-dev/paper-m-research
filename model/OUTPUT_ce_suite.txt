@@ -1,0 +1,26 @@
+PASS  CE1_before_GI            kernel 1, monitor 0
+PASS  CE1_after_GC             g non-constant, non-injective, same fn both sides, no READ: coherence RESTORED
+PASS  CE1_g_nonconstant        
+PASS  CE1_g_noninjective       
+PASS  CE1b_before_U            
+PASS  CE1b_after_GC            collapse from uncertainty
+PASS  CE2_before_U             
+PASS  CE2_after_GC             f neither READ nor updated; READ of g refines the consistent set
+PASS  CE2b_before_U            
+PASS  CE2b_after_GC            rc=0 rules out f=1
+PASS  CE3_before_GC            
+PASS  CE3_after_GC             functions differ only off-domain
+PASS  CE4_before_GI            
+PASS  CE4_after_GC             kernel not globally constant; constant on the consistent domain
+PASS  CE5_before_GC_on_E       
+PASS  CE5_after_U              same fn, coherent before, yet not GC: the unobserved step is not covered by A-obs
+PASS  CE6_empty                model-inconsistent history flagged
+PASS  CE7_known_init_GC        
+PASS  CE7_unknown_init_U       
+PASS  W8_persist_1             injective carry
+PASS  W8_persist_2             injective carry
+PASS  W8_persist_3             injective carry
+PASS  W8_persist_4             injective carry
+PASS  W9_determined            
+PASS  W9_GI                    D1-like: determined value, wrong reconstruction
+25/25 assertions passed

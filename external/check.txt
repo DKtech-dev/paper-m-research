@@ -1,0 +1,7 @@
+file 1-2 exact independent reversal and tie 0.06817574 0.00060902 shared second reversal and tie 2682 7
+MC differences in SE units -0.127 -0.924
+file 1-3 exact independent reversal and tie 0.00870132 0.00015349 shared second reversal and tie 1412 8
+MC differences in SE units 0.303 0.508
+file 2-3 exact independent reversal and tie 0.04529539 0.00119733 shared second reversal and tie 1732 37
+MC differences in SE units 0.173 0.604
+282 matched comparisons and moments verified

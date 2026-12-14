@@ -1,0 +1,206 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{url}
+\title{Supplementary evidence for\\Which counts should a security benchmark report? Exact recovery and the cost of early discovery}
+\author{Confidential author draft. Distribution requires clearance.}
+\date{}
+\begin{document}
+\maketitle
+\section{Mathematical checks}
+\textbf{Duality.} Orient edges from contexts to templates and put $A_{ue}=1$, $A_{ve}=-1$ at the ends of $e=(u,v)$. For fixed $p$,
+\[
+ \max_{|x_e|\le1} (d-A^\top p)^\top x=\sum_e |d_e-p_u+p_v|.
+\]
+Minimizing over unrestricted equality multipliers gives the dual of the primal circulation. Feasibility at zero and finite bounds give strong duality. Equivalently introduce nonnegative multipliers for $x\le1$ and $-x\le1$. Their difference must be $d-A^\top p$, and their minimal sum is its absolute value coordinatewise. To check integrality, take a square submatrix of $A$. A column with at most one nonzero permits expansion and induction. If every column has two nonzeros, the rows sum to zero. All minors are therefore $0,\pm1$. Appending signed unit rows preserves this property. At integral bounds every basic feasible solution is integral, also after deleting queried edges. With unrestricted upper counts the original row totals still bound each cell. In that asymmetric problem we solve two separate transport problems and do not invoke the symmetric minimax formula.
+
+\textbf{Subset selection.} For any candidate set $S$, fit potentials on $E\setminus S$ and extend $r_e=d_e-p_u+p_v$ to all edges. An estimator may ignore the remaining residuals entirely. Its error is bounded by their absolute sum on every transcript. The all-one transcript proves necessity of the optimum bound as in Theorem~1. Thus the problem is a trimmed absolute-deviation fit. Searching for the sparsest exact residual directly is an equation-deletion problem. We do not infer minimal support from an optimal absolute sum. Every reported exact minimum has a matching combinatorial lower bound.
+
+\textbf{Constructive algorithm.} The circulation solver returns a feasible change $x$ and potentials. After rounding candidate integers we check bounds, $Ax=0$ and exact equality $d^\top x=\sum_e|r_e|$ in the capped case. In the uncapped maximization every residual must be nonpositive for a finite dual, since the upper bound on $x$ is removed. Again check equality and repeat with $-d$. We then apply the following procedure to a unit residual fit.
+\begin{enumerate}
+\item Separate edges with $r_e=0$ from those with $|r_e|=1$. Repeat using different orders of the latter and different traversal orders.
+\item For each residual edge, search the unused zero edges for a path joining its endpoints. Append the residual edge to the path and mark all edges of the cycle used. Keep the largest packing found.
+\item Verify that alternating edge signs sum to zero at every vertex and to a signed unit against $d$. Check that no edge occurs twice. A complete packing and independently checked fit certify every query budget. An incomplete packing is only a lower bound on the number needed for exact recovery.
+\end{enumerate}
+The order changes the witnesses, but a verified equality between lower and upper bounds is independent of the search strategy. Searches stop at success or 60 seeds in the single-comparison runs. The algorithm never requests workload counts to choose its fitted locations.
+
+\textbf{Certification compared with random queries.} Let $n=|E|$, and let $\ell_i$ be the number of edges in witness cycle $i$. The expected number untouched by a uniform $k$-subset is
+\[
+ \sum_i {n-\ell_i\choose k}\big/{n\choose k},
+\]
+where the numerator vanishes when $k>n-\ell_i$. This follows from indicator expectations and does not require independent hits. At the all-one transcript the untouched cycles can still vary independently. The result bounds the expected remaining radius below for this random design, without claiming that the bound is exact. For Linux start the values are 232.833 at $k=105$ and 202.318 at $k=256$.
+
+\section{Joint comparisons and updating}
+Represent each cell by a vector of paired differences. Querying a set $S$ works if the unqueried vector is additive, checked by propagating vertex potentials independently in each connected component. Necessity follows from the cycle argument. Any unqueried cycle with a nonzero alternating vector supplies a different answer with the same reported counts. Disjoint such cycles give a lower bound even for adaptive strategies, by following a transcript returning the reference counts.
+
+We began with the union of separately fitted supports and used $d_{13}=d_{12}+d_{23}$ to try each two-coordinate basis. We also initialized fits at zero potentials. At a vertex, a shift by the most common incident residual vector can increase the number of zero vectors. We apply strictly improving shifts with up to eight sweeps in three orders. The reported upper bounds are separately checked by propagation on the remaining graph. For a lower bound we use disjoint cycles and, where needed, disjoint pairs of vertices on one side. In a vertex pair with $m$ common neighbors, the differences at neighbors with both incident counts unqueried must be the same vector. Thus at least $m$ minus the largest multiplicity of a difference must be queried. Disjoint pairs on the same side use disjoint edges. Any matching supplies a valid lower bound.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Simultaneous contrasts & Separate union & Lower & Upper & Exact\\
+\midrule
+Six Linux settings, start, effective &1390&875&912&No\\
+Six settings, start, three references &2472&1543&1810&No\\
+Six settings, endpoints, effective &183&183&183&Yes\\
+Six settings, endpoints, three references &930&333&779&No\\
+WPT strict, all pairs &167&155&155&Yes\\
+WPT strict, qualified templates &152&140&140&Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On this grid settings E0--E2 agree in their identity reports, as do E3 and E4. The six-setting vector therefore has only three distinct nonzero pair types up to sign, represented by E1/E4, E1/E5 and E4/E5. This reduction is specific to the archived reports.
+
+\textbf{Two snapshots.} For each pair we fitted the older contrast on the common support before applying its selected locations to the newer contrast. We removed the queried edges for the all-one transcript, solved the remaining circulation and constructed matching certificates on that graph. We also required both score vectors to be recoverable from one query set. The union of the two separate supports has sizes 74, 90 and 88. Disjoint cycles with nonzero two-component changes attain the same lower bounds. The older sets have sizes 71, 75 and 78 and are contained in the unions. Thus extensions by 3, 15 and 10 suffice, and fewer cannot extend any optimal old set while retaining both margins. This result holds for a common frequency vector or for a fixed catalogue of locations used separately at both dates. We do not equate the two unknown mixes in actual use.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Pair & Increased & Decreased & Unchanged & Old interval & New interval\\
+\midrule
+1/2&13&109&2574&$[209,351]$&$[109,257]$\\
+1/3&25&58&2613&$[170,320]$&$[120,300]$\\
+2/3&90&28&2578&$[-113,43]$&$[-59,113]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Increases and decreases refer to per-file paired differences. A difference may change by two. The two intervals use the same marginal constraints. Neither interval for 2/3 establishes a population ordering.
+
+\section{Data, inclusion and exclusions}
+\textbf{Linux.} Each family crosses 27 starting triples with 3, 16 and 64 argument combinations across three operations. E1 has 73 selected labels, E4 has 38, and both include the default rule content plus measurement rules. Matching uses the case key, marker phase and identity family. The reference comes from the child's real, effective and saved ID interfaces. The comparison uses equality to a declared coordinate. Grid rows with failed requests remain in the start design. The endpoint design retains 3,766 successful requests and has 1,178 contexts. The original $2\times27\times83$ sequences yield 8,964 marker views and six reported columns. A complete repeated build does not create new cases.
+
+The earlier work includes exploratory measurements that informed the source predictions. Predictions were locally committed, with no third-party timestamp assurance. Four ordinary controls (compilation, package query, service start and checksum) showed no identity difference on the two guests. Their stable identities cannot estimate a transition mix. A separate shell experiment measured descriptor paths, not identity, and lacked E1. The earlier version prediction for 0.40.0 failed. The 0.41.3 retests had reported drops and remain inconclusive. A complete 0.42.0 run matched the revised prediction. These outcomes did not enter the current query optimization. The earlier control studies and their deviations remain in the private archive. The independent audit of the source grid used one representation from structured fields and another parsed from the rendered text. Both rely on the original reference measurement.
+
+\textbf{Public panel.} Codes 1, 2 and 3 are Chrome, Firefox and Safari. The two former run on Linux and the latter on macOS. We use the latest eligible stable aligned trio under the frozen cutoff for each year. The historical selector considers ten aligned sets, maximizes the minimum completion time and breaks ties by revision. The two most recent snapshots completed on 13 December of its respective year.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Snapshot & Chrome run & Firefox run & Safari run\\
+\midrule
+2023 &5144221310255104&5116444011921408&5109444496588800\\
+2024 &5175452958457856&5112800525680640&4849528459231232\\
+2025 &5130321478811648&6329302066135040&5200472521834496\\
+2026 &6296261649760256&6248907110350848&5206635157651456\\
+\bottomrule
+\end{tabular}
+\end{center}
+For 2023 and 2024 the revisions begin with \texttt{02e3e674eb} and \texttt{7b6f075f0e}. For 2025 and 2026 they begin with \texttt{6868b09c4e} and \texttt{3d7a5a5ccb}. Exact strings and source hashes accompany the artifact. Selected prefixes are content-security-policy, cors, mixed-content, referrer-policy, permissions-policy, clear-site-data, secure-contexts, cross-origin-opener-policy, cross-origin-embedder-policy, subresource-integrity, fetch/metadata, reporting, storage-access-api, trusted-types and upgrade-insecure-requests. The two cross-origin policy prefixes have no files in the current inventory. We retain the query string in the filename. Strict status and count checks exclude 260 of 3,700 current inventory paths from the common panel. Historical matching drops another 744. We make no claim that retained cases represent missing outcomes.
+
+For detailed subtests we require a unique path and subtest name per product with explicit PASS or FAIL. Context is the file, and template is the subtest name qualified by specification. For the PrivacyTests.org desktop snapshot of 9 November 2026, context is the category and template the check name. Five valid Boolean repeats must all agree for the primary score. The majority panel still requires five valid unflagged repeats. Unsupported, failed or unscored entries are excluded. Each check contributes one case, never five samples. Common support requires every included product to be eligible. Pair support uses the two compared products only.
+
+\begin{center}\small
+\begin{tabular}{llrrrrrr}
+\toprule
+Panel & Support & Cases & Pairs & Stable & Touch & Reverse & Initial tie\\
+\midrule
+Strict files & Common &3440&3&2&0&1&0\\
+ & Pair &3450--3557&3&2&0&1&0\\
+Files & Common &3647&3&3&0&0&0\\
+ & Pair &3647--3658&3&3&0&0&0\\
+Subtests & Common &23863&3&2&0&1&0\\
+ & Pair &23899--24679&3&2&0&1&0\\
+Privacy & Common &111&66&62&1&3&0\\
+ & Pair &114--151&66&64&0&2&0\\
+Majority & Common &141&66&61&1&3&1\\
+ & Pair &145--155&66&61&1&4&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Stable means a strict reference ordering survives all allowed changes. Touch means an endpoint of the interval equals zero for an initially strict ordering. Reverse requires a feasible strict opposite sign. With common support, 21 of 66 primary privacy contrasts have zero radius. These are useful negative results. Relaxing eligibility and changing the unit can change the conclusion.
+
+\section{Reproducibility and falsification}
+The local protocol commits are \texttt{e327055} for transportation, \texttt{1477143} for the exploratory packing study, \texttt{c4f5b89} for simultaneous recovery and \texttt{89b6b1b} for the historical extension. The latter asks a distinct question about changes in scores after the original fixed-table stopping rule. It retains the entire earlier panel and contains no substitution based on historical outcomes. The original Linux and public tables were known. The simultaneous two-year optimization followed observation of the individual reuse costs. No independently timed preregistration is claimed.
+
+The 384 rows in the verification file comprise 90 Linux contrasts, 24 file comparisons (including specification-qualified controls), 6 subtest comparisons and 264 privacy comparisons. The 2025 overlap test is additional. Two implementations matched the extrema. Tests of the query verifier remove a cycle, duplicate one or erase the residual support and require rejection. We enumerated all $3^6=729$ signed score assignments on a $2\times3$ full support with scores in $\{-1,0,1\}$. For every budget, exhaustive adaptive decision trees and the best fixed all-one residual radius agree. This computation checks a finite domain and does not replace the proof. The two-by-two example in the paper falsifies extrapolation of the unit-slope rule to arbitrary contrasts.
+
+The private verification command is \texttt{bash joint/verify.sh public-inputs} from the snapshot root. The script loads public summaries when supplied and otherwise checks frozen coded outcomes. The companion evidence map gives the direct checks for raw Linux data, exclusions and archive hashes. Reproduction requires no tests of live systems.
+\section{Public summaries and paired reports}
+We defined the recent design in \texttt{56a8af6} after seeing the 2026 results and 2025 summaries, before obtaining the 2025 detailed reports for this study. Commit \texttt{632acaf} records the recent results and fixes the earlier validation years, retrieval rule and zero-excess prediction. Commit \texttt{3d52b90} records its failure and fixes the exploratory comparison of schedules. The extension to unequal floors, the discovery bound, the tie checks and the search for tight witnesses came later. These are local records of analysis order. The panels were produced externally, while the analyses and independent implementations were developed within this project.
+
+We used the same 15 prefixes and a 14 December 00:00 UTC cutoff for each year, without replacing a selected year. The common annual frame requires the same path with equal positive counts and summary status O or P across six reports. The within-year frame uses three. Exclusions are sequential. We require exactly one detailed entry per path, unique subtest names, PASS or FAIL for every included subtest, agreement of total and pass counts with the summary, and equal exact name sets. Only nonbinary outcomes and name differences yielded exclusions. The pair-specific check repeats the detailed gate on the two reports in each comparison, starting with the same summary frame.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Frame & Initial & Nonbinary & Different names & Files & Subtests per run\\
+\midrule
+2023--24 &2545&2&9&2534&15946\\
+2024 &2649&2&0&2647&16831\\
+2025--26 &2696&4&17&2675&16501\\
+2026 &3440&4&2&3434&22518\\
+\bottomrule
+\end{tabular}
+\end{center}
+The files have separate margins. We condition on the two lists referring to the same names, with no additional joint information. A claim about several pairings of the same three reports at once would need joint compatibility constraints. We use separate two-report extrema throughout. All between-product excesses, first-only totals and tied-file disagreement counts follow below. The last column includes only files with equal pass totals.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Year & Pair & First only & Second only & $\sum z$ & $r$ & Tied disagreements\\
+\midrule
+2024 &1/2&1431&227&0&0&0\\
+&1/3&1429&171&9&6&0\\
+&2/3&576&522&2&1&0\\
+2026 &1/2&1395&366&3&3&4\\
+&1/3&1432&298&4&2&2\\
+&2/3&671&566&5&5&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Baseline fairness.} The original width budgets count inspections of already resolved files if selected by a comparator. The stronger controls below remove every zero width before applying any policy. Values are counts needed to remove at least 90\% of initial width. Size uses descending $n$, net uses descending $|a-b|$ and uniform is the smallest budget meeting the target in expectation. Ties use lexical path order. The gain of width over size in these annual tests ranges from two to eleven inspections. The final three columns are the first positive positions. A dash means no exception exists.
+\begin{center}\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Years & ID & Width & Size & Net & Uniform & First width & First size & First net\\
+\midrule
+2023--24&1&92&94&110&124&116&105&5\\
+&2&120&124&131&152&--&--&--\\
+&3&159&167&182&207&89&8&126\\
+2025--26&1&86&89&93&112&--&--&--\\
+&2&133&141&172&166&--&--&--\\
+&3&162&173&208&209&--&--&--\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Coverage, precision and early discovery}
+\textbf{Implementing the prefix solution.} If raw lower bounds decrease, replace each by its running maximum since inclusion is nondecreasing. The resulting column sums over items cannot exceed the budget. This necessary condition is sufficient by the construction in the paper. The matrix of time increments has nonnegative entries and row and column sums one. Its positive entries admit a perfect matching since the mass of any set of rows requires at least as many adjacent columns. Subtract the minimum entry on that matching from each matched entry. The residual row and column sums remain equal and at least one positive entry disappears. Iteration produces the required distribution. The bound on arithmetic operations for computing marginals excludes this step and the bit cost of rational inputs. A large common denominator can exceed the implementation's integer limit.
+
+\textbf{Why the same optimization applies to the workload model.} More generally suppose each of $m$ residual edges lies on a separate edge-disjoint witness cycle using only zero-residual edges otherwise. Assign $h_i=2|r_i|$ to the cycle with residual coefficient $r_i$. Consider randomized, possibly adaptive policies subject to discovering a nonreference answer with probability at least $F_i(k)$ by budget $k$ when only cycle $i$ is perturbed by one alternating unit. Evaluate expected conditional interval diameter at each fixed budget in the worst case over feasible tables.
+
+Follow the policy on the reference table using its random seed. Until it first touches cycle $i$, its answers are identical on the single-cycle alternative. Hence the probability of touching this cycle on the reference path must meet the floor. At most $k$ cycles can have been touched by time $k$. The future constraints therefore give the same top-$j$ bounds as in the main theorem, even if the policy wastes queries. Every untouched cycle can still vary in either direction independently. The expected diameter on this path is at least $\sum_i h_i$ minus the optimal expected width removed. Conversely, query the residual edges in the constructed order. Given any feasible answers, scale each inspected cycle to its answer. All other cycles retain both extremes. The residual expansion bounds the diameter from above by exactly the remaining sum. Thus the policy attains the worst-case optimum at every budget. With a common floor a table changing the score must change at least one residual, so the constructed order also guarantees discovery of a changed answer on every such table. Observing a changed answer alone need not prove a changed total, because differences can cancel.
+
+For the independent files, an adaptive zero-excess transcript gives the analogous argument. Until discovering a positive excess, the transcript agrees with that path. For common linear floors, a policy optimal on this path must meet the same expected occupancy at every strict width boundary. This is sufficient for the discovery bound. The argument does not optimize the probability of certifying a strict sign, and it does not compare conditional risks after selecting the budget from observed results.
+
+\textbf{A bound independent of the permutation mixture.} The earliest possible width rank of an exception is $p$. For uniform sampling without replacement with $r$ positives, the $m-r$ other files split into $r+1$ exchangeable gaps. The mean first position is $1+(m-r)/(r+1)$. In the paper's lower bound, at $k<p$ the positive part of the spare capacity is zero. Dropping later terms and using $\rho\le1/2$ gives the weaker bound
+\[
+ C=\sum_{k=0}^{p-1}\max(0,1-rk/(2m)).
+\]
+In six of seven panels even this bound exceeds the uniform mean for every $\rho\in[0,1/2]$. For 2023--24 product 3 it does not. No conclusion for that full interval follows there.
+
+\begin{center}\small
+\begin{tabular}{llrrrrrr}
+\toprule
+Period & ID & $m$ & $r$ & $p$ & Uniform & $C$ & Optimal discovery at $\rho=1/2$\\
+\midrule
+2023--24&1&137&2&96&46.00&62.72&66.81\\
+&3&230&2&73&77.00&61.57&84.24\\
+2024&1/3&134&6&84&19.29&22.84&22.84\\
+&2/3&171&1&112&86.00&93.82&108.84\\
+2026&1/2&146&3&79&36.75&47.35&49.17\\
+&1/3&174&2&77&58.33&60.18&74.26\\
+&2/3&238&5&113&39.83&48.10&48.10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Tightness on the measured panels.} The last column minimizes mean first position among all distributions meeting both the specified floors and every width optimum. We allow retrospective knowledge of the set of exceptions solely to construct a favorable witness. Sort exceptions first within each width tie. Assign probability units with denominator $2m$ to the position matrix. Let $t+1$ be the first prefix whose expected number of exceptions reaches one. Look for a decomposition where each permutation has at most one exception by $t$ and at least one by $t+1$. Before the crossing this makes the union bound tight. Afterwards every permutation has discovered an exception. A constrained matching search found such decompositions in all seven cases. A search failure would have left only a lower bound.
+
+To verify each stored witness, check that all $2m$ rows are permutations on $m$ anonymous ranks. Count prefix appearances. Each rank must occur at least $k$ times by prefix $k$ and every strict width boundary must attain its top-mass bound in units of $1/(2m)$. The exact mean of the first marked positions must equal the analytic bound. These checks certify the retrospective optimum regardless of the search implementation. The oracle order is distinct from the executable schedule, which only sees widths. We make no assertion of universal attainability.
+
+\textbf{Checks and reproduction.} Run \texttt{bash reporting/verify.sh public-inputs}. One parser streams results and joins labels using sets. The other sorts names and uses bit masks. The tests cover all 21,844 ordered binary-vector pairs of lengths one through seven, invalid joins and zero-width controls. Direct LPs over permutations check marginal utility on 206 feasible three-item half-grid profiles and 50 generated instances of sizes two to six. Of 195 common discrete floor schedules with two to six items, 103 preclude simultaneously attaining the optima computed in isolation at each budget. For a separate test, we solved the first-discovery LP subject to all prefix optima on six small width lists, every nonempty marked set and three coverage levels. All 402 results agreed with the bound within $10^{-7}$. The general proof of the lower bound is independent of these finite checks.
+
+\end{document}

@@ -1,0 +1,18 @@
+desktop brave 170 {'flagged': 1, 'missing': 2, 'mixed': 1, 'unscored': 12, 'valid': 154}
+desktop chrome 170 {'flagged': 1, 'missing': 2, 'mixed': 5, 'unscored': 12, 'valid': 150}
+desktop duckduckgo 170 {'flagged': 12, 'missing': 2, 'mixed': 5, 'unscored': 12, 'valid': 139}
+desktop edge 170 {'flagged': 1, 'missing': 2, 'mixed': 8, 'unscored': 12, 'valid': 147}
+desktop firefox 170 {'flagged': 1, 'missing': 2, 'mixed': 4, 'unscored': 12, 'valid': 151}
+desktop librewolf 170 {'flagged': 7, 'missing': 2, 'mixed': 1, 'unscored': 12, 'valid': 148}
+desktop mullvad 170 {'flagged': 11, 'missing': 2, 'mixed': 1, 'unscored': 12, 'valid': 144}
+desktop opera 170 {'flagged': 1, 'missing': 2, 'mixed': 27, 'unscored': 12, 'valid': 128}
+desktop safari 170 {'flagged': 11, 'missing': 2, 'mixed': 3, 'unscored': 12, 'valid': 142}
+desktop tor 170 {'flagged': 14, 'missing': 2, 'mixed': 1, 'unscored': 12, 'valid': 141}
+desktop ungoogled 170 {'flagged': 4, 'missing': 2, 'mixed': 10, 'unscored': 12, 'valid': 142}
+desktop vivaldi 170 {'flagged': 1, 'missing': 2, 'mixed': 10, 'unscored': 12, 'valid': 145}
+files chrome 129404 3700 3688 [989, 27, 389, 1483, 126, 15, 13, 0, 0, 39, 97, 34, 42, 251, 195]
+detail chrome 3700 25049 0 {'FAIL': 1869, 'NOTRUN': 165, 'PASS': 22926, 'TIMEOUT': 89}
+files firefox 129404 3700 3658 [989, 27, 389, 1483, 126, 15, 13, 0, 0, 39, 97, 34, 42, 251, 195]
+detail firefox 3700 24922 0 {'FAIL': 2907, 'NOTRUN': 107, 'PASS': 21824, 'TIMEOUT': 84}
+files safari 128642 3700 3647 [989, 27, 389, 1483, 126, 15, 13, 0, 0, 39, 97, 34, 42, 251, 195]
+detail safari 3700 24718 0 {'FAIL': 2957, 'NOTRUN': 551, 'PASS': 21033, 'PRECONDITION_FAILED': 3, 'TIMEOUT': 174}

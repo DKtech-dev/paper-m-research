@@ -1,0 +1,1 @@
+content-security-policy cors mixed-content referrer-policy permissions-policy clear-site-data secure-contexts cross-origin-opener-policy cross-origin-embedder-policy subresource-integrity fetch/metadata reporting storage-access-api trusted-types upgrade-insecure-requests
