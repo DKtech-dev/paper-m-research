@@ -1,0 +1,6 @@
+Exact event-sourcing check, model A (names and cwd), es_graph (thm2_check.py), 2026-12-15:
+hidden {close_range}:          OPEN .. CLOSE .. USE ..   (no wrong, no unknown; 3,432 states)
+hidden {close_range, eventfd}: OPEN .. CLOSE WU USE WU   (wrong and unknown; 12,266 states)
+  witness (wrong at close): chdir /b; eventfd*; eventfd*; chdir /a; close 1; close 0; chdir /b; eventfd*; eventfd*;
+  chdir /a; close_range* 1; pipe; chdir /b; close_range* 2; eventfd*; close 2   (* = not captured)
+hidden {close_range, fcntl_dupfd}: not completed (memory limit).

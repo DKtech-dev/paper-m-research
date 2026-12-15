@@ -7,6 +7,8 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \newtheorem{theorem}{Theorem}
+
+\newtheorem{proposition}{Proposition}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
 \hyphenation{Tet-ra-gon tele-me-try lib-sinsp}
 % \submissiontrue only after coordinated-disclosure clearance (see Ethics and Data availability).
@@ -102,9 +104,20 @@ Every incorrect report is therefore either \emph{observability-limited}: the con
 \textbf{Capture sufficiency.} Let a field family $F$ mirror a kernel projection $\pi_F(x)$, and let $W_F$ be the labels whose steps can change $\pi_F$. Call the monitor's handlers \emph{$F$-correct} if, whenever the monitor's $F$-state equals $\pi_F$ before an observed step, it equals $\pi_F$ after it.
 \begin{theorem}[Capture sufficiency and necessity]\label{thm:suff}
 \emph{(i) Sufficiency.} If $W_F\subseteq\Sigma_o(\kappa)$, the handlers are $F$-correct and the initial $F$-state is correct, then at every observed event of every run the reported $F$ values equal the kernel's.
-\emph{(ii) Necessity.} Let $\sigma\in W_F$ be unobservable under $\kappa$, and let some reachable step by $\sigma$ change $\pi_F$ while omitting it is also possible (the program may or may not issue the call). Then at the next observed event that does not read $F$ from the kernel, $F$ is not determined, and by Theorem~\ref{thm:det} no reconstruction is guaranteed coherent.
+\emph{(ii) Necessity.} Let $r$ be a successful read of $F$. If two runs have identical observation sequences up to and including $r$ (calls, arguments and return values) but different values of $\pi_F$ at $r$, then $F$ is not determined at $r$, and by Theorem~\ref{thm:det} no reconstruction is guaranteed coherent there.
 \end{theorem}
-\emph{Proof sketch.} (i) By induction over the run: unobserved steps are not in $W_F$, so they leave $\pi_F$ and the monitor's $F$-state unchanged; observed steps preserve equality by $F$-correctness. (ii) The run with the $\sigma$-step and the run without it yield the same observations up to that event, yet differ in $\pi_F$. The supplement gives full proofs.
+\emph{Proof sketch.} (i) By induction over the run: unobserved steps are not in $W_F$, so they leave $\pi_F$ and the monitor's $F$-state unchanged; observed steps preserve equality by $F$-correctness. (ii) This is non-determinacy exhibited by a pair of witnesses. Return values and descriptor numbers can reveal an uncaptured call, and a later observed call can overwrite its effect, so omitting a writer does not by itself make $F$ undetermined. The supplement gives full proofs.
+
+Part (ii) is easy to state; its content lies in which omissions have witnesses. We distinguish \emph{information-theoretic} necessity (a witness pair exists, so no estimator is guaranteed correct) from \emph{event-sourcing} necessity: a monitor that changes state only on captured events and applies the kernel's semantics to them reports a wrong or unknown value at some later successful read.
+\begin{proposition}[Omissions that matter]\label{prop:omit}
+In a model of descriptor tables with lowest-free allocation, close-on-exec and cwd, with reads at opens, closes and uses:
+\begin{enumerate}
+\item omitting \texttt{close}, \texttt{close\_range} or \texttt{execve}, or a change of close-on-exec, never yields a wrong name at a successful read;
+\item omitting a single anonymous creator yields only \emph{unknown}, and the value remains determined;
+\item wrong names require two omissions (a creator together with a remover) or an overwriting writer: \texttt{dup2}, \texttt{dup3}, \texttt{chdir} or \texttt{fchdir}.
+\end{enumerate}
+\end{proposition}
+The close-on-exec model was explored exhaustively and the naming model to three steps (\texttt{exp/thm2}). Two consequences follow. First, an estimator that infers from return values, or abstains, needs fewer events than an event-sourcing one: capture requirements depend on the estimator, not only on the kernel. Second, Falco's stale names under \texttt{repair} need two of its omissions together, a missing creator and the missing \texttt{close\_range}. An exact check confirms that \texttt{close\_range} alone yields no error and, combined with an uncaptured anonymous creator, yields wrong names.
 
 The theorem separates two independent obligations. The capture configuration must cover $W_F$; this is checkable, and Section~\ref{sec:synth} automates it. The handlers must be $F$-correct; this is a property of the implementation, which the trace-replay model and kernel ground truth test.
 
