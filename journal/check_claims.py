@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check 173 assertions (99 legacy + real-program, census, prevalence, cost, paired, and capture-synthesis checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
+"""Check 179 assertions (99 legacy + real-program, census, prevalence, cost, paired, and capture-synthesis checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
 Usage: python3 -I journal/check_claims.py <repo_root> <laptop_unpacked_dir> <retest_unpacked_dir>
   laptop dir: contains vm-a/<build>/ and vm-b/<build>/ (from paperM_laptop_results_*.tar.gz)
   retest dir: contains ubuntu/ and debian/ (from review/evidence/{ubuntu,debian}.tgz)
@@ -513,6 +513,58 @@ _sy = {c: round(_st.median(float(r[4]) for r in _c3 if r[1] == c), 2) for c in (
 _d = [int([r for r in _c3 if r[0] == str(k) and r[1] == "ES"][0][2]) - int([r for r in _c3 if r[0] == str(k) and r[1] == "E1"][0][2]) for k in range(1, 9)]
 claim("COST3: Falco ticks medians E1/E4/ES; sys medians none/E1/E4/ES; ES-E1 median; rounds ES<E1",
       [[22.0, 18.5, 19.0], [0.46, 0.56, 0.53, 0.49], -3.0, 7], [[_m3["E1"], _m3["E4"], _m3["ES"]], [_sy[c] for c in ("none", "E1", "E4", "ES")], _st.median(_d), sum(x < 0 for x in _d)])
+# --- 15. answer to AI review 3: W6 against capture-everything, out-of-map census, ruleset sensitivity, Theorem 2 check
+W6 = ROOT / "exp/realwl6"
+def _w6(run, rule):
+    recs = {}
+    for c in ("E1", "ES", "ALL"):
+        ev = []
+        for ln in open(W6 / "runs" / run / c / "falco.out", errors="replace"):
+            if f'"rule":"{rule}"' in ln:
+                o = json.loads(ln)["output_fields"]; ev.append((o["evt.time"], o["thread.tid"], o["fd.num"], o["fd.name"], o["fd.type"]))
+        d = {}; k = Counter()
+        for t, tid, fd, nm, ty in sorted(ev): d[(tid, fd, k[(tid, fd)])] = (nm, ty); k[(tid, fd)] += 1
+        recs[c] = d
+    keys = set(recs["ALL"])
+    unm = sum(len(keys ^ set(recs[c])) for c in ("E1", "ES"))
+    dif = {c: [k for k in keys if recs[c][k] != recs["ALL"][k]] for c in ("E1", "ES")}
+    sock = sum(1 for k in dif["ES"] if (recs["ALL"][k][1] or "") == "ipv4")
+    return [len(keys), unm, len(dif["E1"]), len(dif["ES"]), sock]
+claim("W6 closes: joined, unmatched, E1!=ALL, ES!=ALL, of which ipv4 (w6a, w6b)", [[7340, 0, 7, 9, 1], [7340, 0, 6, 6, 1]],
+      [_w6("w6a", "realwl close probe"), _w6("w6b", "realwl close probe")])
+claim("W6 opens: joined, unmatched, E1!=ALL, ES!=ALL (w6a, w6b)", [[8745, 0, 0, 0, 0], [8745, 0, 0, 0, 0]],
+      [_w6("w6a", "realwl open probe"), _w6("w6b", "realwl open probe")])
+claim("W6 drops in all six instances", True, all("detected: 0" in l for l in (open(W6 / f"runs_{r}.log").read().split("\n") for r in ("w6a", "w6b")) for l in l if "drops" in l))
+_cen = Counter(); _ioc = Counter()
+for f in sorted((W6 / "runs/census").glob("*.strace")):
+    pend = {}
+    for ln in open(f, errors="replace"):
+        ln = ln.rstrip("\n"); m = re.match(r"^(\d+)\s+(.*) <unfinished \.\.\.>$", ln)
+        if m: pend[m.group(1)] = m.group(2); continue
+        m = re.match(r"^(\d+)\s+<\.\.\. [a-z0-9_]+ resumed>(.*)$", ln)
+        if m and m.group(1) in pend: ln = f"{m.group(1)}  {pend.pop(m.group(1))}{m.group(2)}"
+        m = re.match(r"^\d+\s+([a-z0-9_]+)\((.*)", ln)
+        if m and re.search(r"\)\s+=\s+\d+", ln):
+            _cen[m.group(1)] += 1
+            if m.group(1) == "ioctl": _ioc[re.match(r"\d+(?:<[^>]*>)?, (\w+)", m.group(2)).group(1)] += 1
+claim("census: successful calls, distinct syscalls, ioctl FIOCLEX, io_uring/getsockopt/pivot_root/fsopen/open_tree calls",
+      [73995, 102, 3, 0], [sum(_cen.values()), len(_cen), _ioc["FIOCLEX"],
+                           sum(_cen[k] for k in ("io_uring_enter", "io_uring_setup", "getsockopt", "pivot_root", "fsopen", "open_tree"))])
+_rs = json.load(open(SY / "ruleset_sensitivity.json"))
+_g = lambda k: _rs[k]["S"]
+claim("ruleset sensitivity: S shipped / Table-1 set / +incubating / +sandbox / all; identity-only cond-only; network-only cond-only; shipped map v2",
+      [66, 67, 76, 74, 78, 57, 51, 69],
+      [_g("shipped | conditions+outputs | map v1"), _g("shipped+harness+probes (Table 1) | conditions+outputs | map v1"),
+       _g("shipped+incubating | conditions+outputs | map v1"), _g("shipped+sandbox | conditions+outputs | map v1"),
+       _g("shipped+incubating+sandbox | conditions+outputs | map v1"), _g("shipped identity-only (2 rules) | conditions | map v1"),
+       _g("shipped network-only (1 rules) | conditions | map v1"), _g("shipped | conditions+outputs | map v2")])
+_t2 = json.load(open(ROOT / "exp/thm2/thm2_result_B.json"))
+_es = lambda h, r, k: _t2["results"][h]["event_sourcing"][r][k] is not None
+claim("Thm2 check (close-on-exec model, exact): sufficiency; close/execve never wrong or unknown; fcntl_setfd unknown only; dup3 wrong",
+      [True, False, False, [False, True], True],
+      [_t2["sufficiency"]["holds"], any(_es("close", r, k) for r in ("OPEN", "CLOSE", "USE") for k in ("wrong", "unknown")),
+       any(_es("execve", r, k) for r in ("OPEN", "CLOSE", "USE") for k in ("wrong", "unknown")),
+       [_es("fcntl_setfd", "CLOSE", "wrong"), _es("fcntl_setfd", "CLOSE", "unknown")], _es("dup3", "CLOSE", "wrong")])
 print("normalization: matches needing live realpath fallback =", _sr.FALLBACK[0], sorted(_sr.FALLBACK_DIRS))
 claim("normalization: live-realpath fallback used only for system library links", ["/lib/x86_64-linux-gnu"], sorted(_sr.FALLBACK_DIRS))
 fails = [r for r in results if not r[1]]

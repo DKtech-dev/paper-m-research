@@ -54,3 +54,18 @@ Reviews: two in-project AI adversarial reviews in this session. These are not pe
 | R32 | Requirement map incomplete | MITIGATED (pending review) | Map covers fd/cwd/cred/caps/proc writers. The tool reports instrumentation gaps where the driver has no event. Omissions such as io_uring-created descriptors are out of scope unless the monitor instruments them; to be confirmed by the third AI review |
 | R33 | ES leaves 6 SCM_RIGHTS errors | MITIGATED | Correctly attributed to a handler race (/proc read), i.e. a violation of Theorem 2's handler-correctness premise; not fixable by configuration; reported in the abstract's wording ("configuration-induced") |
 | R34 | Reproducibility depends on the authors' scripts | MITIGATED | A fresh-context AI agent replay from the git bundle with independent re-implementations; human replay EXTERNAL |
+
+## Update after AI review 3 and the fresh-context replay (2026-12-15)
+| # | Risk (review 3 issue) | Status | Action |
+|---|---|---|---|
+| R35 | Map not a sound over-approximation (1) | MITIGATED | exp/kmap: call-graph audit of Linux 6.18 choke points; omissions listed; guarantee stated relative to the map; map v2 option; in 73,995 calls of the 16 programs the only out-of-map writer was ioctl(FIOCLEX) ×3, harmless by the model check. Containers/io_uring not exercised (RESIDUAL) |
+| R36 | Necessity proof invalid (2) | RESOLVED | Restated with explicit witnesses; two notions (information-theoretic, event-sourcing); machine check exp/thm2 (exact close-on-exec model; naming model bounded at 3 steps) |
+| R37 | Validation cannot separate ES from default; no capture-all reference (3, 13) | RESOLVED | PREREG-W6: E1/ES/ALL(435 calls), two runs, 0 drops; ES = ALL on every open and every close except the SCM_RIGHTS race and one UDP socket whose bind event lacks the assigned port (premise failure, reported) |
+| R38 | Baseline circular; trace filter undisclosed (4, 10) | MITIGATED | Filter and lower-bound nature disclosed; off-by-one fixed (14,969); symmetric list comparison on unfiltered traces; eAudit removed from the abstract |
+| R39 | Synthesis ruleset-independent (5) | MITIGATED | ruleset_sensitivity.json: 66–78 across realistic rulesets; 51–57 for narrow subsets with conditions only; stated that realistic rulesets read every family; read-point-aware synthesis is future work |
+| R40 | π_F undefined; "monitor-independent" (6) | MITIGATED | Field-to-family table named as a per-monitor input; hook-based monitors need translation; scoring conventions already in the supplement. A formal π_F per field is still prose-level (RESIDUAL) |
+| R41 | libsinsp violates premises (7) | MITIGATED | Errors attributed by the capture-all reference rather than by assumption; bind-port and /proc race reported as premise failures |
+| R42 | Cost result workload-driven (8) | see COST4 | UDP design disclosed; COST4 (no UDP, ns timing, ALL) pre-registered |
+| R43 | Default's "failure" is namespace-relative caps (9) | RESOLVED (wording) | Reported as "agreed with the kernel's namespace-relative value"; GS called a regression check |
+| R44 | E9 strawman; net written after gaps known (12) | RESOLVED (disclosure) | Stated in the text |
+| R45 | Internal inconsistencies (14) | RESOLVED | seventeenth/sixteen, Table 1 caption (66 vs 67), "every descriptor" |

@@ -3,84 +3,71 @@
 Basis: in-project evidence, three in-project AI reviews and a fresh-context AI replay. None of these is human
 peer review or independent human replication.
 
-## What the lead paper now contributes
-Title: *What Must a Runtime Security Monitor Capture? Synthesizing Capture-Sufficient Configurations for
-State-Reconstructing Monitors.* Each number is regenerated from raw records by `journal/check_claims.py`
-(173/173 checks).
+## What the lead paper contributes now
+Title: *What Must a Runtime Security Monitor Capture?* Every number below is regenerated from raw records by
+`journal/check_claims.py`.
 
-1. **A question answered for the class of monitors, not one tool.** Monitors that rebuild process state in
-   userspace must capture every kernel writer of each state their rules read.
-   - Theorem 2 states sufficiency: given correct handlers, the mirror is exact at every observed event.
-   - It also states necessity: a missed writer that the workload can invoke leaves the field undetermined,
-     and no reconstruction is correct.
-2. **A method and tool.**
-   - The requirement map is monitor-independent. It covers writers of the descriptor table, cwd,
-     credentials, capabilities and process state.
-   - `capsynth.py` combines the map with rule fields and a monitor's handler table. It outputs a capture
-     set and three kinds of gap: configuration, handler code and driver.
-3. **A validated solution.** On Falco 0.45.2 the synthesized set (67 calls) is deployable with no code
-   change. It was validated in pre-registered runs against kernel ground truth:
-   - **W5:** 16 programs, including descriptor passing, UDP, TCP and epoll, scored on 7,226 closes. ES made
-     no configuration-induced error. Its 6 errors are a /proc race in the SCM_RIGHTS handler, which violates
-     the theorem's handler premise, so no configuration can fix them.
-   - **Identity grid:** 8,964/8,964 views matched the predictions. Capabilities after `unshare` were correct
-     in 20/20 trials, against 0/20 under the default.
-4. **Baselines:**
-   - **Falco default:** 3 capture gaps, exposed on the grid.
-   - **`repair`:** lost every pipe; 31 gaps.
-   - **Hand-fixed E9:** lost passed descriptors, sockets and epoll descriptors.
-   - **eAudit's curated list:** misses 2.0% of state-changing calls in the traces, mostly fcntl. Its
-     different purpose and the circularity of this count are both stated.
-5. **Cost (COST3).** ES uses Falco CPU at or below the default's (median 19 vs 22 ticks; lower in 7 of 8
-   rounds). Workload system time: 0.49 s under ES, 0.56 s under the default, 0.46 s with no monitor.
-6. **Generality over time.** The tool runs on 11 releases (2023–2026). It finds the same three default gaps,
-   19–31 `repair` gaps, and a persistent handler gap (setpgid) in every release.
-7. **Retained from earlier work:**
-   - per-descriptor emulation (exact on every close);
-   - the abstain rule from Theorem 1;
-   - the prevalence of `repair` (7/78);
-   - the paired-reference analysis, now in the supplement.
+1. **Theory, corrected and machine-checked (Theorem 2).**
+   - Sufficiency: if every writer is captured and the handlers are correct, the mirror is exact.
+   - Necessity is now stated with explicit witnesses, in two notions:
+     - information-theoretic: no estimator can recover the field;
+     - event-sourcing: a monitor that changes state only on captured events goes wrong.
+   - The machine check (`exp/thm2`) finds:
+     - missing `close`, `execve` or close-on-exec changes never yields a wrong name at a successful read;
+     - a lone missing creator yields only *unknown*;
+     - wrong names need an overwriting writer or two omissions.
+     This explains the `repair` stale names, and it is new as far as we found.
+2. **Method and tool, with an audited map.**
+   - The requirement map is written from kernel semantics and audited against a call graph of Linux 6.18
+     (`exp/kmap`).
+   - The audit finds writers the map omits (io_uring, `ioctl`, `getsockopt`, fanotify read, the mount API,
+     `pivot_root`, `setns`); the guarantee is stated relative to the map.
+   - Map v2 turns them into handler or instrumentation gaps.
+   - Ruleset sensitivity is reported: 66–78 calls for realistic rulesets.
+3. **Validation against kernel ground truth and against capture-everything (pre-registered W5, GS, W6).**
+   - With 67 calls the synthesized configuration gave the same reports as a 435-call capture at every open and
+     every close in two runs.
+   - There were two exceptions: the SCM_RIGHTS `/proc` race (which hits capture-everything too) and one UDP
+     socket whose bind event lacks the assigned port. Both violate the handler premise and cannot be fixed by
+     capture.
+   - In 73,995 calls of 16 programs, the only out-of-map writer was `ioctl(FIOCLEX)`, 3 times, which is
+     harmless by the model check.
+4. **Baselines.**
+   - The Falco default has three capture gaps; the grid exercises only `unshare`.
+   - `repair` lost every pipe.
+   - The hand-fixed list's gaps are disclosed as known before `net` was written.
+   - eAudit's list misses 2.0% of the descriptor writes in the traces, filtered to the map's calls. This is
+     reported only as a list comparison, made symmetric.
+5. **Cost.** COST3 used UDP, disclosed as chosen to stress `recvfrom`. COST4 has no UDP and nanosecond timing,
+   with ALL as an upper reference. COST4_PLACEHOLDER
+6. **Over time.** The tool runs on 11 releases and finds a persistent handler gap (`setpgid`).
 
 ## Honest size of the contribution
-- **Kind of paper.** It is a method paper with a strong empirical validation, which is a better fit for a
-  top security journal than the earlier measurement-only framing. The mathematics is elementary and is
-  presented as such. The novelty lies in posing the capture-requirement question, the derivation method, the
-  gap taxonomy and the validation.
-- **Strongest assets:**
-  - a solution that is deployable today;
-  - pre-registered live validation with kernel ground truth;
-  - baselines including a recent S&P system;
-  - a cost result showing that correctness does not cost more;
-  - an 11-release analysis.
-- **Main residual weaknesses (stated in the paper):**
-  - Live validation covers one monitor; the generality beyond Falco is argued, not measured.
-  - No demonstrated change in a shipped detection. This is excluded by the ethics boundary before
-    disclosure.
-  - One sandbox kernel for the program studies; the identity grid ran on three kernels.
-  - The programs were chosen by the authors; there are no containers or long-running daemons.
+- **Kind of paper.** A method paper with a modest but now correct theory, an auditable map, and a validation that
+  includes the decisive capture-everything comparison. The strongest new scientific content is the
+  estimator-dependent necessity result and the evidence that a derived 67-call set is report-equivalent to full
+  capture on these programs.
+- **Residual weaknesses, stated in the paper:**
+  - Live validation covers one monitor, one sandbox kernel, 16 author-chosen programs and no containers.
+  - The map's completeness rests on a lexical audit.
+  - The naming model check is bounded at three steps.
+  - No detection-rule effect was shown (excluded by the ethics boundary before disclosure).
   - Protocols are time-stamped locally and self-asserted.
   - The pipeline is AI-assisted.
+  - One protocol deviation (the W6 join key) is recorded.
 
 ## Verification status
-- 173/173 claims recomputed from raw records.
-- The synthesis, baseline and longitudinal outputs are regenerated byte- or JSON-identically from the
-  committed scripts.
-- REPLAY_PLACEHOLDER
+- The claim checker covers the earlier results and the new W6, census, ruleset and Theorem 2 claims.
+- A fresh-context AI replay (not human) reproduced the earlier results and found one off-by-one, which is fixed.
+- `verify.sh` passes with the pinned requirements.
 
 ## Venue and outlook
-- **Venues.** IEEE TDSC or ACM TOPS are now realistic targets, because the method is general and the
-  validation is substantial. Computers & Security remains the safer fit.
-- **Outcome.** A major revision is the most likely first decision at any of them. The most likely reviewer
-  request is a second monitor. Acceptance cannot be guaranteed or quantified honestly.
+- **Venues.** IEEE TDSC or ACM TOPS are reasonable targets; Computers & Security is the safer fit.
+- **Outcome.** A major revision is the most likely first decision. The most likely remaining requests are a
+  second monitor and a container workload. Acceptance cannot be guaranteed or quantified honestly.
 
 ## Remaining actions only the author can take
 - Disclosure clearance (D1/D2 and the configuration findings); then `\submissiontrue`.
 - Byline and declarations; venue and fee confirmation.
-- A human expert read and, ideally, a human replay using the package.
-- Optional:
-  - a KVM rerun of W5 on a second kernel (the existing laptop package can be adapted);
-  - an upstream proposal after disclosure (a setpgid handler, SCM_RIGHTS taken from the event, a derived
-    state list).
-
-## Other manuscripts
-joint-counts and shared-order are unchanged.
+- A human expert read and, ideally, a human replay.
+- Optional: a KVM rerun of W6 on a second kernel and inside a container runtime.

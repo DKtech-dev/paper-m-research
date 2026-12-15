@@ -49,22 +49,27 @@ FIELD_FAMILIES = [
 ]
 
 
-def rules_info(paths):
+def rules_info(paths, conditions_only=False):
     items = []
     for p in paths:
         items += yaml.safe_load(open(p)) or []
     macros = {i["macro"]: i["condition"] for i in items if "macro" in i}
     lists = {i["list"]: i["items"] for i in items if "list" in i}
 
-    def expand(c, d=0):
-        if d > 25: return c
+    memo = {}
+    def expand_macro(name, stack=()):
+        if name in memo: return memo[name]
+        if name in stack: return name            # cyclic reference: leave unexpanded
+        memo[name] = "(" + expand(macros[name], stack + (name,)) + ")"
+        return memo[name]
+    def expand(c, stack=()):
         return re.sub(r"\b[a-zA-Z_][a-zA-Z0-9_]*\b",
-                      lambda m: "(" + expand(macros[m.group(0)], d + 1) + ")" if m.group(0) in macros else m.group(0), c)
+                      lambda m: expand_macro(m.group(0), stack) if m.group(0) in macros else m.group(0), c)
     events, fams = set(), set()
     for i in items:
         if "rule" not in i or i.get("enabled", True) is False:
             continue
-        text = expand(i.get("condition", "")) + " " + str(i.get("output", ""))
+        text = expand(i.get("condition", "")) + ("" if conditions_only else " " + str(i.get("output", "")))
         for pat, f in FIELD_FAMILIES:
             if pat.search(text):
                 fams |= f
@@ -77,6 +82,12 @@ def rules_info(paths):
                 events.update(lists.get(t, [t]) if t else [])
     events = {e for e in events if re.fullmatch(r"[a-z_][a-z0-9_]*", e)}   # drop tokens of nested expansions
     return events, fams
+
+
+# Writers found by the kernel call-graph audit (exp/kmap, Linux 6.18) that map v1 omits.
+MAP_V2_EXTRA = {"fd": ["ioctl", "getsockopt", "read", "readv", "pread64", "io_uring_enter", "fsopen", "fsmount", "fspick",
+                       "open_tree", "open_tree_attr", "mq_open", "memfd_secret", "landlock_create_ruleset", "fcntl64"],
+                "cwd": ["pivot_root", "setns"]}
 
 
 def handled_syscalls(parsers, event_table):
@@ -104,9 +115,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rules", nargs="+"); ap.add_argument("--parsers", required=True); ap.add_argument("--event-table", required=True)
     ap.add_argument("--config", action="append", default=[])
+    ap.add_argument("--conditions-only", action="store_true", help="families from rule conditions only (not outputs)")
+    ap.add_argument("--map", default="v1", choices=["v1", "v2"], help="v2 adds the writers found by the kernel audit")
     a = ap.parse_args()
-    events, fams = rules_info(a.rules)
-    need = sorted({s for f in fams for s in KW[f]})
+    events, fams = rules_info(a.rules, a.conditions_only)
+    kw = {f: list(v) + (MAP_V2_EXTRA.get(f, []) if a.map == "v2" else []) for f, v in KW.items()}
+    need = sorted({s for f in fams for s in kw[f]})
     handled = handled_syscalls(a.parsers, a.event_table)
     S = sorted(events | (set(need) & handled))
     et = open(a.event_table).read(); with_events = set(re.findall(r'\]\s*=\s*\{\s*"(\w+)"', et))

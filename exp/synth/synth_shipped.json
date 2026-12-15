@@ -9,6 +9,7 @@
  "rule_events": [
   "close",
   "connect",
+  "dup",
   "dup2",
   "dup3",
   "execve",
