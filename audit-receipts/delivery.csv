@@ -1,0 +1,17 @@
+collector,source,mode,source_rows,attempts,persisted,distinct_rows,body_bytes,replies,repaired_levels,oracle_idempotent
+observations.json,cloud,success,16495,129,16495,16495,2088174,{200: 129},3,1
+observations.json,ssh,success,2000,16,2000,2000,253216,{200: 16},3,1
+observations.json,cloud,retry,16495,145,16495,16495,2347438,{200: 129},3,1
+observations.json,ssh,retry,2000,18,2000,2000,285624,{200: 16},3,1
+observations.json,cloud,ack,16495,145,18543,16495,2347438,{200: 129},3,1
+observations.json,ssh,ack,2000,18,2256,2000,285624,{200: 16},3,1
+observations.json,cloud,disabled,16495,129,14447,14447,2088174,"{200: 113, 503: 16}",3,0
+observations.json,ssh,disabled,2000,16,1744,1744,253216,"{200: 14, 503: 2}",3,0
+vector.json,cloud,success,16495,129,16495,16495,1661881,{200: 129},3,1
+vector.json,ssh,success,2000,16,2000,2000,201536,{200: 16},3,1
+vector.json,cloud,retry,16495,145,16495,16495,1868217,{200: 129},3,1
+vector.json,ssh,retry,2000,18,2000,2000,227328,{200: 16},3,1
+vector.json,cloud,ack,16495,145,18543,16495,1868220,{200: 129},3,1
+vector.json,ssh,ack,2000,18,2256,2000,227328,{200: 16},3,1
+vector.json,cloud,disabled,16495,129,14447,14447,1661884,"{200: 113, 500: 16}",3,0
+vector.json,ssh,disabled,2000,16,1744,1744,201536,"{200: 14, 500: 2}",3,0

@@ -1,0 +1,7 @@
+The initial ordinal pilot is preserved separately. It did not measure actual anonymous content.
+The position-aware comparison needed correction to compressed framing before the first complete measurement. Use the committed decoder, not any interim run.
+Vector fixture attempt 1 ended before delivery. Vector 0.64.0 rejects acknowledgements set on the HTTP source. Moved to sink.
+Attempt 2 used the OTLP path /v1/logs, which is absent on the HTTP source. No sink deliveries. Corrected path to / for attempt 3. Only the complete third fixture entered the transfer table.
+UCI download for KDD contained references. Original data host refused HTTP request. Used scikit-learn mirror with pinned checksum.
+The first aggregate semantics script stopped with an omitted import before results. Added inputs.code and reran on both complete eligible splits.
+The 1.20–1.60 table grid failed for the medium historical network alphabet. The chosen complete backup is retained. Off-model trials in checks.txt include both valid recoveries and refusals.

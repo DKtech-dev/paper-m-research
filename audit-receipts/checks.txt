@@ -1,0 +1,6 @@
+Elimination and peak checks 6015
+Odd cycle and three-family obstruction verified
+Forest subset trials 39 outside 89 refused 43
+All 2048 partial losses in a single request with multiplicities verified
+Wrong scope, truncation, modification, wrong key, alien input and signed bad root rejected on both methods
+CLI round trips and wrong scope refusals passed on raw, token, uuid

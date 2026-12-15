@@ -1,0 +1,45 @@
+Dual scenarios, degree2 cases, FF>K 28116 30 30
+raw 18 fail fixed 9 5 3 fail cert 1
+Counter({'gaps': 9, 'cert': 4, 'forest': 4, 'backup': 1})
+wins [('cloud', '0'), ('firewall', '2'), ('hold', '0'), ('network', '2')]
+token 18 fail fixed 10 7 1 fail cert 0
+Counter({'cert': 18})
+wins [('cloud', '0'), ('cloud', '1'), ('cloud', '2'), ('ssh', '0'), ('ssh', '1'), ('ssh', '2'), ('sqlite', '0'), ('sqlite', '1'), ('sqlite', '2'), ('firewall', '0'), ('firewall', '1'), ('firewall', '2'), ('hold', '0'), ('hold', '1'), ('hold', '2'), ('network', '0'), ('network', '1'), ('network', '2')]
+uuid 2 fail fixed 2 0 0 fail cert 0
+Counter({'cert': 2})
+wins [('cloud', '3'), ('hold', '3')]
+cloud raw columns 11782 4.53 1.79 45028
+cloud uuid columns 263969 55.17 44.09 45028
+firewall raw copy 11270 18.87 8.22 52448
+hold raw columns 3569 4.59 0.95 52448
+hold uuid columns 344101 70.95 55.11 52448
+network raw copy 542 11.38 0.67 61464
+ssh raw seq 3234 6.15 4.52 61464
+cloud raw all 10735 140.42 7.36 45788
+cloud raw table 10902 29.75 17.61 39116
+cloud raw lean 11118 28.24 19.56 37464
+cloud raw gaps 10735 22.03 6.62 37548
+cloud uuid all 46168 892.25 132.71 52288
+cloud uuid table 46168 259.37 121.8 46052
+cloud uuid lean 49690 178.95 141.61 44760
+cloud uuid gaps 251126 136.52 213.86 42928
+firewall raw all 10122 482.15 28.82 48664
+firewall raw table 10350 165.53 71.58 44384
+firewall raw lean 10663 128.75 78.38 42340
+firewall raw gaps 10122 77.58 27.25 40332
+hold raw all 3183 97.74 2.63 42660
+hold raw table 3185 22.98 8.2 38592
+hold raw lean 3266 19.16 9.2 36948
+hold raw gaps 3183 13.11 2.58 36780
+hold uuid all 56073 1094.35 142.73 56676
+hold uuid table 56073 298.35 147.3 50236
+hold uuid lean 61350 210.97 150.17 48736
+hold uuid gaps 326079 172.39 233.76 45704
+network raw all 463 201.01 0.74 57952
+network raw table NA 32.81 - 43352
+network raw lean 427 29.59 2.67 41828
+network raw gaps 463 16.99 0.77 41732
+ssh raw all 1178 140.18 18.75 37896
+ssh raw table 1717 51.57 44.03 36944
+ssh raw lean 1925 42.17 39.21 35388
+ssh raw gaps 1178 29.39 16.9 35088

@@ -1,0 +1,91 @@
+\documentclass[final,5p,twocolumn,numbers]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z}\makeatother
+\usepackage{booktabs}
+\usepackage{graphicx}
+\newtheorem{theorem}{Theorem}
+\hyphenation{Tet-ra-gon tele-me-try lib-sinsp}
+% \submissiontrue only after coordinated-disclosure clearance (see Ethics and Data availability).
+\newif\ifsubmission \submissionfalse
+\journal{Computers \& Security}
+\begin{document}
+\ifsubmission\else
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+\def\@oddfoot{\footnotesize Confidential research draft --- author verification and disclosure clearance pending\hfil\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\fi
+\begin{frontmatter}
+\title{Can an auditor recover a missing inventory? Certifying recovery from unordered security logs}
+\author{Private draft for author verification}
+\begin{abstract}
+A retained log can contain repeated deliveries yet lack every copy of a particular audit fact. A digest can expose the discrepancy without telling an auditor what is missing. We study a trusted exporter that protects a separate signed message before delivery and an auditor who sees only an unordered bag of projected facts. We convert specified transport outages into sets of values that can disappear together. This gives an exact test for recovery by singleton peeling, a way to size counters from residual loads, and a separate sparse parity construction with a sharp conditional byte bound. We evaluate the resulting inventory recovery procedure on public cloud, authentication, firewall and historical network data and a local control. A fixed reconciliation table failed on at least one permitted outage in 12 of 38 configurations. A bounded search certified 37, with a complete backup available for the remaining case. The certified table reduced signed inventory storage on two native cloud identifier projections by 7--9\% relative to a lean fixed table. Complete compressed backups frequently won for raw fields. We replayed projected values through two collectors and verified recovery after controlled losses and repetitions. The guarantee covers the exporter's selected multiset within a closed window. It does not establish the completeness of the original security instrumentation.
+\end{abstract}
+\begin{keyword}
+security auditing \sep log integrity \sep set reconciliation \sep erasure recovery \sep fault tolerance
+\end{keyword}
+\end{frontmatter}
+\section{The audit decision}
+An analyst comparing a cloud export with an independently retained source may need the precise event identifiers absent from a downstream store. Another analyst may need counts by action and port to reconcile a report. A total row count cannot answer either question. A retry may replace one missing delivery with a second copy of another, leaving the total unchanged. Real systems document the premises separately. AWS discusses duplicate delivery and event order \cite{aws,order}. OpenTelemetry documents retry limits, queues and persistent storage \cite{otel}. These sources establish operational reasons to examine reconciliation. They do not establish the frequency of our test outages.
+
+Consider a window whose projected rows are $a,a,b,c$. The receiver sees $a,c,c$. Treating the sink as a set loses the multiplicity of $a$. Authenticating the source digest signals disagreement but cannot directly list $b$. A complete protected histogram solves the problem, often cheaply. We ask when a smaller, separately retained object suffices and whether an exporter can establish this \emph{before} the channel fails.
+
+Our unit is an exported occurrence. We distinguish a repeated source value from a downstream replay by recovering the complete source histogram, without assigning identities to indistinguishable occurrences. If an organization must preserve original records, reconstruct event order, or prove that the exporter observed all relevant operations, this procedure alone is unsuitable.
+
+We make three contributions. First, we reduce window-specific recovery to a family of sets computed from all occurrences of each selected fact. This yields a necessary and sufficient test for a specified peeling decoder and an exact burst limit under its declared count invariant. Second, we give a two-update parity construction for two alternative failure families and separate its conditional guarantee from actual storage. Third, we compare signed encodings with different information requirements, including fixed and checked tables, complete backups and a receiver with indexed requests. Our primary questions concern the cost of assurance, which queries justify a receipt, and whether the model survives a controlled collector transfer.
+
+\section{Trust and information}
+Let $x_1,\ldots,x_n$ be the bytes of nonempty projected rows in a closed source window, grouped in $N$ consecutive requests numbered from zero. A fact is a distinct byte string. Let $H(x)$ count its occurrences and $S_x$ be the nonempty set of requests containing it. Export is trusted through receipt construction. The source signs a version, scope, encoding identifier, $n$, a SHA-256 digest of the canonical histogram and the complete auxiliary payload with Ed25519. The verifier has a pinned public key and an independently expected, unique scope including source, window and projection policy. It must reject stale scopes. Key provisioning, reliable separation of the receipt, and window membership are external requirements. Compromise at capture or loss of both copies is outside the claim.
+
+The sink has an unordered bag of surviving facts. It may contain arbitrary extra copies of source facts. Deletions can affect any rows in one member $D$ of a public failure family $\mathcal D$. Added facts outside the source alphabet, alterations and inconsistent parsing are outside the recovery guarantee. Verification of a reconstructed histogram checks length, positive counts and digest before returning it. Acceptance of a wrong result would require a failure of the binding, cryptographic assumptions or implementation. A valid output gives no diagnosis of the fault that occurred. Even a complete backup may return the right answer from an unrelated sink.
+
+The main family allows either a block of $B$ consecutive requests or a single residue class modulo eight, including partial deletions. The stripe is a deterministic stress corresponding to the fixture's periodic refusal. We do not infer that deployed collectors assign such lanes. A concurrent burst and lane loss is outside this contract. The auditor sees neither source positions nor the failed set.
+
+\section{From outages to recovery}
+For each $D$ define
+\[
+ M(D)=\{x:S_x\subseteq D\},\quad
+ k=\max_{D\in\mathcal D}|M(D)|.
+\]
+The set of wholly missing facts is a subset of some $M(D)$. Conversely every such subset is possible by deleting all occurrences of exactly those facts. This equivalence depends on allowing partial deletion. It holds independently of delivery order. A fact in requests 1 and 9 can be lost to one stripe even if no short burst covers both. Measuring lost rows alone misses this distinction.
+
+\subsection{Recovery by certified peeling}
+Map each fact injectively to a fixed-width key within the window. The receiver must be able to invert this representation. We use 16-byte native UUIDs, opaque 16-byte labels for a separate query, or transmitted per-column alphabets and mixed-radix tuple indices. The last option includes all alphabet bytes. For labels the requested answers are labels, so a missing cleartext is never inferred from its hash.
+
+Insert each distinct key once into a three-part invertible table \cite{iblt}. Every key touches one cell per part. Each cell stores the XOR of its keys and a modular count. The signed message also contains compressed frequencies in lexicographic key order. Subtract each distinct surviving key once. When a remaining cell contains one key, its XOR identifies that key. Remove it from all three cells and continue. On success, sort the recovered union and assign the transmitted frequencies. An empty table suffices when $k=0$.
+
+A stopping set is a nonempty subset of keys such that no touched cell has degree one in that subset. For a fixed allocation write $p$ for the maximum degree of a cell in any $M(D)$. Choose $b\geq1$ with $2^b>p$. Source counts can wrap during insertion. Modular subtraction recovers true residual degrees because every permitted initial residual is bounded by $p$ and peeling only decreases them.
+
+\begin{theorem}
+For this distinct-key decoder with exact residual degrees and no additional key inference, recovery by peeling succeeds for every permitted loss and repetition if and only if every $M(D)$ peels completely.
+\end{theorem}
+\noindent\emph{Proof.}
+If peeling stops with remaining keys, those keys form a stopping set. Conversely no key of a stopping set can be the first one peeled from it, even when other keys are present. Absence of a stopping set passes to subsets. Each possible residual therefore peels if all maximal tests succeed. If one test fails, deleting its entire request set realizes the failed residual. Counts apply uniquely after key recovery. This necessity concerns the specified decoder only. An exhaustive digest search or alternative linear solver is a different decoder. \hfill\rule{4pt}{4pt}
+
+This is an application of established stopping-set reasoning. The operational distinction is the quantifier. An exporter tests a finite family derived from the actual source and channel. It need not certify every subset of a universe of size $k$, nor estimate a failure probability. The auditor authenticates the answer. Independent verification of the \emph{ex ante} guarantee requires the source or equivalent occurrence information.
+
+\subsection{How far does the guarantee extend?}
+For a fixed table, define a burst to be safe if its missing set peels and all its cell degrees are strictly below the count modulus. Treat a zero-cell table as safe only for an empty missing set. If every length-$t$ burst is safe, every shorter burst extends to a length-$t$ burst and is safe by inclusion. Binary search therefore finds the exact largest all-position budget satisfying these two conditions. A degree violation disproves the exact-count invariant, without implying wrong output. A stopped core with exact counts witnesses peeling failure. For the separate stripe condition, test each stripe once. We make no monotonicity assumption in table width because resizing changes the hash mapping.
+
+The search uses three disjoint equal parts of size $\lceil fk/3\rceil$ for $f=1.20,1.22,\ldots,1.60$. It takes the first complete pass. No candidate implies fallback, not impossibility. For a trial width, a queue and touched-cell resets take time linear in allocated cells, input incidence and the sum of the enumerated demand sizes plus the number of demands. Explicit incidence lists can be large. The prototype materializes them and uses Python for encoding. The frontier calculation is a separate diagnostic.
+
+\section{A construction without a width search}
+The second method handles variable-length strings directly. The source sends a compressed directory containing a collision-checked SHA-256 prefix unique among source facts, length, multiplicity and exposure descriptors for each fact. Sink facts identify known entries. The signed digest remains essential because short prefixes only distinguish the source entries. For a burst, the possible starts erasing $x$ form the integer interval
+\[
+ I_x=[\max(0,\max S_x-B+1),\min(\min S_x,N-B)]
+\]
+or the empty set. A single stripe can erase $x$ exactly when all its requests have the same residue. Each byte inherits its fact's interval and optional stripe.
+
+\begin{theorem}
+For independent byte positions with fixed exposures consisting of one interval and at most one stripe per position, let $K$ be the maximum number erased by any one demand. With all other bytes known, $K$ parity bytes suffice, with at most two XOR updates per exposed byte. No smaller fixed-length supplementary message suffices for all freely varying bytes if side information other than surviving bytes and the fixed layout is independent of their values.
+\end{theorem}
+\noindent\emph{Proof.}
+Fix a maximum demand and fix the survivors. Distinguishing the $256^K$ assignments gives the lower bound. For achievability assign one column in the binary vector space of dimension $K$ per exposed byte and apply the same coefficients to each bit. Process stripe-only columns first, then nonempty intervals by increasing left endpoint. Earlier intervals overlapping the new one all contain its left endpoint. Those columns are independent by induction and number at most $K-1$. Earlier columns of its stripe are likewise independent and number at most $K-1$. Ignore any absent constraint. Each corresponding span is proper. Choose a coordinate unit outside both spans if possible. Otherwise take one unit outside the first and another outside the second. Each then lies in the opposite span. Their sum is outside both, by closure under addition. This preserves independence for every demand. Unexposed positions need no column. The empty case uses no parity. \hfill\rule{4pt}{4pt}
+
+
+\section*{Declaration of generative AI assistance}
+The research concept, core methodology, experimental design, and scientific direction were independently developed by the author, who also implemented a substantial portion of the research software. Generative AI tools, including Anthropic Claude and OpenAI Codex, were used under the author's direction to assist with experimental execution, code enhancement, debugging, validation, mathematical verification, data analysis, and manuscript preparation. The author retains full responsibility for the scientific findings, originality, accuracy, and integrity of the research.
+\end{document}
