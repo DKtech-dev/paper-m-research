@@ -69,3 +69,5 @@ Reviews: two in-project AI adversarial reviews in this session. These are not pe
 | R43 | Default's "failure" is namespace-relative caps (9) | RESOLVED (wording) | Reported as "agreed with the kernel's namespace-relative value"; GS called a regression check |
 | R44 | E9 strawman; net written after gaps known (12) | RESOLVED (disclosure) | Stated in the text |
 | R45 | Internal inconsistencies (14) | RESOLVED | seventeenth/sixteen, Table 1 caption (66 vs 67), "every descriptor" |
+| R42 (update) | Cost workload-driven (8) | RESOLVED | COST4 (no UDP, ns timing): ES = E1 within 2%; ALL +44%; zero drops |
+| R46 | No container / ES-vs-default calls not exercised (3ii, 9, 16) | MITIGATED | PREREG-W7 runc sessions with unshare, setns, pivot_root: opens all agree; ≤4 close differences per session, direction varying (race); exact predictions refuted and reported |

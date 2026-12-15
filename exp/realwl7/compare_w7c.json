@@ -1,0 +1,162 @@
+{
+ "runs/w7c|close": {
+  "joined_ALL": 1532,
+  "E1": {
+   "unmatched": 0,
+   "disagree": 4,
+   "by_kind": {
+    "file": 2,
+    "?": 2
+   },
+   "examples": [
+    {
+     "key": [
+      20378,
+      0,
+      0
+     ],
+     "E1": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "/dev/null",
+      "file"
+     ]
+    },
+    {
+     "key": [
+      20378,
+      1,
+      0
+     ],
+     "E1": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "/work/unshare_text.log",
+      "file"
+     ]
+    },
+    {
+     "key": [
+      20378,
+      3,
+      0
+     ],
+     "E1": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "",
+      null
+     ]
+    },
+    {
+     "key": [
+      20378,
+      5,
+      0
+     ],
+     "E1": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "",
+      null
+     ]
+    }
+   ]
+  },
+  "ES": {
+   "unmatched": 0,
+   "disagree": 4,
+   "by_kind": {
+    "file": 2,
+    "?": 2
+   },
+   "examples": [
+    {
+     "key": [
+      20378,
+      0,
+      0
+     ],
+     "ES": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "/dev/null",
+      "file"
+     ]
+    },
+    {
+     "key": [
+      20378,
+      1,
+      0
+     ],
+     "ES": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "/work/unshare_text.log",
+      "file"
+     ]
+    },
+    {
+     "key": [
+      20378,
+      3,
+      0
+     ],
+     "ES": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "",
+      null
+     ]
+    },
+    {
+     "key": [
+      20378,
+      5,
+      0
+     ],
+     "ES": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "",
+      null
+     ]
+    }
+   ]
+  },
+  "E1_vs_ES_disagree": 0
+ },
+ "runs/w7c|open": {
+  "joined_ALL": 930,
+  "E1": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "ES": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "E1_vs_ES_disagree": 0
+ }
+}

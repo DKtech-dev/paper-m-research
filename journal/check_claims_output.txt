@@ -171,6 +171,15 @@ PASS GS: per-view identity, class totals, drops, unshare caps
 PASS baselines: total state-changing calls; missed by eAudit / repair / E9 / default / synthesized
 PASS baselines: eAudit misses fcntl 281, close_range 11, epoll_create1 6, openat2 1
 PASS COST3: Falco ticks medians E1/E4/ES; sys medians none/E1/E4/ES; ES-E1 median; rounds ES<E1
+PASS W6 closes: joined, unmatched, E1!=ALL, ES!=ALL, of which ipv4 (w6a, w6b)
+PASS W6 opens: joined, unmatched, E1!=ALL, ES!=ALL (w6a, w6b)
+PASS W6 drops in all six instances
+PASS census: successful calls, distinct syscalls, ioctl FIOCLEX, io_uring/getsockopt/pivot_root/fsopen/open_tree calls
+PASS ruleset sensitivity: S shipped / Table-1 set / +incubating / +sandbox / all; identity-only cond-only; network-only cond-only; shipped map v2
+PASS Thm2 check (close-on-exec model, exact): sufficiency; close/execve never wrong or unknown; fcntl_setfd unknown only; dup3 wrong
+PASS COST4: Falco ms medians E1/ES/ALL; sys medians none/E1/ES/ALL; ES<E1 rounds; ALL>E1 and ALL>ES rounds; drops 0 in 24
+PASS W7 closes (joined, unmatched, E1!=ALL, ES!=ALL, ipv4) for w7a, w7b, w7c
+PASS W7 opens agree in every run
 PASS normalization: live-realpath fallback used only for system library links
 
-173/173 claims reproduced from raw records
+182/182 claims reproduced from raw records

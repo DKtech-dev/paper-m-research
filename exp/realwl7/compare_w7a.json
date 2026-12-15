@@ -1,0 +1,101 @@
+{
+ "runs/w7a|close": {
+  "joined_ALL": 1350,
+  "E1": {
+   "unmatched": 0,
+   "disagree": 2,
+   "by_kind": {
+    "pipe": 2
+   },
+   "examples": [
+    {
+     "key": [
+      19531,
+      1,
+      0
+     ],
+     "E1": [
+      "/work/text.log",
+      "file"
+     ],
+     "ALL": [
+      "",
+      "pipe"
+     ]
+    },
+    {
+     "key": [
+      19531,
+      5,
+      0
+     ],
+     "E1": [
+      "",
+      null
+     ],
+     "ALL": [
+      "",
+      "pipe"
+     ]
+    }
+   ]
+  },
+  "ES": {
+   "unmatched": 0,
+   "disagree": 2,
+   "by_kind": {
+    "?": 1,
+    "file": 1
+   },
+   "examples": [
+    {
+     "key": [
+      19531,
+      0,
+      0
+     ],
+     "ES": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "/dev/null",
+      "file"
+     ]
+    },
+    {
+     "key": [
+      19531,
+      3,
+      0
+     ],
+     "ES": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "",
+      null
+     ]
+    }
+   ]
+  },
+  "E1_vs_ES_disagree": 4
+ },
+ "runs/w7a|open": {
+  "joined_ALL": 845,
+  "E1": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "ES": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "E1_vs_ES_disagree": 0
+ }
+}

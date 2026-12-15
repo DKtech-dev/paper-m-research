@@ -1,0 +1,68 @@
+{
+ "runs/w7b|close": {
+  "joined_ALL": 1345,
+  "E1": {
+   "unmatched": 0,
+   "disagree": 2,
+   "by_kind": {
+    "file": 1,
+    "?": 1
+   },
+   "examples": [
+    {
+     "key": [
+      19956,
+      1,
+      0
+     ],
+     "E1": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "/work/shell.log",
+      "file"
+     ]
+    },
+    {
+     "key": [
+      19956,
+      4,
+      0
+     ],
+     "E1": [
+      "",
+      "pipe"
+     ],
+     "ALL": [
+      "",
+      null
+     ]
+    }
+   ]
+  },
+  "ES": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "E1_vs_ES_disagree": 2
+ },
+ "runs/w7b|open": {
+  "joined_ALL": 840,
+  "E1": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "ES": {
+   "unmatched": 0,
+   "disagree": 0,
+   "by_kind": {},
+   "examples": []
+  },
+  "E1_vs_ES_disagree": 0
+ }
+}

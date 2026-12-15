@@ -1,0 +1,11 @@
+# PREREG-W4 probes (W3 probes plus fd.type) (names only syscalls already captured in every configuration studied: close, open, openat, openat2)
+- rule: realwl close probe
+  desc: descriptor name at every close in the traced session
+  condition: evt.type = close and (proc.name = w7bash or proc.aname = w7bash)
+  output: "WLCLOSE tid=%thread.tid pid=%proc.pid fd=%fd.num name=%fd.name type=%fd.type res=%evt.res"
+  priority: WARNING
+- rule: realwl open probe
+  desc: descriptor name at every open in the traced session
+  condition: evt.type in (open, openat, openat2) and (proc.name = w7bash or proc.aname = w7bash)
+  output: "WLOPEN tid=%thread.tid pid=%proc.pid fd=%fd.num name=%fd.name type=%fd.type res=%evt.res"
+  priority: WARNING

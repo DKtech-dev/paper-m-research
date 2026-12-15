@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check 179 assertions (99 legacy + real-program, census, prevalence, cost, paired, and capture-synthesis checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
+"""Check 182 assertions (99 legacy + real-program, census, prevalence, cost, paired, and capture-synthesis checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
 Usage: python3 -I journal/check_claims.py <repo_root> <laptop_unpacked_dir> <retest_unpacked_dir>
   laptop dir: contains vm-a/<build>/ and vm-b/<build>/ (from paperM_laptop_results_*.tar.gz)
   retest dir: contains ubuntu/ and debian/ (from review/evidence/{ubuntu,debian}.tgz)
@@ -565,6 +565,19 @@ claim("Thm2 check (close-on-exec model, exact): sufficiency; close/execve never 
       [_t2["sufficiency"]["holds"], any(_es("close", r, k) for r in ("OPEN", "CLOSE", "USE") for k in ("wrong", "unknown")),
        any(_es("execve", r, k) for r in ("OPEN", "CLOSE", "USE") for k in ("wrong", "unknown")),
        [_es("fcntl_setfd", "CLOSE", "wrong"), _es("fcntl_setfd", "CLOSE", "unknown")], _es("dup3", "CLOSE", "wrong")])
+# --- 16. COST4 (no UDP, ns timing) and W7 (runc container session)
+_c4 = [l.split("\t") for l in open(ROOT / "exp/cost4/cost4.tsv").read().split("\n") if l]
+_med = lambda c, i, f: _st.median(f(r[i]) for r in _c4 if r[1] == c)
+_d4 = lambda a, b: [int([r for r in _c4 if r[0] == str(k) and r[1] == a][0][2]) - int([r for r in _c4 if r[0] == str(k) and r[1] == b][0][2]) for k in range(1, 9)]
+claim("COST4: Falco ms medians E1/ES/ALL; sys medians none/E1/ES/ALL; ES<E1 rounds; ALL>E1 and ALL>ES rounds; drops 0 in 24",
+      [[524.7, 533.2, 757.2], [1.475, 1.625, 1.65, 1.805], 5, [8, 8], 24],
+      [[round(_med(c, 2, int) / 1e6, 1) for c in ("E1", "ES", "ALL")], [round(_med(c, 4, float), 3) for c in ("none", "E1", "ES", "ALL")],
+       sum(x < 0 for x in _d4("ES", "E1")), [sum(x > 0 for x in _d4("ALL", "E1")), sum(x > 0 for x in _d4("ALL", "ES"))],
+       open(ROOT / "exp/cost4/drops.txt").read().count("detected: 0")])
+W6 = ROOT / "exp/realwl7"
+claim("W7 closes (joined, unmatched, E1!=ALL, ES!=ALL, ipv4) for w7a, w7b, w7c",
+      [[1350, 0, 2, 2, 0], [1345, 0, 2, 0, 0], [1532, 0, 4, 4, 0]], [_w6(r, "realwl close probe") for r in ("w7a", "w7b", "w7c")])
+claim("W7 opens agree in every run", [[845, 0, 0, 0, 0], [840, 0, 0, 0, 0], [930, 0, 0, 0, 0]], [_w6(r, "realwl open probe") for r in ("w7a", "w7b", "w7c")])
 print("normalization: matches needing live realpath fallback =", _sr.FALLBACK[0], sorted(_sr.FALLBACK_DIRS))
 claim("normalization: live-realpath fallback used only for system library links", ["/lib/x86_64-linux-gnu"], sorted(_sr.FALLBACK_DIRS))
 fails = [r for r in results if not r[1]]

@@ -1,5 +1,5 @@
-A theorem states which events a state-mirroring monitor must capture
-Monitor-independent map plus rule fields yields a capture set and gap report
-Synthesized Falco set: no configuration-induced error on 16 programs or grid
-Vendor repair lost every pipe; default missed capabilities after unshare
-Same gaps recur in 11 releases; a curated provenance list misses 2% of writes
+A machine-checked theorem states which events a state-mirroring monitor needs
+Kernel-audited requirement map plus rule fields yields a capture set and gaps
+67 derived calls report what 435 do, except handler races and a bind-port gap
+Same cost as Falco's default; vendor repair lost every pipe on real programs
+Validated on 16 programs and runc containers; gaps persist across 11 releases
