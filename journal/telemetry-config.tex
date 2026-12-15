@@ -23,7 +23,7 @@
 \title{What Must a Runtime Security Monitor Capture? Synthesizing Capture-Sufficient Configurations for State-Reconstructing Monitors}
 \author{[Author name and affiliation to be completed by the author]}
 \begin{abstract}
-Runtime security monitors such as Falco rebuild each process's identity, capabilities and open files from kernel events, but capture only events selected by their rules and a hand-maintained state list. Whether the rebuilt state is correct therefore depends on configuration, and no method tells an operator or developer which events a monitor must see. We give one. A theorem states when capture is sufficient and when it is necessary for a monitor to mirror kernel state. A monitor-independent requirement map lists, for each family of reported fields, the system calls that can change the kernel state the field mirrors. A synthesis tool combines this map with a ruleset and a monitor's handlers to derive a capture set and to report capture, handler and instrumentation gaps. On Falco 0.45.2 the synthesized configuration watched the same executions of sixteen ordinary programs as the vendor configurations, and was scored against kernel ground truth for every descriptor. It made no configuration-induced error. The vendor-recommended \texttt{repair} setting lost every pipe and misnamed files. The default misreported capabilities after \texttt{unshare} on an identity grid, where the synthesized configuration was correct. Its CPU cost was close to \texttt{repair}'s and below the default's. Applied to eleven releases since 2023, the tool finds the same three default gaps in every release, and \texttt{repair} gaps in all of them. Over the programs' kernel traces, an expert-curated provenance list (eAudit) misses 2\% of the calls our map classes as state-changing, chiefly \texttt{fcntl} descriptor-table changes.
+Runtime security monitors such as Falco rebuild each process's identity, capabilities and open files from kernel events, but capture only events selected by their rules and a hand-maintained state list. Whether the rebuilt state is correct therefore depends on configuration, and no method tells an operator or developer which events a monitor must see. We give one. A theorem states when capture is sufficient and when it is necessary for a monitor to mirror kernel state. A monitor-independent requirement map lists, for each family of reported fields, the system calls that can change the kernel state the field mirrors. A synthesis tool combines this map with a ruleset and a monitor's handlers to derive a capture set and to report capture, handler and instrumentation gaps. On Falco 0.45.2 the synthesized configuration watched the same executions of sixteen ordinary programs as the vendor configurations, and every descriptor the programs closed was scored against kernel ground truth (pipes and sockets by kind). It matched the default on every scored descriptor; the calls on which it differs from the default were not exercised by these programs. The vendor-recommended \texttt{repair} setting lost every pipe and misnamed files. On an identity grid the default reported host capabilities after \texttt{unshare}, where the synthesized configuration reported the kernel's namespace-relative value. On a UDP-heavy microbenchmark its CPU cost was close to \texttt{repair}'s and below the default's. Applied to eleven releases since 2023, the tool finds the same three default gaps in every release, and \texttt{repair} gaps in all of them. A machine check of the theorem on a kernel model separates writers whose omission leaves a field undetermined from those that an event-sourcing monitor needs only because it does not infer from return values. A call-graph audit of Linux 6.18 finds descriptor writers outside the hand-written map, such as \texttt{ioctl}, \texttt{getsockopt}, fanotify \texttt{read} and io\_uring, so the guarantee holds only relative to the map.
 \end{abstract}
 \begin{keyword}
 Runtime security monitoring \sep eBPF \sep telemetry integrity \sep Linux credentials \sep Falco \sep state estimation
@@ -44,22 +44,22 @@ Our contributions are:
 \item \emph{Theory.} A capture-sufficiency theorem for state-reconstructing monitors (Section~\ref{sec:model}).
   \begin{itemize}
   \item If every system call that can change the kernel state a field mirrors is captured and correctly handled, the monitor's value equals the kernel's at every captured event.
-  \item If such a call is not captured, no reconstruction can be guaranteed correct after it.
+  \item If such a call is not captured and two runs with identical observations then differ at a read point, no reconstruction is guaranteed correct there. A machine check shows which omissions have such witnesses and which only defeat event-sourcing monitors.
   \end{itemize}
-\item \emph{Method and tool.} A monitor-independent requirement map and a synthesis procedure (Section~\ref{sec:synth}).
+\item \emph{Method and tool.} A requirement map written from kernel semantics, audited against a call graph of the kernel source, and a synthesis procedure (Section~\ref{sec:synth}).
   \begin{itemize}
   \item From a ruleset and a monitor's handler set it derives the capture set.
   \item It reports three kinds of gap: capture gaps (configuration), handler gaps (implementation) and instrumentation gaps (driver).
   \end{itemize}
 \item \emph{Validation against kernel ground truth.} On sixteen ordinary programs observed by four configurations at once, and on a 4,482-sequence identity grid:
   \begin{itemize}
-  \item the synthesized configuration made no configuration-induced error;
+  \item the synthesized configuration matched the default on every scored descriptor and closed its \texttt{unshare} gap;
   \item the vendor configurations and a hand-fixed one each failed somewhere.
   \end{itemize}
   A per-descriptor trace-replay model reproduced Falco's reports.
 \item \emph{Baselines and cost.}
   \begin{itemize}
-  \item Against the programs' kernel traces, an expert-curated provenance list (eAudit) misses 2\% of the state-changing calls and \texttt{repair} 2.9\%; the synthesized set misses none, as its construction guarantees.
+  \item Against the programs' kernel traces (filtered to the map's calls), an expert-curated provenance list (eAudit) misses 2.0\% of the state-changing calls and \texttt{repair} 2.9\%; the synthesized set misses none, as its construction guarantees.
   \item Its CPU cost is close to \texttt{repair}'s and below the default's.
   \end{itemize}
 \item \emph{Generality over time.} The tool runs unchanged on eleven releases and exposes persistent gaps in both vendor lists.
@@ -143,7 +143,7 @@ The map depends only on kernel semantics. It is conservative: it may include a c
   \end{itemize}
 \item \emph{Deployment.} In Falco, $S$ becomes a \texttt{base\_syscalls.custom\_set} without \texttt{repair}. Falco's dry run confirms that the selected set equals $S$.
 \end{enumerate}
-Applying the method to another monitor needs only its selectable events and its handler set; the map is unchanged.
+Applying the method to another monitor needs its selectable events, its handler set and a table from its fields to the families; monitors that hook kernel functions rather than system calls need the map translated to their hook points.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -349,7 +349,7 @@ This is a test of how faithfully the model emulates libsinsp, not a forecast fro
 \end{itemize}
 
 \subsection{The synthesized configuration}\label{sec:synthres}
-\textbf{Ordinary programs.} We added a seventeenth activity to the programs: a network program that passes descriptors over a Unix socket, exchanges UDP datagrams and makes a TCP connection with an epoll selector. Four configurations then observed the same executions with pipe stdio: the default E1, \texttt{repair} with the shipped rules (E4), the hand-fixed E9, and the synthesized ES. Predictions were committed before the run, and there were zero drops.
+\textbf{Ordinary programs.} We added a sixteenth program, \texttt{net}, written after E9's census gaps were known and therefore not an independent workload: a network program that passes descriptors over a Unix socket, exchanges UDP datagrams and makes a TCP connection with an epoll selector. Four configurations then observed the same executions with pipe stdio: the default E1, \texttt{repair} with the shipped rules (E4), the hand-fixed E9, and the synthesized ES. Predictions were committed before the run, and there were zero drops.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -375,16 +375,16 @@ ES synthesized & 6 & 0 & 0 & 0 & 0\\
 
 \textbf{Identity grid.} Under ES, all 8,964 identity values and all 36 class totals matched the committed predictions, with zero drops. Capabilities after \texttt{unshare} were correct in 20 of 20 trials, against 0 of 20 under the default: ES closes the default's capture gap. The $-1$ argument defect remained (408 and 540 views); it is a reconstruction defect, which capture cannot fix.
 
-\textbf{Baselines.} We counted the successful state-changing system calls in the sixteen programs' kernel traces (14,968, counting only \texttt{fcntl} commands that duplicate descriptors or change close-on-exec). For each capture set we then counted the calls it would not see.
+\textbf{Baselines.} We counted the successful state-changing system calls in the sixteen programs' kernel traces. The traces were recorded with \texttt{strace} filtered to 42 descriptor calls, so calls outside the map, and 21 calls in the map such as the set*id family, \texttt{bind} and \texttt{connect}, are absent and the miss counts are lower bounds (14,969, counting only \texttt{fcntl} commands that duplicate descriptors or change close-on-exec). For each capture set we then counted the calls it would not see.
 \begin{itemize}
-\item eAudit's expert-curated list of 80 provenance calls~\cite{eaudit} misses 298 (2.0\%): 280 \texttt{fcntl} calls (90 duplications and 190 close-on-exec changes), 11 \texttt{close\_range}, 6 \texttt{epoll\_create1} and 1 \texttt{openat2}.
-\item Falco's \texttt{repair} with its rules misses 429 (2.9\%).
+\item eAudit's expert-curated list of 80 provenance calls~\cite{eaudit} misses 299 (2.0\%): 281 \texttt{fcntl} calls (90 duplications and 191 close-on-exec changes; without the latter the rate is 0.7\%), 11 \texttt{close\_range}, 6 \texttt{epoll\_create1} and 1 \texttt{openat2}.
+\item Falco's \texttt{repair} with its rules misses 430 (2.9\%).
 \item The hand-fixed E9 misses 39 (0.3\%).
-\item The default and the synthesized set miss none in these traces, but the default has three capture gaps that the grid exposes.
+\item The default and the synthesized set miss none in these traces, but the default has three capture gaps, of which the grid exercises only \texttt{unshare}.
 \end{itemize}
 Two cautions apply. First, ``state-changing'' is defined by our requirement map, so the synthesized set's zero follows by construction; the evidence that it suffices is the live measurement above, not this count. Second, eAudit was designed for provenance, not to mirror these fields, and we did not measure whether its graphs are affected. The count shows only that a hand-curated list, even a careful recent one, omits descriptor-table writes that occur in ordinary programs. A derived list cannot omit a writer that is in the map, so its errors are confined to the map, which is short and checkable against kernel source.
 
-\textbf{Cost.} We compared no monitor, E1, E4 and ES in eight rounds of two counterbalanced Latin squares. The workload combined shell, build, git and file programs with 40,000 UDP datagrams and 10,000 TCP messages.
+\textbf{Cost.} We compared no monitor, E1, E4 and ES in eight rounds of two counterbalanced Latin squares. The workload combined shell, build, git and file programs with 40,000 UDP datagrams and 10,000 TCP messages. The protocol chose the UDP traffic to exercise \texttt{recvfrom}, which ES does not capture, so the saving is workload-dependent; the effects of the dropped calls on socket tuples were not scored.
 \begin{itemize}
 \item \emph{Falco CPU (medians).} 22 ticks under E1, 18.5 under E4 and 19 under ES. ES was below E1 in 7 of 8 paired rounds (median difference 3 ticks).
 \item \emph{Workload system time,} which includes probe work charged to the traced processes: medians 0.46\,s without a monitor, 0.56\,s under E1, 0.53\,s under E4 and 0.49\,s under ES.
@@ -538,10 +538,10 @@ All tests ran on owned or disposable systems and changed only the credentials an
 \ifsubmission [Disclosure dates and status to be completed by the author at submission.]\fi
 
 \section{Conclusion}
-A rule-driven monitor that rebuilds process state is only as correct as the events it captures, and today those events are chosen by hand. We showed that the choice can be derived instead.
+A rule-driven monitor that rebuilds process state is only as correct as the events it captures, and today those events come from hand-maintained lists and per-event flags. We showed that the choice can be derived instead.
 \begin{itemize}
 \item \emph{When capture suffices.} A capture-sufficiency theorem states when capture is enough and when it is necessary.
-\item \emph{A derived set.} A monitor-independent requirement map and a synthesis tool turn the theorem into a capture set for a given ruleset and monitor. The tool also reports what no configuration can fix.
+\item \emph{A derived set.} A monitor-independent requirement map and a synthesis tool turn the theorem into a capture set for a given ruleset and monitor. The tool also reports what no configuration can fix, within the map; writers outside the map (io\_uring, \texttt{ioctl} and others found by our kernel call-graph audit) are reported as a separate class.
 \item \emph{Evidence on Falco.} The synthesized configuration matched the kernel wherever the default did. It also fixed the default's capture gaps, and cost about as much as the vendor's reduced setting. That reduced setting lost pipes and misnamed files.
 \item \emph{Generality.} The same analysis exposed persistent gaps in eleven releases and in an expert-curated research list.
 \end{itemize}

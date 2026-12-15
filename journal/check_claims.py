@@ -502,10 +502,10 @@ claim("GS: per-view identity, class totals, drops, unshare caps", [[8964, 8964],
       [_gs["grid_per_view_agreement"], _gs["all_counts_match"], _gs["drops"], _gs["comparison"]["N1x|post|capE"]["obs"]])
 _bc = json.load(open(SY / "baseline_coverage.json"))
 _o = _bc["observed_missed_state_only"]
-claim("baselines: total state-changing calls; missed by eAudit / repair / E9 / default / synthesized", [14968, 298, 429, 39, 0, 0],
+claim("baselines: total state-changing calls; missed by eAudit / repair / E9 / default / synthesized", [14969, 299, 430, 39, 0, 0],
       [sum(_bc["trace_counts_state_only"].values()), _o["eAudit (Table 1)"]["observed_missed"], _o["Falco repair+rules (E4)"]["observed_missed"],
        _o["hand-fixed (E9)"]["observed_missed"], _o["Falco default (E1)"]["observed_missed"], _o["synthesized (ES)"]["observed_missed"]])
-claim("baselines: eAudit misses fcntl 280, close_range 11, epoll_create1 6, openat2 1", [280, 11, 6, 1],
+claim("baselines: eAudit misses fcntl 281, close_range 11, epoll_create1 6, openat2 1", [281, 11, 6, 1],
       [_o["eAudit (Table 1)"]["by_call"].get(k, 0) for k in ("fcntl", "close_range", "epoll_create1", "openat2")])
 _c3 = [l.split("\t") for l in open(ROOT / "exp/cost3/cost3.tsv").read().split("\n") if l]
 _m3 = {c: _st.median(int(r[2]) for r in _c3 if r[1] == c) for c in ("E1", "E4", "ES")}

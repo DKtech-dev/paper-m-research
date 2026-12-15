@@ -18,9 +18,19 @@ sets = {'eAudit (Table 1)': ea,
 traces = sorted(glob.glob('../realwl5/runs/w5/*.strace'))
 assert traces, 'W5 traces not found'
 pat = re.compile(r'^\d+\s+(?:<\.\.\. )?([a-z0-9_]+)(?:\(| resumed>).*\)\s+=\s+(\d+)')
+def merged(path):
+    # join "<unfinished ...>" with the matching "<... name resumed>" line of the same pid
+    pend = {}
+    for ln in open(path, errors='replace'):
+        ln = ln.rstrip('\n')
+        m = re.match(r'^(\d+)\s+(.*) <unfinished \.\.\.>$', ln)
+        if m: pend[m.group(1)] = m.group(2); continue
+        m = re.match(r'^(\d+)\s+<\.\.\. [a-z0-9_]+ resumed>(.*)$', ln)
+        if m and m.group(1) in pend: yield f'{m.group(1)}  {pend.pop(m.group(1))}{m.group(2)}'; continue
+        yield ln
 cnt = Counter(); fc = Counter()
 for f in traces:
-    for ln in open(f, errors='replace'):
+    for ln in merged(f):
         m = pat.match(ln)
         if m and m.group(1) in KWall: cnt[m.group(1)] += 1
         m = re.match(r'^\d+\s+fcntl\(\d+(?:<[^>]*>)?, (F_[A-Z_]+)', ln)

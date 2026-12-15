@@ -1,0 +1,1641 @@
+{
+ "method": "Derive, from Linux kernel source, which system calls can reach the kernel's state choke points:\ndescriptor install / remove / close-on-exec, cwd/root, credentials.\n\nMethod (lexical, auditable; a candidate generator, not a proof):\n 1. Parse C function definitions (kernel style: '{' alone at column 0, body to the next line starting '}');\n    SYSCALL_DEFINEn(name, ...) becomes node sys_<name>.  Nodes are name@file; a call resolves to a\n    definition in the same file if there is one, else to every definition of that name.\n 2. Indirect calls through operation tables: '.field = fn,' adds fn under pseudo-node OPS.field; syscalls\n    that dispatch through such tables (ioctl, read, recvmsg, getsockopt, io_uring_enter) get edges to them.\n 3. Reverse breadth-first search from the sinks, propagating only through functions defined in the\n    subsystems that own this state (ALLOW) and never through infrastructure (STOP); depth <= MAXD.\nProcess exit (exit_files via do_exit) is listed separately rather than propagated, since every fatal\npath reaches it.\nUsage: python3 -I kwriters.py <linux-src> [out.json]",
+ "sinks": {
+  "fd_install": [
+   "fd_install",
+   "receive_fd",
+   "receive_fd_replace",
+   "replace_fd",
+   "do_dup2"
+  ],
+  "fd_remove": [
+   "close_fd",
+   "file_close_fd",
+   "file_close_fd_locked",
+   "do_close_on_exec",
+   "__range_close"
+  ],
+  "fd_cloexec": [
+   "set_close_on_exec",
+   "__set_close_on_exec"
+  ],
+  "cwd_root": [
+   "set_fs_pwd",
+   "set_fs_root",
+   "chroot_fs_refs"
+  ],
+  "cred": [
+   "commit_creds"
+  ]
+ },
+ "allow": [
+  "fs/",
+  "kernel/fork.c",
+  "kernel/cred.c",
+  "kernel/sys.c",
+  "kernel/nsproxy.c",
+  "kernel/user_namespace.c",
+  "kernel/capability.c",
+  "kernel/pid.c",
+  "kernel/seccomp.c",
+  "kernel/bpf/",
+  "kernel/events/core.c",
+  "kernel/groups.c",
+  "kernel/uid16.c",
+  "kernel/exit.c",
+  "kernel/signal.c",
+  "net/socket.c",
+  "net/core/scm.c",
+  "net/core/sock.c",
+  "net/unix/",
+  "io_uring/",
+  "ipc/mqueue.c",
+  "security/landlock/",
+  "mm/memfd.c",
+  "mm/secretmem.c",
+  "mm/userfaultfd.c",
+  "drivers/dma-buf/",
+  "virt/kvm/",
+  "include/linux/",
+  "security/commoncap.c",
+  "security/keys/",
+  "security/security.c",
+  "kernel/ptrace.c"
+ ],
+ "stop": [
+  "ERR_PTR",
+  "IS_ERR",
+  "PTR_ERR",
+  "call_usermodehelper_exec_async",
+  "do_exit",
+  "do_group_exit",
+  "kernel_thread",
+  "kfree",
+  "kthread",
+  "kthread_exit",
+  "make_task_dead",
+  "printk",
+  "signal",
+  "user_mode_thread"
+ ],
+ "maxdepth": 8,
+ "indirect_entry": {
+  "sys_ioctl": [
+   "unlocked_ioctl",
+   "compat_ioctl"
+  ],
+  "sys_read": [
+   "read",
+   "read_iter"
+  ],
+  "sys_readv": [
+   "read_iter"
+  ],
+  "sys_pread64": [
+   "read",
+   "read_iter"
+  ],
+  "sys_io_uring_enter": [
+   "issue"
+  ],
+  "sys_getsockopt": [
+   "getsockopt"
+  ],
+  "sys_setsockopt": [
+   "setsockopt"
+  ],
+  "sys_recvmsg": [
+   "recvmsg"
+  ],
+  "sys_recvmmsg": [
+   "recvmsg"
+  ]
+ },
+ "by_family": {
+  "fd_install": {
+   "accept": {
+    "depth": 3,
+    "path": [
+     "sys_accept",
+     "__sys_accept4",
+     "__sys_accept4_file",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "accept4": {
+    "depth": 3,
+    "path": [
+     "sys_accept4",
+     "__sys_accept4",
+     "__sys_accept4_file",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "bpf": {
+    "depth": 4,
+    "path": [
+     "sys_bpf",
+     "__sys_bpf",
+     "token_create",
+     "bpf_token_create",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "clone3": {
+    "depth": 3,
+    "path": [
+     "sys_clone3",
+     "kernel_clone",
+     "copy_process",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_fcntl": {
+    "depth": 4,
+    "path": [
+     "compat_sys_fcntl",
+     "do_compat_fcntl64",
+     "do_fcntl",
+     "f_dupfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_fcntl64": {
+    "depth": 4,
+    "path": [
+     "compat_sys_fcntl64",
+     "do_compat_fcntl64",
+     "do_fcntl",
+     "f_dupfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_mq_open": {
+    "depth": 2,
+    "path": [
+     "compat_sys_mq_open",
+     "do_mq_open",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_open": {
+    "depth": 3,
+    "path": [
+     "compat_sys_open",
+     "do_sys_open",
+     "do_sys_openat2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_open_by_handle_at": {
+    "depth": 2,
+    "path": [
+     "compat_sys_open_by_handle_at",
+     "do_handle_open",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_openat": {
+    "depth": 3,
+    "path": [
+     "compat_sys_openat",
+     "do_sys_open",
+     "do_sys_openat2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_signalfd": {
+    "depth": 3,
+    "path": [
+     "compat_sys_signalfd",
+     "do_compat_signalfd4",
+     "do_signalfd4",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_signalfd4": {
+    "depth": 3,
+    "path": [
+     "compat_sys_signalfd4",
+     "do_compat_signalfd4",
+     "do_signalfd4",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "creat": {
+    "depth": 3,
+    "path": [
+     "sys_creat",
+     "do_sys_open",
+     "do_sys_openat2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "dup": {
+    "depth": 1,
+    "path": [
+     "sys_dup",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "dup2": {
+    "depth": 2,
+    "path": [
+     "sys_dup2",
+     "ksys_dup3",
+     "do_dup2"
+    ],
+    "via_ops": []
+   },
+   "dup3": {
+    "depth": 2,
+    "path": [
+     "sys_dup3",
+     "ksys_dup3",
+     "do_dup2"
+    ],
+    "via_ops": []
+   },
+   "epoll_create": {
+    "depth": 2,
+    "path": [
+     "sys_epoll_create",
+     "do_epoll_create",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "epoll_create1": {
+    "depth": 2,
+    "path": [
+     "sys_epoll_create1",
+     "do_epoll_create",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "eventfd": {
+    "depth": 2,
+    "path": [
+     "sys_eventfd",
+     "do_eventfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "eventfd2": {
+    "depth": 2,
+    "path": [
+     "sys_eventfd2",
+     "do_eventfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fanotify_init": {
+    "depth": 1,
+    "path": [
+     "sys_fanotify_init",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fcntl": {
+    "depth": 3,
+    "path": [
+     "sys_fcntl",
+     "do_fcntl",
+     "f_dupfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fcntl64": {
+    "depth": 3,
+    "path": [
+     "sys_fcntl64",
+     "do_fcntl",
+     "f_dupfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fork": {
+    "depth": 3,
+    "path": [
+     "sys_fork",
+     "kernel_clone",
+     "copy_process",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fsmount": {
+    "depth": 1,
+    "path": [
+     "sys_fsmount",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fsopen": {
+    "depth": 4,
+    "path": [
+     "sys_fsopen",
+     "fscontext_create_fd",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "fspick": {
+    "depth": 4,
+    "path": [
+     "sys_fspick",
+     "fscontext_create_fd",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "getsockopt": {
+    "depth": 4,
+    "path": [
+     "sys_getsockopt",
+     "__sys_getsockopt",
+     "do_sock_getsockopt",
+     "sk_getsockopt",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "inotify_init": {
+    "depth": 4,
+    "path": [
+     "sys_inotify_init",
+     "do_inotify_init",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "inotify_init1": {
+    "depth": 4,
+    "path": [
+     "sys_inotify_init1",
+     "do_inotify_init",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "io_uring_enter": {
+    "depth": 3,
+    "path": [
+     "sys_io_uring_enter",
+     "OPS.issue",
+     "io_openat2",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.issue"
+    ]
+   },
+   "io_uring_setup": {
+    "depth": 4,
+    "path": [
+     "sys_io_uring_setup",
+     "io_uring_setup",
+     "io_uring_create",
+     "io_uring_install_fd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "ioctl": {
+    "depth": 3,
+    "path": [
+     "sys_ioctl",
+     "OPS.unlocked_ioctl",
+     "ns_ioctl",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.unlocked_ioctl"
+    ]
+   },
+   "landlock_create_ruleset": {
+    "depth": 3,
+    "path": [
+     "sys_landlock_create_ruleset",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "memfd_create": {
+    "depth": 1,
+    "path": [
+     "sys_memfd_create",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "memfd_secret": {
+    "depth": 1,
+    "path": [
+     "sys_memfd_secret",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "mq_open": {
+    "depth": 2,
+    "path": [
+     "sys_mq_open",
+     "do_mq_open",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "open": {
+    "depth": 3,
+    "path": [
+     "sys_open",
+     "do_sys_open",
+     "do_sys_openat2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "open_by_handle_at": {
+    "depth": 2,
+    "path": [
+     "sys_open_by_handle_at",
+     "do_handle_open",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "open_tree": {
+    "depth": 1,
+    "path": [
+     "sys_open_tree",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "open_tree_attr": {
+    "depth": 1,
+    "path": [
+     "sys_open_tree_attr",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "openat": {
+    "depth": 3,
+    "path": [
+     "sys_openat",
+     "do_sys_open",
+     "do_sys_openat2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "openat2": {
+    "depth": 2,
+    "path": [
+     "sys_openat2",
+     "do_sys_openat2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "perf_event_open": {
+    "depth": 1,
+    "path": [
+     "sys_perf_event_open",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "pidfd_getfd": {
+    "depth": 2,
+    "path": [
+     "sys_pidfd_getfd",
+     "pidfd_getfd",
+     "receive_fd"
+    ],
+    "via_ops": []
+   },
+   "pidfd_open": {
+    "depth": 2,
+    "path": [
+     "sys_pidfd_open",
+     "pidfd_create",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "pipe": {
+    "depth": 2,
+    "path": [
+     "sys_pipe",
+     "do_pipe2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "pipe2": {
+    "depth": 2,
+    "path": [
+     "sys_pipe2",
+     "do_pipe2",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "pread64": {
+    "depth": 4,
+    "path": [
+     "sys_pread64",
+     "OPS.read",
+     "fanotify_read",
+     "copy_event_to_user",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.read"
+    ]
+   },
+   "read": {
+    "depth": 4,
+    "path": [
+     "sys_read",
+     "OPS.read",
+     "fanotify_read",
+     "copy_event_to_user",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.read"
+    ]
+   },
+   "readv": {
+    "depth": 7,
+    "path": [
+     "sys_readv",
+     "OPS.read_iter",
+     "userfaultfd_read_iter",
+     "userfaultfd_ctx_read",
+     "resolve_userfault_fork",
+     "anon_inode_create_getfd",
+     "__anon_inode_getfd",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.read_iter"
+    ]
+   },
+   "recvmmsg": {
+    "depth": 6,
+    "path": [
+     "sys_recvmmsg",
+     "OPS.recvmsg",
+     "unix_dgram_recvmsg",
+     "__unix_dgram_recvmsg",
+     "scm_recv_unix",
+     "scm_pidfd_recv",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.recvmsg"
+    ]
+   },
+   "recvmsg": {
+    "depth": 6,
+    "path": [
+     "sys_recvmsg",
+     "OPS.recvmsg",
+     "unix_dgram_recvmsg",
+     "__unix_dgram_recvmsg",
+     "scm_recv_unix",
+     "scm_pidfd_recv",
+     "fd_install"
+    ],
+    "via_ops": [
+     "OPS.recvmsg"
+    ]
+   },
+   "signalfd": {
+    "depth": 2,
+    "path": [
+     "sys_signalfd",
+     "do_signalfd4",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "signalfd4": {
+    "depth": 2,
+    "path": [
+     "sys_signalfd4",
+     "do_signalfd4",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "socket": {
+    "depth": 3,
+    "path": [
+     "sys_socket",
+     "__sys_socket",
+     "sock_map_fd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "socketcall": {
+    "depth": 2,
+    "path": [
+     "sys_socketcall",
+     "__sys_socketpair",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "socketpair": {
+    "depth": 2,
+    "path": [
+     "sys_socketpair",
+     "__sys_socketpair",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "timerfd_create": {
+    "depth": 1,
+    "path": [
+     "sys_timerfd_create",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "userfaultfd": {
+    "depth": 2,
+    "path": [
+     "sys_userfaultfd",
+     "new_userfaultfd",
+     "fd_install"
+    ],
+    "via_ops": []
+   },
+   "vfork": {
+    "depth": 3,
+    "path": [
+     "sys_vfork",
+     "kernel_clone",
+     "copy_process",
+     "fd_install"
+    ],
+    "via_ops": []
+   }
+  },
+  "fd_remove": {
+   "close": {
+    "depth": 1,
+    "path": [
+     "sys_close",
+     "file_close_fd"
+    ],
+    "via_ops": []
+   },
+   "close_range": {
+    "depth": 1,
+    "path": [
+     "sys_close_range",
+     "__range_close"
+    ],
+    "via_ops": []
+   },
+   "io_uring_enter": {
+    "depth": 3,
+    "path": [
+     "sys_io_uring_enter",
+     "OPS.issue",
+     "io_close",
+     "file_close_fd_locked"
+    ],
+    "via_ops": [
+     "OPS.issue"
+    ]
+   }
+  },
+  "fd_cloexec": {
+   "accept": {
+    "depth": 7,
+    "path": [
+     "sys_accept",
+     "__sys_accept4",
+     "__sys_accept4_file",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "accept4": {
+    "depth": 7,
+    "path": [
+     "sys_accept4",
+     "__sys_accept4",
+     "__sys_accept4_file",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "bpf": {
+    "depth": 8,
+    "path": [
+     "sys_bpf",
+     "__sys_bpf",
+     "token_create",
+     "bpf_token_create",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_fcntl": {
+    "depth": 3,
+    "path": [
+     "compat_sys_fcntl",
+     "do_compat_fcntl64",
+     "do_fcntl",
+     "set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_fcntl64": {
+    "depth": 3,
+    "path": [
+     "compat_sys_fcntl64",
+     "do_compat_fcntl64",
+     "do_fcntl",
+     "set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_ioctl": {
+    "depth": 2,
+    "path": [
+     "compat_sys_ioctl",
+     "do_vfs_ioctl",
+     "set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_mq_open": {
+    "depth": 6,
+    "path": [
+     "compat_sys_mq_open",
+     "do_mq_open",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_open": {
+    "depth": 7,
+    "path": [
+     "compat_sys_open",
+     "do_sys_open",
+     "do_sys_openat2",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_openat": {
+    "depth": 7,
+    "path": [
+     "compat_sys_openat",
+     "do_sys_open",
+     "do_sys_openat2",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_signalfd": {
+    "depth": 7,
+    "path": [
+     "compat_sys_signalfd",
+     "do_compat_signalfd4",
+     "do_signalfd4",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "compat_sys_signalfd4": {
+    "depth": 7,
+    "path": [
+     "compat_sys_signalfd4",
+     "do_compat_signalfd4",
+     "do_signalfd4",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "creat": {
+    "depth": 7,
+    "path": [
+     "sys_creat",
+     "do_sys_open",
+     "do_sys_openat2",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "dup": {
+    "depth": 5,
+    "path": [
+     "sys_dup",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "dup2": {
+    "depth": 4,
+    "path": [
+     "sys_dup2",
+     "ksys_dup3",
+     "do_dup2",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "dup3": {
+    "depth": 4,
+    "path": [
+     "sys_dup3",
+     "ksys_dup3",
+     "do_dup2",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "epoll_create": {
+    "depth": 6,
+    "path": [
+     "sys_epoll_create",
+     "do_epoll_create",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "epoll_create1": {
+    "depth": 6,
+    "path": [
+     "sys_epoll_create1",
+     "do_epoll_create",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "eventfd": {
+    "depth": 6,
+    "path": [
+     "sys_eventfd",
+     "do_eventfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "eventfd2": {
+    "depth": 6,
+    "path": [
+     "sys_eventfd2",
+     "do_eventfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "fanotify_init": {
+    "depth": 5,
+    "path": [
+     "sys_fanotify_init",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "fcntl": {
+    "depth": 2,
+    "path": [
+     "sys_fcntl",
+     "do_fcntl",
+     "set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "fcntl64": {
+    "depth": 2,
+    "path": [
+     "sys_fcntl64",
+     "do_fcntl",
+     "set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "fsmount": {
+    "depth": 5,
+    "path": [
+     "sys_fsmount",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "fsopen": {
+    "depth": 8,
+    "path": [
+     "sys_fsopen",
+     "fscontext_create_fd",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "fspick": {
+    "depth": 8,
+    "path": [
+     "sys_fspick",
+     "fscontext_create_fd",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "inotify_init": {
+    "depth": 8,
+    "path": [
+     "sys_inotify_init",
+     "do_inotify_init",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "inotify_init1": {
+    "depth": 8,
+    "path": [
+     "sys_inotify_init1",
+     "do_inotify_init",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "io_uring_enter": {
+    "depth": 6,
+    "path": [
+     "sys_io_uring_enter",
+     "OPS.issue",
+     "io_socket",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": [
+     "OPS.issue"
+    ]
+   },
+   "io_uring_setup": {
+    "depth": 8,
+    "path": [
+     "sys_io_uring_setup",
+     "io_uring_setup",
+     "io_uring_create",
+     "io_uring_install_fd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "ioctl": {
+    "depth": 2,
+    "path": [
+     "sys_ioctl",
+     "do_vfs_ioctl",
+     "set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "landlock_create_ruleset": {
+    "depth": 7,
+    "path": [
+     "sys_landlock_create_ruleset",
+     "anon_inode_getfd",
+     "__anon_inode_getfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "memfd_create": {
+    "depth": 5,
+    "path": [
+     "sys_memfd_create",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "memfd_secret": {
+    "depth": 5,
+    "path": [
+     "sys_memfd_secret",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "mq_open": {
+    "depth": 6,
+    "path": [
+     "sys_mq_open",
+     "do_mq_open",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "open": {
+    "depth": 7,
+    "path": [
+     "sys_open",
+     "do_sys_open",
+     "do_sys_openat2",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "open_tree": {
+    "depth": 5,
+    "path": [
+     "sys_open_tree",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "open_tree_attr": {
+    "depth": 5,
+    "path": [
+     "sys_open_tree_attr",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "openat": {
+    "depth": 7,
+    "path": [
+     "sys_openat",
+     "do_sys_open",
+     "do_sys_openat2",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "openat2": {
+    "depth": 6,
+    "path": [
+     "sys_openat2",
+     "do_sys_openat2",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "perf_event_open": {
+    "depth": 5,
+    "path": [
+     "sys_perf_event_open",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "pidfd_getfd": {
+    "depth": 7,
+    "path": [
+     "sys_pidfd_getfd",
+     "pidfd_getfd",
+     "receive_fd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "pipe": {
+    "depth": 7,
+    "path": [
+     "sys_pipe",
+     "do_pipe2",
+     "__do_pipe_flags",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "pipe2": {
+    "depth": 7,
+    "path": [
+     "sys_pipe2",
+     "do_pipe2",
+     "__do_pipe_flags",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "signalfd": {
+    "depth": 6,
+    "path": [
+     "sys_signalfd",
+     "do_signalfd4",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "signalfd4": {
+    "depth": 6,
+    "path": [
+     "sys_signalfd4",
+     "do_signalfd4",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "socket": {
+    "depth": 7,
+    "path": [
+     "sys_socket",
+     "__sys_socket",
+     "sock_map_fd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "socketcall": {
+    "depth": 6,
+    "path": [
+     "sys_socketcall",
+     "__sys_socketpair",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "socketpair": {
+    "depth": 6,
+    "path": [
+     "sys_socketpair",
+     "__sys_socketpair",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "timerfd_create": {
+    "depth": 5,
+    "path": [
+     "sys_timerfd_create",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   },
+   "userfaultfd": {
+    "depth": 6,
+    "path": [
+     "sys_userfaultfd",
+     "new_userfaultfd",
+     "get_unused_fd_flags",
+     "__get_unused_fd_flags",
+     "alloc_fd",
+     "__set_open_fd",
+     "__set_close_on_exec"
+    ],
+    "via_ops": []
+   }
+  },
+  "cwd_root": {
+   "chdir": {
+    "depth": 1,
+    "path": [
+     "sys_chdir",
+     "set_fs_pwd"
+    ],
+    "via_ops": []
+   },
+   "chroot": {
+    "depth": 1,
+    "path": [
+     "sys_chroot",
+     "set_fs_root"
+    ],
+    "via_ops": []
+   },
+   "fchdir": {
+    "depth": 1,
+    "path": [
+     "sys_fchdir",
+     "set_fs_pwd"
+    ],
+    "via_ops": []
+   },
+   "pivot_root": {
+    "depth": 1,
+    "path": [
+     "sys_pivot_root",
+     "chroot_fs_refs"
+    ],
+    "via_ops": []
+   },
+   "setns": {
+    "depth": 2,
+    "path": [
+     "sys_setns",
+     "commit_nsset",
+     "set_fs_pwd"
+    ],
+    "via_ops": []
+   }
+  },
+  "cred": {
+   "capset": {
+    "depth": 1,
+    "path": [
+     "sys_capset",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "landlock_restrict_self": {
+    "depth": 1,
+    "path": [
+     "sys_landlock_restrict_self",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setfsgid": {
+    "depth": 2,
+    "path": [
+     "sys_setfsgid",
+     "__sys_setfsgid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setfsgid16": {
+    "depth": 2,
+    "path": [
+     "sys_setfsgid16",
+     "__sys_setfsgid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setfsuid": {
+    "depth": 2,
+    "path": [
+     "sys_setfsuid",
+     "__sys_setfsuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setfsuid16": {
+    "depth": 2,
+    "path": [
+     "sys_setfsuid16",
+     "__sys_setfsuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setgid": {
+    "depth": 2,
+    "path": [
+     "sys_setgid",
+     "__sys_setgid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setgid16": {
+    "depth": 2,
+    "path": [
+     "sys_setgid16",
+     "__sys_setgid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setgroups": {
+    "depth": 2,
+    "path": [
+     "sys_setgroups",
+     "set_current_groups",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setgroups16": {
+    "depth": 2,
+    "path": [
+     "sys_setgroups16",
+     "set_current_groups",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setns": {
+    "depth": 2,
+    "path": [
+     "sys_setns",
+     "commit_nsset",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setregid": {
+    "depth": 2,
+    "path": [
+     "sys_setregid",
+     "__sys_setregid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setregid16": {
+    "depth": 2,
+    "path": [
+     "sys_setregid16",
+     "__sys_setregid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setresgid": {
+    "depth": 2,
+    "path": [
+     "sys_setresgid",
+     "__sys_setresgid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setresgid16": {
+    "depth": 2,
+    "path": [
+     "sys_setresgid16",
+     "__sys_setresgid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setresuid": {
+    "depth": 2,
+    "path": [
+     "sys_setresuid",
+     "__sys_setresuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setresuid16": {
+    "depth": 2,
+    "path": [
+     "sys_setresuid16",
+     "__sys_setresuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setreuid": {
+    "depth": 2,
+    "path": [
+     "sys_setreuid",
+     "__sys_setreuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setreuid16": {
+    "depth": 2,
+    "path": [
+     "sys_setreuid16",
+     "__sys_setreuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setuid": {
+    "depth": 2,
+    "path": [
+     "sys_setuid",
+     "__sys_setuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "setuid16": {
+    "depth": 2,
+    "path": [
+     "sys_setuid16",
+     "__sys_setuid",
+     "commit_creds"
+    ],
+    "via_ops": []
+   },
+   "unshare": {
+    "depth": 2,
+    "path": [
+     "sys_unshare",
+     "ksys_unshare",
+     "commit_creds"
+    ],
+    "via_ops": []
+   }
+  }
+ }
+}

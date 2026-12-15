@@ -169,7 +169,7 @@ PASS W5 denominators files/pipes/sockets/other (E1)
 PASS W5 model agreement E1, E4, E9, ES
 PASS GS: per-view identity, class totals, drops, unshare caps
 PASS baselines: total state-changing calls; missed by eAudit / repair / E9 / default / synthesized
-PASS baselines: eAudit misses fcntl 280, close_range 11, epoll_create1 6, openat2 1
+PASS baselines: eAudit misses fcntl 281, close_range 11, epoll_create1 6, openat2 1
 PASS COST3: Falco ticks medians E1/E4/ES; sys medians none/E1/E4/ES; ES-E1 median; rounds ES<E1
 PASS normalization: live-realpath fallback used only for system library links
 

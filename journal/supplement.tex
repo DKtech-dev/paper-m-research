@@ -398,14 +398,22 @@ After recursive macro and list expansion of the 0.45.2 shipped rules:
 \item \emph{Observed steps.} At the next observed step, $F$-correctness re-establishes the equality.
 \end{itemize}
 
-\textbf{Necessity.}
+\textbf{Necessity (corrected).} An earlier version claimed that two runs differing only in an uncaptured writer produce the same observations. That is false in general. Later observations carry return values and descriptor numbers (lowest-free allocation, \texttt{EBADF}), which can reveal the uncaptured step, and an observed overwrite can reset the field. The correct statement is conditional:
 \begin{itemize}
-\item \emph{Claim.} Let $\sigma\in W_F\setminus\Sigma_o(\kappa)$, and suppose some reachable state $x$ admits $x\xrightarrow{\sigma}x'$ with $\pi_F(x)\neq\pi_F(x')$, while the run that omits this step is also possible: the program may or may not issue the call. Then at the next observed event whose observation does not read $F$, $f$ is not determined.
-\item \emph{Two consistent runs.} Both runs produce the same observations up to that event, because $\sigma$ is unobservable and the subsequent observed step reads no field of $F$. So $E(h)$ contains states that differ in $\pi_F$.
-\item \emph{Conclusion.} By Theorem 1, no reconstruction is GC there. If the following event reads $F$ from the kernel, coherence is restored by that read (condition C-read), which is why the claim concerns events that do not read $F$.
+\item \emph{Claim.} Let $\Sigma_o$ be the captured calls and $r$ a successful read of $F$. If two runs have identical observation sequences (calls, arguments and return values) up to and including $r$ but different values of $\pi_F$ at $r$, then $F$ is not determined at $r$, and by Theorem 1 no reconstruction is GC there. This is the definition of non-determinacy applied to a pair of witnesses; its content lies in finding the witnesses.
+\item \emph{Two notions.} \emph{Information-theoretic necessity} of a writer $\sigma$ means that such a witness exists when $\sigma$ alone is uncaptured. \emph{Event-sourcing necessity} means that a monitor whose state changes only on captured events, applying the kernel's semantics to them, reports a wrong or unknown value at some later successful read. The second is weaker and describes Falco-like monitors.
+\item \emph{Machine check} (\texttt{exp/thm2/thm2\_check.py}). We model descriptor tables with lowest-free allocation, cwd and close-on-exec, and the writers \texttt{open}, \texttt{openat}, \texttt{dup}, \texttt{dup2}, \texttt{dup3}, \texttt{fcntl} (duplicate and set close-on-exec), \texttt{close}, \texttt{close\_range}, \texttt{pipe}, an anonymous creator, \texttt{chdir}, \texttt{fchdir} and \texttt{execve}. Read points are opens, closes and uses.
+  \begin{itemize}
+  \item Sufficiency holds in every reachable state.
+  \item The close-on-exec model was explored exhaustively; the naming model to three steps.
+  \item Witnesses exist for creators and duplicators (\texttt{open}, \texttt{dup}, \texttt{dup2}, \texttt{dup3}, \texttt{fcntl} duplication) and for \texttt{chdir} and \texttt{fchdir}.
+  \item Omitting \texttt{close}, \texttt{close\_range}, \texttt{execve} or a close-on-exec change never yields a wrong name at a successful read: a reused number arrives with a captured creator. A lone uncaptured anonymous creator yields only \emph{unknown} values, and these remain determined in the information-theoretic sense.
+  \item Wrong values need an overwriting writer (\texttt{dup2}, \texttt{dup3}, \texttt{chdir}) or two omissions (a creator plus a remover).
+  \end{itemize}
+  Hence Falco's E4 stale names require both its missing creators and its missing \texttt{close\_range}. An estimator that infers from return values, or abstains, needs fewer events than an event-sourcing one.
 \end{itemize}
 
-\textbf{Map.} The requirement map is an over-approximation of $W_F$ from the manual pages. Over-approximation keeps sufficiency and may add calls the monitor does not need. The map and the synthesis tool are in \texttt{exp/synth/capsynth.py}.
+\textbf{Map.} The requirement map was written from the manual pages and is not a complete over-approximation of $W_F$: a lexical call-graph audit of Linux 6.18 (\texttt{exp/kmap}) finds descriptor writers it omits, including \texttt{ioctl} (close-on-exec and namespace or pidfd descriptors), \texttt{getsockopt} (peer pidfd), fanotify \texttt{read}, \texttt{io\_uring\_enter}, the new mount API, \texttt{mq\_open}, \texttt{memfd\_secret} and \texttt{landlock\_create\_ruleset}, and cwd writers \texttt{pivot\_root} and \texttt{setns}. Sufficiency therefore holds only for workloads that use no omitted writer. The audit itself is a candidate generator, with every path listed for inspection. The map and the synthesis tool are in \texttt{exp/synth/capsynth.py}.
 
 \section{Synthesized configuration: runs and baselines}
 \begin{itemize}
@@ -417,10 +425,10 @@ After recursive macro and list expansion of the 0.45.2 shipped rules:
   \item Model agreement: 7,220/7,226 closes for E1 and ES. The six disagreements are the \texttt{SCM\_RIGHTS} timing race. E4 and E9 agreed on 7,226/7,226.
   \end{itemize}
 \item \textbf{PREREG-GS.} Under ES all 8,964 identity values and all 36 class totals equalled the committed predictions, which are E2's. Capabilities after \texttt{unshare}: 0/20.
-\item \textbf{Baseline coverage.} Over 14,968 successful state-changing calls in the sixteen programs' traces, counting only \texttt{fcntl} commands that duplicate or set close-on-exec:
+\item \textbf{Baseline coverage.} Over 14,969 successful state-changing calls in the sixteen programs' traces, counting only \texttt{fcntl} commands that duplicate or set close-on-exec:
   \begin{itemize}
-  \item eAudit Table 1 (80 calls) misses 298;
-  \item Falco \texttt{repair} with its rules misses 429;
+  \item eAudit Table 1 (80 calls) misses 299;
+  \item Falco \texttt{repair} with its rules misses 430;
   \item the hand-fixed E9 misses 39;
   \item the default and the synthesized set miss none.
   \end{itemize}

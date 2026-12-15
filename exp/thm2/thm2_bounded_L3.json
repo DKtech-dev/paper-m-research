@@ -1,0 +1,1957 @@
+{
+ "L": 3,
+ "NFD": 4,
+ "sufficiency_runs_checked": 462540,
+ "necessity": {
+  "open|OPEN": true,
+  "open|CLOSE": true,
+  "open|USE": true,
+  "openat|OPEN": false,
+  "openat|CLOSE": true,
+  "openat|USE": true,
+  "dup|OPEN": false,
+  "dup|CLOSE": true,
+  "dup|USE": true,
+  "dup2|OPEN": true,
+  "dup2|CLOSE": true,
+  "dup2|USE": true,
+  "dup3|OPEN": true,
+  "dup3|CLOSE": true,
+  "dup3|USE": true,
+  "fcntl_dupfd|OPEN": false,
+  "fcntl_dupfd|CLOSE": true,
+  "fcntl_dupfd|USE": true,
+  "fcntl_setfd|OPEN": false,
+  "fcntl_setfd|CLOSE": false,
+  "fcntl_setfd|USE": false,
+  "close|OPEN": false,
+  "close|CLOSE": false,
+  "close|USE": false,
+  "close_range|OPEN": false,
+  "close_range|CLOSE": false,
+  "close_range|USE": false,
+  "pipe|OPEN": false,
+  "pipe|CLOSE": false,
+  "pipe|USE": false,
+  "eventfd|OPEN": false,
+  "eventfd|CLOSE": false,
+  "eventfd|USE": false,
+  "chdir|OPEN": true,
+  "chdir|CLOSE": true,
+  "chdir|USE": true,
+  "fchdir|OPEN": true,
+  "fchdir|CLOSE": true,
+  "fchdir|USE": true,
+  "execve|OPEN": false,
+  "execve|CLOSE": false,
+  "execve|USE": false
+ },
+ "witnesses": {
+  "open|OPEN": {
+   "read": [
+    "openat",
+    1,
+    "x"
+   ],
+   "observed_trace": [],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "open",
+     "/b",
+     false
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "open|CLOSE": {
+   "read": [
+    "close",
+    1
+   ],
+   "observed_trace": [],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a",
+   "run2": [
+    [
+     "open",
+     "/b",
+     false
+    ]
+   ],
+   "value2": "/b"
+  },
+  "open|USE": {
+   "read": [
+    "use",
+    1
+   ],
+   "observed_trace": [],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a",
+   "run2": [
+    [
+     "open",
+     "/b",
+     false
+    ]
+   ],
+   "value2": "/b"
+  },
+  "openat|CLOSE": {
+   "read": [
+    "close",
+    3
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ],
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     2
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "openat",
+     1,
+     "x"
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "openat",
+     2,
+     "x"
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "openat|USE": {
+   "read": [
+    "use",
+    3
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ],
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     2
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "openat",
+     1,
+     "x"
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "openat",
+     2,
+     "x"
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "dup|CLOSE": {
+   "read": [
+    "close",
+    2
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup",
+     0
+    ]
+   ],
+   "value1": "/dev/tty",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup",
+     1
+    ]
+   ],
+   "value2": "/a"
+  },
+  "dup|USE": {
+   "read": [
+    "use",
+    2
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup",
+     0
+    ]
+   ],
+   "value1": "/dev/tty",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup",
+     1
+    ]
+   ],
+   "value2": "/a"
+  },
+  "dup2|OPEN": {
+   "read": [
+    "openat",
+    2,
+    "x"
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ],
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     2
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ]
+   ],
+   "value1": "/b/x",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "dup2",
+     1,
+     2
+    ]
+   ],
+   "value2": "/a/x"
+  },
+  "dup2|CLOSE": {
+   "read": [
+    "close",
+    1
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup2",
+     0,
+     1
+    ]
+   ],
+   "value2": "/dev/tty"
+  },
+  "dup2|USE": {
+   "read": [
+    "use",
+    1
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup2",
+     0,
+     1
+    ]
+   ],
+   "value2": "/dev/tty"
+  },
+  "dup3|OPEN": {
+   "read": [
+    "openat",
+    2,
+    "x"
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ],
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     2
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ]
+   ],
+   "value1": "/b/x",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "dup3",
+     1,
+     2
+    ]
+   ],
+   "value2": "/a/x"
+  },
+  "dup3|CLOSE": {
+   "read": [
+    "close",
+    1
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup3",
+     0,
+     1
+    ]
+   ],
+   "value2": "/dev/tty"
+  },
+  "dup3|USE": {
+   "read": [
+    "use",
+    1
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ]
+   ],
+   "value1": "/a",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "dup3",
+     0,
+     1
+    ]
+   ],
+   "value2": "/dev/tty"
+  },
+  "fcntl_dupfd|CLOSE": {
+   "read": [
+    "close",
+    2
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "fcntl_dupfd",
+     0,
+     0
+    ]
+   ],
+   "value1": "/dev/tty",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "fcntl_dupfd",
+     1,
+     0
+    ]
+   ],
+   "value2": "/a"
+  },
+  "fcntl_dupfd|USE": {
+   "read": [
+    "use",
+    2
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/a",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "fcntl_dupfd",
+     0,
+     0
+    ]
+   ],
+   "value1": "/dev/tty",
+   "run2": [
+    [
+     "open",
+     "/a",
+     false
+    ],
+    [
+     "fcntl_dupfd",
+     1,
+     0
+    ]
+   ],
+   "value2": "/a"
+  },
+  "chdir|OPEN": {
+   "read": [
+    "open",
+    "x",
+    false
+   ],
+   "observed_trace": [],
+   "run1": [],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "chdir",
+     "/b"
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "chdir|CLOSE": {
+   "read": [
+    "close",
+    1
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "x",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "chdir",
+     "/b"
+    ],
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "chdir|USE": {
+   "read": [
+    "use",
+    1
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "x",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "chdir",
+     "/b"
+    ],
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "fchdir|OPEN": {
+   "read": [
+    "open",
+    "x",
+    false
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     1
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/b",
+     false
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "fchdir",
+     1
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "fchdir|CLOSE": {
+   "read": [
+    "close",
+    2
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     1
+    ],
+    [
+     "open",
+     "x",
+     false,
+     "->",
+     2
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "fchdir",
+     1
+    ],
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value2": "/b/x"
+  },
+  "fchdir|USE": {
+   "read": [
+    "use",
+    2
+   ],
+   "observed_trace": [
+    [
+     "open",
+     "/b",
+     false,
+     "->",
+     1
+    ],
+    [
+     "open",
+     "x",
+     false,
+     "->",
+     2
+    ]
+   ],
+   "run1": [
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value1": "/a/x",
+   "run2": [
+    [
+     "open",
+     "/b",
+     false
+    ],
+    [
+     "fchdir",
+     1
+    ],
+    [
+     "open",
+     "x",
+     false
+    ]
+   ],
+   "value2": "/b/x"
+  }
+ },
+ "table": {
+  "open": {
+   "OPEN": true,
+   "CLOSE": true,
+   "USE": true
+  },
+  "openat": {
+   "OPEN": false,
+   "CLOSE": true,
+   "USE": true
+  },
+  "dup": {
+   "OPEN": false,
+   "CLOSE": true,
+   "USE": true
+  },
+  "dup2": {
+   "OPEN": true,
+   "CLOSE": true,
+   "USE": true
+  },
+  "dup3": {
+   "OPEN": true,
+   "CLOSE": true,
+   "USE": true
+  },
+  "fcntl_dupfd": {
+   "OPEN": false,
+   "CLOSE": true,
+   "USE": true
+  },
+  "fcntl_setfd": {
+   "OPEN": false,
+   "CLOSE": false,
+   "USE": false
+  },
+  "close": {
+   "OPEN": false,
+   "CLOSE": false,
+   "USE": false
+  },
+  "close_range": {
+   "OPEN": false,
+   "CLOSE": false,
+   "USE": false
+  },
+  "pipe": {
+   "OPEN": false,
+   "CLOSE": false,
+   "USE": false
+  },
+  "eventfd": {
+   "OPEN": false,
+   "CLOSE": false,
+   "USE": false
+  },
+  "chdir": {
+   "OPEN": true,
+   "CLOSE": true,
+   "USE": true
+  },
+  "fchdir": {
+   "OPEN": true,
+   "CLOSE": true,
+   "USE": true
+  },
+  "execve": {
+   "OPEN": false,
+   "CLOSE": false,
+   "USE": false
+  }
+ },
+ "event_sourcing": {
+  "open": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open*",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      1,
+      "x"
+     ]
+    ]
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open*",
+      "/a",
+      false
+     ],
+     [
+      "close",
+      1
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open*",
+      "/a",
+      false
+     ],
+     [
+      "use",
+      1
+     ]
+    ]
+   }
+  },
+  "openat": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat*",
+      1,
+      "x"
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat*",
+      1,
+      "x"
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "dup": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ],
+     [
+      "dup*",
+      1
+     ],
+     [
+      "openat",
+      2,
+      "x"
+     ]
+    ]
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup*",
+      0
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup*",
+      0
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "dup2": {
+   "OPEN": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup2*",
+      1,
+      0
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ],
+     [
+      "dup2*",
+      1,
+      2
+     ],
+     [
+      "openat",
+      2,
+      "x"
+     ]
+    ]
+   },
+   "CLOSE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup2*",
+      0,
+      1
+     ],
+     [
+      "close",
+      1
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup2*",
+      0,
+      3
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup2*",
+      0,
+      1
+     ],
+     [
+      "use",
+      1
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup2*",
+      0,
+      3
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "dup3": {
+   "OPEN": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup3*",
+      1,
+      0
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ],
+     [
+      "dup3*",
+      1,
+      2
+     ],
+     [
+      "openat",
+      2,
+      "x"
+     ]
+    ]
+   },
+   "CLOSE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup3*",
+      0,
+      1
+     ],
+     [
+      "close",
+      1
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup3*",
+      0,
+      3
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup3*",
+      0,
+      1
+     ],
+     [
+      "use",
+      1
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "dup3*",
+      0,
+      3
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "fcntl_dupfd": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ],
+     [
+      "fcntl_dupfd*",
+      1,
+      0
+     ],
+     [
+      "openat",
+      2,
+      "x"
+     ]
+    ]
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "fcntl_dupfd*",
+      0,
+      0
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "fcntl_dupfd*",
+      0,
+      0
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "fcntl_setfd": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      true
+     ],
+     [
+      "fcntl_setfd*",
+      1,
+      false
+     ],
+     [
+      "execve"
+     ],
+     [
+      "openat",
+      1,
+      "x"
+     ]
+    ]
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      true
+     ],
+     [
+      "fcntl_setfd*",
+      1,
+      false
+     ],
+     [
+      "execve"
+     ],
+     [
+      "close",
+      1
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      true
+     ],
+     [
+      "fcntl_setfd*",
+      1,
+      false
+     ],
+     [
+      "execve"
+     ],
+     [
+      "use",
+      1
+     ]
+    ]
+   }
+  },
+  "close": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": null
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": null
+   }
+  },
+  "close_range": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": null
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": null
+   }
+  },
+  "pipe": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ],
+     [
+      "pipe*"
+     ],
+     [
+      "close",
+      2
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "openat",
+      0,
+      "x"
+     ],
+     [
+      "pipe*"
+     ],
+     [
+      "use",
+      2
+     ]
+    ]
+   }
+  },
+  "eventfd": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "chdir": {
+   "OPEN": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "chdir*",
+      "/b"
+     ],
+     [
+      "open",
+      "x",
+      false
+     ]
+    ],
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "chdir*",
+      "/b"
+     ],
+     [
+      "open",
+      "x",
+      false
+     ],
+     [
+      "close",
+      2
+     ]
+    ],
+    "unknown": null
+   },
+   "USE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "chdir*",
+      "/b"
+     ],
+     [
+      "open",
+      "x",
+      false
+     ],
+     [
+      "use",
+      2
+     ]
+    ],
+    "unknown": null
+   }
+  },
+  "fchdir": {
+   "OPEN": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/b",
+      false
+     ],
+     [
+      "fchdir*",
+      2
+     ],
+     [
+      "open",
+      "x",
+      false
+     ]
+    ],
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": [
+     [
+      "open",
+      "/b",
+      false
+     ],
+     [
+      "fchdir*",
+      1
+     ],
+     [
+      "open",
+      "x",
+      false
+     ],
+     [
+      "close",
+      2
+     ]
+    ],
+    "unknown": null
+   },
+   "USE": {
+    "wrong": [
+     [
+      "open",
+      "/b",
+      false
+     ],
+     [
+      "fchdir*",
+      1
+     ],
+     [
+      "open",
+      "x",
+      false
+     ],
+     [
+      "use",
+      2
+     ]
+    ],
+    "unknown": null
+   }
+  },
+  "execve": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": null
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": null
+   }
+  },
+  "pipe+eventfd": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": null,
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  },
+  "close+eventfd": {
+   "OPEN": {
+    "wrong": null,
+    "unknown": null
+   },
+   "CLOSE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "close*",
+      0
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "close",
+      0
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "close",
+      3
+     ]
+    ]
+   },
+   "USE": {
+    "wrong": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "close*",
+      0
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "use",
+      0
+     ]
+    ],
+    "unknown": [
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "open",
+      "/a",
+      false
+     ],
+     [
+      "eventfd*"
+     ],
+     [
+      "use",
+      3
+     ]
+    ]
+   }
+  }
+ }
+}
