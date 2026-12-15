@@ -340,4 +340,50 @@ total & 0/6,721 & 216 (3.21\%) & 103 (1.53\%) & 0\\
 
 \textbf{Earlier rounds.} The PREREG-W and PREREG-W2 rounds above traced each program's setup step, including a tooling \texttt{rm} wrapper. Their rates are superseded by this study; their model results stand.
 
+
+\section{Final real-program study with all descriptor kinds (PREREG-W4)}
+\textbf{Design.} As in PREREG-W3, with five changes:
+\begin{itemize}
+\item the configurations are E1, E4, E8 and E9, where E9 adds \texttt{memfd\_create}, \texttt{pipe} and \texttt{pipe2} to E8;
+\item the command path is \texttt{/usr/bin:/bin}, so the sandbox's wrapper scripts are excluded;
+\item stdio is a regular file in one run and a pipe in the other;
+\item the probes report \texttt{fd.type}, and every close is scored by kind;
+\item every error is attributed to its kernel origin.
+\end{itemize}
+The pipe-parsing bug in the model was fixed before the runs; the fixed model still reproduces all 60 PREREG-W3 cells exactly.
+
+\textbf{Outcomes} (all hypotheses met; the model agreed on every scored close).
+
+\begin{center}\small
+\begin{tabular}{llrrrr}\toprule
+Stdio & Config & File errors (prog./stdio) & Pipe errors (stale) & Other & Malformed opens\\\midrule
+file & E1 & 0 / 6,698 & 0 / 397 & 0/4 & 0\\
+file & E4 & 103 (33/70) & 397 (57) & 4 & 6\\
+file & E8 & 0 & 397 (57) & 4 & 0\\
+file & E9 & 0 & 0 & 4 & 0\\
+pipe & E1 & 0 / 6,577 & 0 / 528 & 0/4 & 0\\
+pipe & E4 & 40 (33/7) & 528 (36) & 4 & 6\\
+pipe & E8 & 0 & 528 (88) & 4 & 0\\
+pipe & E9 & 0 & 0 & 4 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+Sockets (38) were correct in every configuration. The ``other'' descriptors are four \texttt{epoll\_create1} descriptors, which E9 does not capture although the corrected census lists the call.
+
+\section{Corrected census}
+The first census followed only helpers named \texttt{parse\_*}, \texttt{set\_evt\_thread\_*} or \texttt{update\_*}. It therefore missed \texttt{add\_pipe}, and with it \texttt{pipe} and \texttt{pipe2}. Following every parser method gives the following.
+\begin{itemize}
+\item \texttt{pipe} and \texttt{pipe2} are uncaptured under \texttt{repair} with the shipped rules in all eleven releases.
+\item From libs 0.22, read/write-family handlers also update descriptor information (socket tuples).
+\item The number of candidate events for libs 0.26.1 rises from 50 to 62.
+\end{itemize}
+E6, built from the first census, also leaves pipes uncaptured.
+
+\section{Rule reachability}
+After recursive macro and list expansion of the 0.45.2 shipped rules:
+\begin{itemize}
+\item five enabled rules read \texttt{fd.name}, \texttt{fd.directory} or \texttt{fd.filename}, all on \texttt{open}, \texttt{openat} or \texttt{openat2};
+\item three read identity fields, on \texttt{execve}/\texttt{execveat} or open events;
+\item two read capability sets, on module-load or open events.
+\end{itemize}
+
 \end{document}

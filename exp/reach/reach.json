@@ -1,0 +1,51 @@
+{
+ "rules_reading_fd_name_family": 5,
+ "event_types_union": [
+  "open",
+  "openat",
+  "openat2"
+ ],
+ "rules_only_open_family": 5,
+ "rules": [
+  {
+   "rule": "Directory traversal monitored file read",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Read sensitive file trusted after startup",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Read sensitive file untrusted",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Clear Log Activities",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Detect release_agent File Container Escapes",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  }
+ ]
+}

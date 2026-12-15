@@ -1,5 +1,5 @@
 Rule selection changes the process state a runtime security monitor reports
-Same executions, four configurations: errors predicted per descriptor in advance
-Vendor-recommended repair misnamed 38% of a bash script's closed files
-One uncaptured call, fcntl, explains almost all errors; two syscalls fix them
+Four configurations, same executions: every descriptor scored against the kernel
+Vendor-recommended repair lost every pipe and misnamed some files and stdio
+Errors trace to uncaptured fcntl and pipe; the default base set made none
 State lists in 11 releases never covered their parsers' state-changing calls

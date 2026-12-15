@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check 150 assertions (99 legacy + session-7 real-program, census, prevalence, cost and paired checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
+"""Check 161 assertions (99 legacy + session-7 real-program, census, prevalence, cost and paired checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
 Usage: python3 -I journal/check_claims.py <repo_root> <laptop_unpacked_dir> <retest_unpacked_dir>
   laptop dir: contains vm-a/<build>/ and vm-b/<build>/ (from paperM_laptop_results_*.tar.gz)
   retest dir: contains ubuntu/ and debian/ (from review/evidence/{ubuntu,debian}.tgz)
@@ -417,6 +417,55 @@ FIG2 = {"workloads": W3P, "E3": [[sum(W3["r1"]["programs"][p]["E3"]["obs"].get(k
         "E4": [[sum(W3["r1"]["programs"][p]["E4"]["obs"].get(k, 0) for k in ("stale", "unknown")), W3["r1"]["programs"][p]["E4"]["confirmatory"]] for p in W3P]}
 json.dump(FIG2, open(_figdir / "fig2_data.json", "w"), indent=1)
 
+# --- 13. PREREG-W4: all descriptor kinds, stdio type, pipe-aware remedy; rule reachability; corrected census ----
+W4D = ROOT / "exp/realwl4"
+for _m in ("fdsim3", "score4"):
+    sys.modules.pop(_m, None)
+sys.path.insert(0, str(W4D))
+import importlib
+_f4 = importlib.import_module("fdsim3"); _s4 = importlib.import_module("score4")
+W4 = {m: _s4.score(str(W4D / "runs" / m), _s4.PROGS) for m in ("file", "pipe")}
+def _w4(m, c):
+    err = Counter(); n = Counter(); ag = sc = miss = om = 0
+    for v in W4[m]["programs"].values():
+        x = v[c]; ag += x["agree"]; sc += x["scored"]; miss += x["close_missing"] + x["opens_missing"]
+        n.update(x["n"]); err.update(x["errors"])
+        om += sum(val for k, val in x["open_confusion"].items() if k.endswith("->malformed"))
+    f = sum(v for k, v in err.items() if k.startswith("file|")); fp = sum(v for k, v in err.items() if k.startswith("file|") and k.endswith("program"))
+    pi = sum(v for k, v in err.items() if k.startswith("pipe|")); ps = sum(v for k, v in err.items() if k.startswith("pipe|stale"))
+    ot = sum(v for k, v in err.items() if k.startswith("other|"))
+    return dict(ag=ag, sc=sc, miss=miss, f=f, fp=fp, fn=n["file"], pi=pi, ps=ps, pn=n["pipe"], ot=ot, om=om)
+claim("W4: 0 drops in all instances, both conditions; no missing joins", True,
+      all(v == 0 for m in W4 for v in W4[m]["drops"].values()) and all(_w4(m, c)["miss"] == 0 for m in W4 for c in _s4.CFGS))
+claim("W4: model exact on every scored close (file/pipe conditions, all configs)", True, all(_w4(m, c)["ag"] == _w4(m, c)["sc"] for m in W4 for c in _s4.CFGS))
+claim("W4 file-stdio E4: file errors / program-origin / files; pipe errors / stale / pipes; other; malformed opens",
+      [103, 33, 6698, 397, 57, 397, 4, 6], [_w4("file", "E4")[k] for k in ("f", "fp", "fn", "pi", "ps", "pn", "ot", "om")])
+claim("W4 pipe-stdio E4: file errors / program-origin / files; pipe errors / stale / pipes",
+      [40, 33, 6577, 528, 36, 528], [_w4("pipe", "E4")[k] for k in ("f", "fp", "fn", "pi", "ps", "pn")])
+claim("W4 E1 errors (both), E8 pipe errors (file, pipe), E8 stale pipes (pipe), E9 file+pipe errors (both), E9 other",
+      [0, 0, 397, 528, 88, 0, 0, 4],
+      [_w4("file", "E1")["f"] + _w4("file", "E1")["pi"] + _w4("file", "E1")["ot"], _w4("pipe", "E1")["f"] + _w4("pipe", "E1")["pi"] + _w4("pipe", "E1")["ot"],
+       _w4("file", "E8")["pi"], _w4("pipe", "E8")["pi"], _w4("pipe", "E8")["ps"],
+       _w4("file", "E9")["f"] + _w4("file", "E9")["pi"], _w4("pipe", "E9")["f"] + _w4("pipe", "E9")["pi"], _w4("pipe", "E9")["ot"]])
+claim("W4 program-origin file error rate E4 (%), pipe-stdio", 0.5, round(100 * 33 / 6577, 1))
+claim("W4 E4 stdio-origin file errors: file / pipe condition", [70, 7], [_w4("file", "E4")["f"] - _w4("file", "E4")["fp"], _w4("pipe", "E4")["f"] - _w4("pipe", "E4")["fp"]])
+RA = json.load(open(ROOT / "exp/reach/reach_all.json"))
+claim("reachability: shipped rules reading fd-name / identity / capability fields", [5, 3, 2], [len(RA["fd_name"]), len(RA["identity"]), len(RA["capabilities"])])
+claim("reachability: fd-name rules evaluate only open/openat/openat2", ["open", "openat", "openat2"], sorted({e for r in RA["fd_name"] for e in r["event_types"]}))
+CL2 = json.load(open(ROOT / "exp/census_long/census_long2.json"))
+claim("corrected census: pipe and pipe2 uncaptured under repair+default in every release; 0.45.2 candidate events", [True, 62],
+      [all({"pipe", "pipe2"} <= set(v["uncaptured"]["rep_def"]) for v in CL2.values()), CL2["0.45.2"]["n_state_writing"]])
+_W = _s4.PROGS
+FIG2 = {"workloads": _W,
+        "program": [sum(v for k, v in W4["file"]["programs"][p]["E4"]["errors"].items() if k.startswith("file|") and k.endswith("program")) for p in _W],
+        "stdio": [sum(v for k, v in W4["file"]["programs"][p]["E4"]["errors"].items() if k.startswith("file|") and k.endswith("stdio")) for p in _W],
+        "files": [W4["file"]["programs"][p]["E4"]["n"]["file"] for p in _W],
+        "pipes": [W4["file"]["programs"][p]["E4"]["n"]["pipe"] for p in _W],
+        "pipe_err": [sum(v for k, v in W4["file"]["programs"][p]["E4"]["errors"].items() if k.startswith("pipe|")) for p in _W]}
+json.dump(FIG2, open(_figdir / "fig2_data.json", "w"), indent=1)
+
+print("normalization: matches needing live realpath fallback =", _sr.FALLBACK[0], sorted(_sr.FALLBACK_DIRS))
+claim("normalization: live-realpath fallback used only for system library links", ["/lib/x86_64-linux-gnu"], sorted(_sr.FALLBACK_DIRS))
 fails = [r for r in results if not r[1]]
 for cid, ok, e, c in results:
     print(("PASS " if ok else "FAIL ") + cid + (f"  expected={e} computed={c}" if not ok else ""))

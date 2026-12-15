@@ -1,0 +1,85 @@
+{
+ "identity": [
+  {
+   "rule": "Run shell untrusted",
+   "event_types": [
+    "execve",
+    "execveat"
+   ]
+  },
+  {
+   "rule": "System user interactive",
+   "event_types": [
+    "execve",
+    "execveat"
+   ]
+  },
+  {
+   "rule": "Detect release_agent File Container Escapes",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  }
+ ],
+ "capabilities": [
+  {
+   "rule": "Linux Kernel Module Injection Detected",
+   "event_types": [
+    "finit_module",
+    "init_module"
+   ]
+  },
+  {
+   "rule": "Detect release_agent File Container Escapes",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  }
+ ],
+ "fd_name": [
+  {
+   "rule": "Directory traversal monitored file read",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Read sensitive file trusted after startup",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Read sensitive file untrusted",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Clear Log Activities",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  },
+  {
+   "rule": "Detect release_agent File Container Escapes",
+   "event_types": [
+    "open",
+    "openat",
+    "openat2"
+   ]
+  }
+ ]
+}

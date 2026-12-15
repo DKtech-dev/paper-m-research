@@ -9,6 +9,7 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "..", "realwl"))
 import fdsim3 as fs
+import score_realwl as _sr
 from score_realwl import observed, norm_variants
 PROGS = ["build", "git", "shell", "archive", "python", "text", "fileops", "perl", "edit", "makerec", "zip",
          "venv", "zipapp", "compileall", "gitlocal"]
@@ -74,6 +75,7 @@ def score(run, progs):
         probes[c] = (load(os.path.join(d, "falco.out"), "realwl close probe"), load(os.path.join(d, "falco.out"), "realwl open probe"))
     for p in progs:
         tr = os.path.join(run, p + ".strace"); pr = {}
+        _sr.set_trace(tr)
         cats = {}
         for c in CFGS:
             ops = []; cl = fs.simulate(tr, caps[c], opens=ops); clA = fs.simulate(tr, caps[c], abstain=True)

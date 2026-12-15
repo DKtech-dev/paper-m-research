@@ -1,3 +1,4 @@
+normalization: matches needing live realpath fallback = 47 ['/lib/x86_64-linux-gnu']
 PASS sandbox-6.18: per-view identity predictions matched
 PASS sandbox-6.18: all class counts match
 PASS sandbox-6.18: zero drops in E0-E5
@@ -148,5 +149,16 @@ PASS W3 r1 baselines: B agree E4 / E3; A agree E4
 PASS W3 r1 abstain counterfactual stale: E4, E3
 PASS W3 counterfactual non-correct/malformed: E4+fcntl, E4+creat
 PASS W3 attribution E4: fcntl direct, dirfd, stale dup2, creat
+PASS W4: 0 drops in all instances, both conditions; no missing joins
+PASS W4: model exact on every scored close (file/pipe conditions, all configs)
+PASS W4 file-stdio E4: file errors / program-origin / files; pipe errors / stale / pipes; other; malformed opens
+PASS W4 pipe-stdio E4: file errors / program-origin / files; pipe errors / stale / pipes
+PASS W4 E1 errors (both), E8 pipe errors (file, pipe), E8 stale pipes (pipe), E9 file+pipe errors (both), E9 other
+PASS W4 program-origin file error rate E4 (%), pipe-stdio
+PASS W4 E4 stdio-origin file errors: file / pipe condition
+PASS reachability: shipped rules reading fd-name / identity / capability fields
+PASS reachability: fd-name rules evaluate only open/openat/openat2
+PASS corrected census: pipe and pipe2 uncaptured under repair+default in every release; 0.45.2 candidate events
+PASS normalization: live-realpath fallback used only for system library links
 
-150/150 claims reproduced from raw records
+161/161 claims reproduced from raw records

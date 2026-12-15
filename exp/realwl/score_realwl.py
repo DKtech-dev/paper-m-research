@@ -21,6 +21,28 @@ if os.environ.get("FDSIM") == "v2":
 WORKLOADS = ["build", "git", "shell", "archive", "python", "text"]
 
 
+_AMAP = {}          # requested absolute path -> kernel-resolved path, from the trace being scored (set by set_trace)
+FALLBACK = [0]      # number of matches that needed live realpath resolution (filesystem-state dependent)
+FALLBACK_DIRS = set()  # top two path components of names matched through the fallback
+
+
+def set_trace(trace):
+    """Build a run-time path map from the trace: every successful open records the requested path (made
+    absolute with the decorated dirfd or cwd) and the kernel's resolved path. Matching through this map does
+    not depend on the filesystem's state at scoring time."""
+    import re as _re
+    _AMAP.clear()
+    pat = _re.compile(r'(?:open|openat|openat2|creat)\((?:(AT_FDCWD|\d+)<([^>]*)>, )?"([^"]*)".*\) = \d+<([^>]*)>')
+    for ln in open(trace, errors="replace"):
+        m = pat.search(ln)
+        if not m:
+            continue
+        base, req, res = m.group(2), m.group(3), m.group(4)
+        full = req if req.startswith("/") else (os.path.join(base, req) if base else None)
+        if full:
+            _AMAP[os.path.normpath(full)] = res
+
+
 def norm_variants(name, pid, tid):
     n = name
     if n.startswith("/proc/self/") or n == "/proc/self":
@@ -28,6 +50,9 @@ def norm_variants(name, pid, tid):
     elif n.startswith("/proc/thread-self"):
         n = "/proc/%d/task/%d" % (pid, tid) + n[len("/proc/thread-self"):]
     out = {n}
+    if os.path.normpath(n) in _AMAP:
+        out.add(_AMAP[os.path.normpath(n)])
+        return out
     d, b = os.path.split(n)
     try:
         out.add(os.path.join(os.path.realpath(d), b))
@@ -43,7 +68,11 @@ def norm_variants(name, pid, tid):
 def observed(name, pid, tid, truth):
     if name in (None, "", "<NA>"):
         return "unknown"
-    return "correct" if truth in norm_variants(name, pid, tid) else "stale"
+    v = norm_variants(name, pid, tid)
+    if truth in v and truth != name and os.path.normpath(name) not in _AMAP:
+        FALLBACK[0] += 1
+        FALLBACK_DIRS.add("/".join(name.split("/")[:3]))
+    return "correct" if truth in v else "stale"
 
 
 def load_probes(path):
@@ -70,6 +99,7 @@ def score(run, cfg, workloads):
     res = {"drops": drops, "workloads": {}}
     used = Counter()
     for w in workloads:
+        set_trace(os.path.join(d, w + ".strace"))
         closes = fdsim.simulate(os.path.join(d, w + ".strace"), cap)
         k = Counter(); joined = missing = 0
         agree = Counter(); conf = Counter(); exact_stale = 0
