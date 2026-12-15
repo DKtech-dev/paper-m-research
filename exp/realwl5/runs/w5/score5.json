@@ -1,0 +1,1475 @@
+{
+ "drops": {
+  "E1": 0,
+  "E4": 0,
+  "E9": 0,
+  "ES": 0
+ },
+ "programs": {
+  "build": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 463,
+     "pipe": 173,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 638,
+    "scored": 638,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 463,
+     "pipe|correct->correct": 173,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 467
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 463,
+     "pipe": 173,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 638,
+    "scored": 638,
+    "errors": {
+     "pipe|stale|program": 12,
+     "pipe|unknown|program": 156,
+     "pipe|unknown|stdio": 5
+    },
+    "confusion": {
+     "file|correct->correct": 463,
+     "pipe|stale->stale": 12,
+     "pipe|unknown->unknown": 161,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 467
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 463,
+     "pipe": 173,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 638,
+    "scored": 638,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 463,
+     "pipe|correct->correct": 173,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 467
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 463,
+     "pipe": 173,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 638,
+    "scored": 638,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 463,
+     "pipe|correct->correct": 173,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 467
+    }
+   }
+  },
+  "git": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 335,
+     "pipe": 7,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 344,
+    "scored": 344,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 335,
+     "pipe|correct->correct": 7,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 321
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 335,
+     "pipe": 7,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 344,
+    "scored": 344,
+    "errors": {
+     "pipe|unknown|program": 6,
+     "pipe|unknown|stdio": 1
+    },
+    "confusion": {
+     "file|correct->correct": 335,
+     "pipe|unknown->unknown": 7,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 321
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 335,
+     "pipe": 7,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 344,
+    "scored": 344,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 335,
+     "pipe|correct->correct": 7,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 321
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 335,
+     "pipe": 7,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 344,
+    "scored": 344,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 335,
+     "pipe|correct->correct": 7,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 321
+    }
+   }
+  },
+  "shell": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 99,
+     "pipe": 75,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 176,
+    "scored": 176,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 99,
+     "pipe|correct->correct": 75,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 81
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 99,
+     "pipe": 75,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 176,
+    "scored": 176,
+    "errors": {
+     "file|unknown|program": 1,
+     "file|unknown|stdio": 5,
+     "pipe|stale|program": 5,
+     "pipe|unknown|program": 12,
+     "pipe|unknown|stdio": 58
+    },
+    "confusion": {
+     "file|correct->correct": 93,
+     "file|unknown->unknown": 6,
+     "pipe|stale->stale": 5,
+     "pipe|unknown->unknown": 70,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 81
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 99,
+     "pipe": 75,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 176,
+    "scored": 176,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 99,
+     "pipe|correct->correct": 75,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 81
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 99,
+     "pipe": 75,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 176,
+    "scored": 176,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 99,
+     "pipe|correct->correct": 75,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 81
+    }
+   }
+  },
+  "archive": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 83,
+     "pipe": 12,
+     "socket": 10,
+     "other": 0
+    },
+    "agree": 105,
+    "scored": 105,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 83,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 10
+    },
+    "open_confusion": {
+     "correct->correct": 74
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 83,
+     "pipe": 12,
+     "socket": 10,
+     "other": 0
+    },
+    "agree": 105,
+    "scored": 105,
+    "errors": {
+     "file|unknown|program": 1,
+     "pipe|unknown|program": 5,
+     "pipe|unknown|stdio": 7
+    },
+    "confusion": {
+     "file|correct->correct": 82,
+     "file|unknown->unknown": 1,
+     "pipe|unknown->unknown": 12,
+     "socket|correct->correct": 10
+    },
+    "open_confusion": {
+     "correct->correct": 74
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 83,
+     "pipe": 12,
+     "socket": 10,
+     "other": 0
+    },
+    "agree": 105,
+    "scored": 105,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 83,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 10
+    },
+    "open_confusion": {
+     "correct->correct": 74
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 83,
+     "pipe": 12,
+     "socket": 10,
+     "other": 0
+    },
+    "agree": 105,
+    "scored": 105,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 83,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 10
+    },
+    "open_confusion": {
+     "correct->correct": 74
+    }
+   }
+  },
+  "python": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 128,
+     "pipe": 10,
+     "socket": 2,
+     "other": 1
+    },
+    "agree": 141,
+    "scored": 141,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 128,
+     "other|correct->correct": 1,
+     "pipe|correct->correct": 10,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 122
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 128,
+     "pipe": 10,
+     "socket": 2,
+     "other": 1
+    },
+    "agree": 141,
+    "scored": 141,
+    "errors": {
+     "other|unknown|program": 1,
+     "pipe|unknown|program": 6,
+     "pipe|unknown|stdio": 4
+    },
+    "confusion": {
+     "file|correct->correct": 128,
+     "other|unknown->unknown": 1,
+     "pipe|unknown->unknown": 10,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 122
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 128,
+     "pipe": 10,
+     "socket": 2,
+     "other": 1
+    },
+    "agree": 141,
+    "scored": 141,
+    "errors": {
+     "other|unknown|program": 1
+    },
+    "confusion": {
+     "file|correct->correct": 128,
+     "other|unknown->unknown": 1,
+     "pipe|correct->correct": 10,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 122
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 128,
+     "pipe": 10,
+     "socket": 2,
+     "other": 1
+    },
+    "agree": 141,
+    "scored": 141,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 128,
+     "other|correct->correct": 1,
+     "pipe|correct->correct": 10,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 122
+    }
+   }
+  },
+  "text": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 65,
+     "pipe": 29,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 96,
+    "scored": 96,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 65,
+     "pipe|correct->correct": 29,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 45
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 65,
+     "pipe": 29,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 96,
+    "scored": 96,
+    "errors": {
+     "pipe|stale|program": 3,
+     "pipe|unknown|program": 18,
+     "pipe|unknown|stdio": 8
+    },
+    "confusion": {
+     "file|correct->correct": 65,
+     "pipe|stale->stale": 3,
+     "pipe|unknown->unknown": 26,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 45
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 65,
+     "pipe": 29,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 96,
+    "scored": 96,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 65,
+     "pipe|correct->correct": 29,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 45
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 65,
+     "pipe": 29,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 96,
+    "scored": 96,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 65,
+     "pipe|correct->correct": 29,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 45
+    }
+   }
+  },
+  "fileops": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 136,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 150,
+    "scored": 150,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 136,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 104
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 136,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 150,
+    "scored": 150,
+    "errors": {
+     "file|stale|program": 6,
+     "file|unknown|program": 13,
+     "pipe|unknown|stdio": 12
+    },
+    "confusion": {
+     "file|correct->correct": 117,
+     "file|stale->stale": 6,
+     "file|unknown->unknown": 13,
+     "pipe|unknown->unknown": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 98,
+     "malformed->malformed": 6
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 136,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 150,
+    "scored": 150,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 136,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 104
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 136,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 150,
+    "scored": 150,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 136,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 104
+    }
+   }
+  },
+  "perl": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 40,
+     "pipe": 24,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 66,
+    "scored": 66,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 40,
+     "pipe|correct->correct": 24,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 32
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 40,
+     "pipe": 24,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 66,
+    "scored": 66,
+    "errors": {
+     "file|unknown|stdio": 1,
+     "pipe|unknown|program": 19,
+     "pipe|unknown|stdio": 5
+    },
+    "confusion": {
+     "file|correct->correct": 39,
+     "file|unknown->unknown": 1,
+     "pipe|unknown->unknown": 24,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 32
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 40,
+     "pipe": 24,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 66,
+    "scored": 66,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 40,
+     "pipe|correct->correct": 24,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 32
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 40,
+     "pipe": 24,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 66,
+    "scored": 66,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 40,
+     "pipe|correct->correct": 24,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 32
+    }
+   }
+  },
+  "edit": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 125,
+     "pipe": 40,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 167,
+    "scored": 167,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 125,
+     "pipe|correct->correct": 40,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 98
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 125,
+     "pipe": 40,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 167,
+    "scored": 167,
+    "errors": {
+     "file|unknown|program": 1,
+     "pipe|stale|program": 3,
+     "pipe|unknown|program": 21,
+     "pipe|unknown|stdio": 16
+    },
+    "confusion": {
+     "file|correct->correct": 124,
+     "file|unknown->unknown": 1,
+     "pipe|stale->stale": 3,
+     "pipe|unknown->unknown": 37,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 98
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 125,
+     "pipe": 40,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 167,
+    "scored": 167,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 125,
+     "pipe|correct->correct": 40,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 98
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 125,
+     "pipe": 40,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 167,
+    "scored": 167,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 125,
+     "pipe|correct->correct": 40,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 98
+    }
+   }
+  },
+  "makerec": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 44,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 58,
+    "scored": 58,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 44,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 33
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 44,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 58,
+    "scored": 58,
+    "errors": {
+     "file|unknown|stdio": 1,
+     "pipe|unknown|stdio": 12
+    },
+    "confusion": {
+     "file|correct->correct": 43,
+     "file|unknown->unknown": 1,
+     "pipe|unknown->unknown": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 33
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 44,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 58,
+    "scored": 58,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 44,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 33
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 44,
+     "pipe": 12,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 58,
+    "scored": 58,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 44,
+     "pipe|correct->correct": 12,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 33
+    }
+   }
+  },
+  "zip": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 59,
+     "pipe": 6,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 67,
+    "scored": 67,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 59,
+     "pipe|correct->correct": 6,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 50
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 59,
+     "pipe": 6,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 67,
+    "scored": 67,
+    "errors": {
+     "pipe|stale|program": 1,
+     "pipe|unknown|program": 2,
+     "pipe|unknown|stdio": 3
+    },
+    "confusion": {
+     "file|correct->correct": 59,
+     "pipe|stale->stale": 1,
+     "pipe|unknown->unknown": 5,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 50
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 59,
+     "pipe": 6,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 67,
+    "scored": 67,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 59,
+     "pipe|correct->correct": 6,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 50
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 59,
+     "pipe": 6,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 67,
+    "scored": 67,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 59,
+     "pipe|correct->correct": 6,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 50
+    }
+   }
+  },
+  "venv": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 2819,
+     "pipe": 75,
+     "socket": 2,
+     "other": 3
+    },
+    "agree": 2899,
+    "scored": 2899,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 2819,
+     "other|correct->correct": 3,
+     "pipe|correct->correct": 75,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 2797
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 2819,
+     "pipe": 75,
+     "socket": 2,
+     "other": 3
+    },
+    "agree": 2899,
+    "scored": 2899,
+    "errors": {
+     "file|unknown|program": 11,
+     "other|unknown|program": 3,
+     "pipe|stale|program": 12,
+     "pipe|unknown|program": 63
+    },
+    "confusion": {
+     "file|correct->correct": 2808,
+     "file|unknown->unknown": 11,
+     "other|unknown->unknown": 3,
+     "pipe|stale->stale": 12,
+     "pipe|unknown->unknown": 63,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 2797
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 2819,
+     "pipe": 75,
+     "socket": 2,
+     "other": 3
+    },
+    "agree": 2899,
+    "scored": 2899,
+    "errors": {
+     "other|unknown|program": 3
+    },
+    "confusion": {
+     "file|correct->correct": 2819,
+     "other|unknown->unknown": 3,
+     "pipe|correct->correct": 75,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 2797
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 2819,
+     "pipe": 75,
+     "socket": 2,
+     "other": 3
+    },
+    "agree": 2899,
+    "scored": 2899,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 2819,
+     "other|correct->correct": 3,
+     "pipe|correct->correct": 75,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 2797
+    }
+   }
+  },
+  "zipapp": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 180,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 182,
+    "scored": 182,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 180,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 175
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 180,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 182,
+    "scored": 182,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 180,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 175
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 180,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 182,
+    "scored": 182,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 180,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 175
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 180,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 182,
+    "scored": 182,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 180,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 175
+    }
+   }
+  },
+  "compileall": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 1176,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 1178,
+    "scored": 1178,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 1176,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 1172
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 1176,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 1178,
+    "scored": 1178,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 1176,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 1172
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 1176,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 1178,
+    "scored": 1178,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 1176,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 1172
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 1176,
+     "pipe": 0,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 1178,
+    "scored": 1178,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 1176,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 1172
+    }
+   }
+  },
+  "gitlocal": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 792,
+     "pipe": 53,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 847,
+    "scored": 847,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 792,
+     "pipe|correct->correct": 53,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 785
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 792,
+     "pipe": 53,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 847,
+    "scored": 847,
+    "errors": {
+     "pipe|unknown|program": 53
+    },
+    "confusion": {
+     "file|correct->correct": 792,
+     "pipe|unknown->unknown": 53,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 785
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 792,
+     "pipe": 53,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 847,
+    "scored": 847,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 792,
+     "pipe|correct->correct": 53,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 785
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 792,
+     "pipe": 53,
+     "socket": 2,
+     "other": 0
+    },
+    "agree": 847,
+    "scored": 847,
+    "errors": {},
+    "confusion": {
+     "file|correct->correct": 792,
+     "pipe|correct->correct": 53,
+     "socket|correct->correct": 2
+    },
+    "open_confusion": {
+     "correct->correct": 785
+    }
+   }
+  },
+  "net": {
+   "E1": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 101,
+     "pipe": 0,
+     "socket": 9,
+     "other": 2
+    },
+    "agree": 106,
+    "scored": 112,
+    "errors": {
+     "file|unknown|program": 6
+    },
+    "confusion": {
+     "file|correct->correct": 95,
+     "file|correct->unknown": 6,
+     "other|correct->correct": 2,
+     "socket|correct->correct": 9
+    },
+    "open_confusion": {
+     "correct->correct": 77
+    }
+   },
+   "E4": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 101,
+     "pipe": 0,
+     "socket": 9,
+     "other": 2
+    },
+    "agree": 112,
+    "scored": 112,
+    "errors": {
+     "file|unknown|program": 20,
+     "other|unknown|program": 2,
+     "socket|unknown|program": 3
+    },
+    "confusion": {
+     "file|correct->correct": 81,
+     "file|unknown->unknown": 20,
+     "other|unknown->unknown": 2,
+     "socket|correct->correct": 6,
+     "socket|unknown->unknown": 3
+    },
+    "open_confusion": {
+     "correct->correct": 77
+    }
+   },
+   "E9": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 101,
+     "pipe": 0,
+     "socket": 9,
+     "other": 2
+    },
+    "agree": 112,
+    "scored": 112,
+    "errors": {
+     "file|unknown|program": 20,
+     "other|unknown|program": 2,
+     "socket|unknown|program": 3
+    },
+    "confusion": {
+     "file|correct->correct": 81,
+     "file|unknown->unknown": 20,
+     "other|unknown->unknown": 2,
+     "socket|correct->correct": 6,
+     "socket|unknown->unknown": 3
+    },
+    "open_confusion": {
+     "correct->correct": 77
+    }
+   },
+   "ES": {
+    "close_missing": 0,
+    "opens_missing": 0,
+    "n": {
+     "file": 101,
+     "pipe": 0,
+     "socket": 9,
+     "other": 2
+    },
+    "agree": 106,
+    "scored": 112,
+    "errors": {
+     "file|unknown|program": 6
+    },
+    "confusion": {
+     "file|correct->correct": 95,
+     "file|correct->unknown": 6,
+     "other|correct->correct": 2,
+     "socket|correct->correct": 9
+    },
+    "open_confusion": {
+     "correct->correct": 77
+    }
+   }
+  }
+ }
+}

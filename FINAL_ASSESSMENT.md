@@ -1,56 +1,86 @@
-# Final scientific assessment (2026-12-15, Claude; based on in-project evidence and two AI reviews, which are not peer review)
+# Final scientific assessment (2026-12-15, Claude)
 
-## What the lead paper now establishes (each item regenerated from raw records; 161/161 checks)
-1. **Configuration changes reported state for the same kernel behaviour.**
-   - Documented Falco configurations change the identity, capabilities and descriptors reported.
-   - On a 4,482-sequence credential grid this was predicted exactly per view on three kernels.
-2. **On fifteen ordinary programs observed by four configurations at once** (W4):
-   - The default base set named every descriptor correctly.
-   - `repair` with the shipped rules lost every pipe and misnamed 0.5% of program-created files, mostly in
-     directory walkers. Six opens received malformed names.
-   - It misreported inherited stdio whenever a shell saved and restored descriptors.
-   - A model of libsinsp's handlers reproduced every outcome; the errors trace to uncaptured fcntl and
-     pipe/pipe2.
-3. **Remedies and cost.**
-   - Capturing the missing calls removes the errors.
-   - On one event-heavy workload, `repair` saved only about 9% of Falco CPU, and the fcntl+creat remedy cost as
-     much as the default. We recommend the default base set.
-   - Observer theory gives a capture-free parser rule (abstain instead of keeping a stale name).
-4. **Persistence and use.**
-   - In eleven releases (2023–2026), the separately maintained state lists never covered every state-changing
-     call their parsers handle.
-   - 7 of 78 public repositories with an explicit setting enable `repair`.
+Basis: in-project evidence, three in-project AI reviews and a fresh-context AI replay. None of these is human
+peer review or independent human replication.
+
+## What the lead paper now contributes
+Title: *What Must a Runtime Security Monitor Capture? Synthesizing Capture-Sufficient Configurations for
+State-Reconstructing Monitors.* Each number is regenerated from raw records by `journal/check_claims.py`
+(173/173 checks).
+
+1. **A question answered for the class of monitors, not one tool.** Monitors that rebuild process state in
+   userspace must capture every kernel writer of each state their rules read.
+   - Theorem 2 states sufficiency: given correct handlers, the mirror is exact at every observed event.
+   - It also states necessity: a missed writer that the workload can invoke leaves the field undetermined,
+     and no reconstruction is correct.
+2. **A method and tool.**
+   - The requirement map is monitor-independent. It covers writers of the descriptor table, cwd,
+     credentials, capabilities and process state.
+   - `capsynth.py` combines the map with rule fields and a monitor's handler table. It outputs a capture
+     set and three kinds of gap: configuration, handler code and driver.
+3. **A validated solution.** On Falco 0.45.2 the synthesized set (67 calls) is deployable with no code
+   change. It was validated in pre-registered runs against kernel ground truth:
+   - **W5:** 16 programs, including descriptor passing, UDP, TCP and epoll, scored on 7,226 closes. ES made
+     no configuration-induced error. Its 6 errors are a /proc race in the SCM_RIGHTS handler, which violates
+     the theorem's handler premise, so no configuration can fix them.
+   - **Identity grid:** 8,964/8,964 views matched the predictions. Capabilities after `unshare` were correct
+     in 20/20 trials, against 0/20 under the default.
+4. **Baselines:**
+   - **Falco default:** 3 capture gaps, exposed on the grid.
+   - **`repair`:** lost every pipe; 31 gaps.
+   - **Hand-fixed E9:** lost passed descriptors, sockets and epoll descriptors.
+   - **eAudit's curated list:** misses 2.0% of state-changing calls in the traces, mostly fcntl. Its
+     different purpose and the circularity of this count are both stated.
+5. **Cost (COST3).** ES uses Falco CPU at or below the default's (median 19 vs 22 ticks; lower in 7 of 8
+   rounds). Workload system time: 0.49 s under ES, 0.56 s under the default, 0.46 s with no monitor.
+6. **Generality over time.** The tool runs on 11 releases (2023–2026). It finds the same three default gaps,
+   19–31 `repair` gaps, and a persistent handler gap (setpgid) in every release.
+7. **Retained from earlier work:**
+   - per-descriptor emulation (exact on every close);
+   - the abstain rule from Theorem 1;
+   - the prevalence of `repair` (7/78);
+   - the paired-reference analysis, now in the supplement.
 
 ## Honest size of the contribution
-- **A solid, carefully validated empirical security-measurement paper.** It is not a theoretical breakthrough;
-  the theory is classical and is used diagnostically.
+- **Kind of paper.** It is a method paper with a strong empirical validation, which is a better fit for a
+  top security journal than the earlier measurement-only framing. The mathematics is elementary and is
+  presented as such. The novelty lies in posing the capture-requirement question, the derivation method, the
+  gap taxonomy and the validation.
 - **Strongest assets:**
-  - same-run paired measurement with kernel ground truth for every descriptor;
-  - protocols committed before each run;
-  - failures and corrections reported openly;
-  - a practical, testable recommendation.
-- **Main residual weaknesses:**
-  - Only one monitor shows the effect.
-  - No demonstrated change of a shipped detection. This was deliberately not attempted before disclosure;
-    static reachability shows which error classes could reach one.
-  - One kernel for the real programs; author-chosen programs; no containers or daemons; local self-asserted
-    timestamps; an AI-assisted pipeline.
+  - a solution that is deployable today;
+  - pre-registered live validation with kernel ground truth;
+  - baselines including a recent S&P system;
+  - a cost result showing that correctness does not cost more;
+  - an 11-release analysis.
+- **Main residual weaknesses (stated in the paper):**
+  - Live validation covers one monitor; the generality beyond Falco is argued, not measured.
+  - No demonstrated change in a shipped detection. This is excluded by the ethics boundary before
+    disclosure.
+  - One sandbox kernel for the program studies; the identity grid ran on three kernels.
+  - The programs were chosen by the authors; there are no containers or long-running daemons.
+  - Protocols are time-stamped locally and self-asserted.
+  - The pipeline is AI-assisted.
 
-## Venue
-Computers & Security remains a good fit (applied security measurement with a defensive recommendation).
-Expected outcome on submission: a major revision is the most likely first decision. Acceptance cannot be
-guaranteed or quantified honestly.
+## Verification status
+- 173/173 claims recomputed from raw records.
+- The synthesis, baseline and longitudinal outputs are regenerated byte- or JSON-identically from the
+  committed scripts.
+- REPLAY_PLACEHOLDER
+
+## Venue and outlook
+- **Venues.** IEEE TDSC or ACM TOPS are now realistic targets, because the method is general and the
+  validation is substantial. Computers & Security remains the safer fit.
+- **Outcome.** A major revision is the most likely first decision at any of them. The most likely reviewer
+  request is a second monitor. Acceptance cannot be guaranteed or quantified honestly.
 
 ## Remaining actions only the author can take
-- Disclosure clearance; then `\submissiontrue`.
-- Byline and declarations.
-- Venue and fee confirmation.
-- A human expert read.
-- Optionally:
-  - a laptop/KVM rerun of W4 on a second kernel;
-  - a libsinsp patch implementing the abstain rule, for an upstream proposal after disclosure.
+- Disclosure clearance (D1/D2 and the configuration findings); then `\submissiontrue`.
+- Byline and declarations; venue and fee confirmation.
+- A human expert read and, ideally, a human replay using the package.
+- Optional:
+  - a KVM rerun of W5 on a second kernel (the existing laptop package can be adapted);
+  - an upstream proposal after disclosure (a setpgid handler, SCM_RIGHTS taken from the event, a derived
+    state list).
 
 ## Other manuscripts
-joint-counts and shared-order are preserved unchanged. joint-counts is a careful application of transport and
-LP results with indirect security content. A measurement or operations-research venue suits it better than a
-security journal.
+joint-counts and shared-order are unchanged.

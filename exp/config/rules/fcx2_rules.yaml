@@ -1,0 +1,6 @@
+# Harness-only rule (re-measurement, 2026-12-14). Fires on marker opens; prints Falco's reconstructed fields.
+- rule: fcx2 marker
+  desc: harness marker open
+  condition: evt.type in (open, openat, openat2) and fd.name startswith "/tmp/fcx/m_"
+  output: "FCX2 %fd.name uid=%user.uid gid=%group.gid capeff=[%thread.cap_effective] capprm=[%thread.cap_permitted] pid=%proc.pid tid=%thread.tid"
+  priority: WARNING

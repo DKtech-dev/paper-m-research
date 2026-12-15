@@ -159,6 +159,18 @@ PASS W4 E4 stdio-origin file errors: file / pipe condition
 PASS reachability: shipped rules reading fd-name / identity / capability fields
 PASS reachability: fd-name rules evaluate only open/openat/openat2
 PASS corrected census: pipe and pipe2 uncaptured under repair+default in every release; 0.45.2 candidate events
+PASS synthesis: |S| / equals Falco's ES selection / custom_set size
+PASS synthesis: default capture gaps; repair+rules gap count; handler gaps; instrumentation gaps
+PASS synthesis: ES vs E1 dropped calls
+PASS synthesis across 11 releases: S range; default gaps identical; repair gap range; setpgid always unhandled
+PASS W5: drops 0 in all instances; no missing joins
+PASS W5 errors file/pipe/socket/other/malformed-open: E1, E4, E9, ES
+PASS W5 denominators files/pipes/sockets/other (E1)
+PASS W5 model agreement E1, E4, E9, ES
+PASS GS: per-view identity, class totals, drops, unshare caps
+PASS baselines: total state-changing calls; missed by eAudit / repair / E9 / default / synthesized
+PASS baselines: eAudit misses fcntl 280, close_range 11, epoll_create1 6, openat2 1
+PASS COST3: Falco ticks medians E1/E4/ES; sys medians none/E1/E4/ES; ES-E1 median; rounds ES<E1
 PASS normalization: live-realpath fallback used only for system library links
 
-161/161 claims reproduced from raw records
+173/173 claims reproduced from raw records

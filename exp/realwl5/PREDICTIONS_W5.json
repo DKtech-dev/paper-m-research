@@ -1,0 +1,433 @@
+{
+ "E1|archive": {
+  "file|n": 83,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 10
+ },
+ "E1|build": {
+  "file|n": 463,
+  "open_malformed": 0,
+  "pipe|n": 173,
+  "socket|n": 2
+ },
+ "E1|compileall": {
+  "file|n": 1176,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "E1|edit": {
+  "file|n": 125,
+  "open_malformed": 0,
+  "pipe|n": 40,
+  "socket|n": 2
+ },
+ "E1|fileops": {
+  "file|n": 136,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 2
+ },
+ "E1|git": {
+  "file|n": 364,
+  "open_malformed": 0,
+  "pipe|n": 7,
+  "socket|n": 2
+ },
+ "E1|gitlocal": {
+  "file|n": 798,
+  "open_malformed": 0,
+  "pipe|n": 53,
+  "socket|n": 2
+ },
+ "E1|makerec": {
+  "file|n": 44,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 2
+ },
+ "E1|net": {
+  "file|n": 101,
+  "open_malformed": 0,
+  "other|n": 2,
+  "socket|n": 9
+ },
+ "E1|perl": {
+  "file|n": 40,
+  "open_malformed": 0,
+  "pipe|n": 24,
+  "socket|n": 2
+ },
+ "E1|python": {
+  "file|n": 128,
+  "open_malformed": 0,
+  "other|n": 1,
+  "pipe|n": 10,
+  "socket|n": 2
+ },
+ "E1|shell": {
+  "file|n": 99,
+  "open_malformed": 0,
+  "pipe|n": 75,
+  "socket|n": 2
+ },
+ "E1|text": {
+  "file|n": 65,
+  "open_malformed": 0,
+  "pipe|n": 29,
+  "socket|n": 2
+ },
+ "E1|venv": {
+  "file|n": 2819,
+  "open_malformed": 0,
+  "other|n": 3,
+  "pipe|n": 75,
+  "socket|n": 2
+ },
+ "E1|zip": {
+  "file|n": 59,
+  "open_malformed": 0,
+  "pipe|n": 6,
+  "socket|n": 2
+ },
+ "E1|zipapp": {
+  "file|n": 180,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "E4|archive": {
+  "file|n": 83,
+  "file|unknown|program": 1,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "pipe|unknown|program": 5,
+  "pipe|unknown|stdio": 7,
+  "socket|n": 10
+ },
+ "E4|build": {
+  "file|n": 463,
+  "open_malformed": 0,
+  "pipe|n": 173,
+  "pipe|stale|program": 12,
+  "pipe|unknown|program": 156,
+  "pipe|unknown|stdio": 5,
+  "socket|n": 2
+ },
+ "E4|compileall": {
+  "file|n": 1176,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "E4|edit": {
+  "file|n": 125,
+  "file|unknown|program": 1,
+  "open_malformed": 0,
+  "pipe|n": 40,
+  "pipe|stale|program": 3,
+  "pipe|unknown|program": 21,
+  "pipe|unknown|stdio": 16,
+  "socket|n": 2
+ },
+ "E4|fileops": {
+  "file|n": 136,
+  "file|stale|program": 6,
+  "file|unknown|program": 13,
+  "open_malformed": 6,
+  "pipe|n": 12,
+  "pipe|unknown|stdio": 12,
+  "socket|n": 2
+ },
+ "E4|git": {
+  "file|n": 364,
+  "open_malformed": 0,
+  "pipe|n": 7,
+  "pipe|unknown|program": 6,
+  "pipe|unknown|stdio": 1,
+  "socket|n": 2
+ },
+ "E4|gitlocal": {
+  "file|n": 798,
+  "open_malformed": 0,
+  "pipe|n": 53,
+  "pipe|unknown|program": 53,
+  "socket|n": 2
+ },
+ "E4|makerec": {
+  "file|n": 44,
+  "file|unknown|stdio": 1,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "pipe|unknown|stdio": 12,
+  "socket|n": 2
+ },
+ "E4|net": {
+  "file|n": 101,
+  "file|unknown|launcher": 20,
+  "open_malformed": 0,
+  "other|n": 2,
+  "other|unknown|program": 2,
+  "socket|n": 9,
+  "socket|unknown|program": 3
+ },
+ "E4|perl": {
+  "file|n": 40,
+  "file|unknown|stdio": 1,
+  "open_malformed": 0,
+  "pipe|n": 24,
+  "pipe|unknown|program": 19,
+  "pipe|unknown|stdio": 5,
+  "socket|n": 2
+ },
+ "E4|python": {
+  "file|n": 128,
+  "open_malformed": 0,
+  "other|n": 1,
+  "other|unknown|program": 1,
+  "pipe|n": 10,
+  "pipe|unknown|program": 6,
+  "pipe|unknown|stdio": 4,
+  "socket|n": 2
+ },
+ "E4|shell": {
+  "file|n": 99,
+  "file|unknown|program": 1,
+  "file|unknown|stdio": 5,
+  "open_malformed": 0,
+  "pipe|n": 75,
+  "pipe|stale|program": 5,
+  "pipe|unknown|program": 12,
+  "pipe|unknown|stdio": 58,
+  "socket|n": 2
+ },
+ "E4|text": {
+  "file|n": 65,
+  "open_malformed": 0,
+  "pipe|n": 29,
+  "pipe|stale|program": 3,
+  "pipe|unknown|program": 18,
+  "pipe|unknown|stdio": 8,
+  "socket|n": 2
+ },
+ "E4|venv": {
+  "file|n": 2819,
+  "file|unknown|program": 11,
+  "open_malformed": 0,
+  "other|n": 3,
+  "other|unknown|program": 3,
+  "pipe|n": 75,
+  "pipe|stale|program": 12,
+  "pipe|unknown|program": 63,
+  "socket|n": 2
+ },
+ "E4|zip": {
+  "file|n": 59,
+  "open_malformed": 0,
+  "pipe|n": 6,
+  "pipe|stale|program": 1,
+  "pipe|unknown|program": 2,
+  "pipe|unknown|stdio": 3,
+  "socket|n": 2
+ },
+ "E4|zipapp": {
+  "file|n": 180,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "E9|archive": {
+  "file|n": 83,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 10
+ },
+ "E9|build": {
+  "file|n": 463,
+  "open_malformed": 0,
+  "pipe|n": 173,
+  "socket|n": 2
+ },
+ "E9|compileall": {
+  "file|n": 1176,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "E9|edit": {
+  "file|n": 125,
+  "open_malformed": 0,
+  "pipe|n": 40,
+  "socket|n": 2
+ },
+ "E9|fileops": {
+  "file|n": 136,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 2
+ },
+ "E9|git": {
+  "file|n": 364,
+  "open_malformed": 0,
+  "pipe|n": 7,
+  "socket|n": 2
+ },
+ "E9|gitlocal": {
+  "file|n": 798,
+  "open_malformed": 0,
+  "pipe|n": 53,
+  "socket|n": 2
+ },
+ "E9|makerec": {
+  "file|n": 44,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 2
+ },
+ "E9|net": {
+  "file|n": 101,
+  "file|unknown|launcher": 20,
+  "open_malformed": 0,
+  "other|n": 2,
+  "other|unknown|program": 2,
+  "socket|n": 9,
+  "socket|unknown|program": 3
+ },
+ "E9|perl": {
+  "file|n": 40,
+  "open_malformed": 0,
+  "pipe|n": 24,
+  "socket|n": 2
+ },
+ "E9|python": {
+  "file|n": 128,
+  "open_malformed": 0,
+  "other|n": 1,
+  "other|unknown|program": 1,
+  "pipe|n": 10,
+  "socket|n": 2
+ },
+ "E9|shell": {
+  "file|n": 99,
+  "open_malformed": 0,
+  "pipe|n": 75,
+  "socket|n": 2
+ },
+ "E9|text": {
+  "file|n": 65,
+  "open_malformed": 0,
+  "pipe|n": 29,
+  "socket|n": 2
+ },
+ "E9|venv": {
+  "file|n": 2819,
+  "open_malformed": 0,
+  "other|n": 3,
+  "other|unknown|program": 3,
+  "pipe|n": 75,
+  "socket|n": 2
+ },
+ "E9|zip": {
+  "file|n": 59,
+  "open_malformed": 0,
+  "pipe|n": 6,
+  "socket|n": 2
+ },
+ "E9|zipapp": {
+  "file|n": 180,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "ES|archive": {
+  "file|n": 83,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 10
+ },
+ "ES|build": {
+  "file|n": 463,
+  "open_malformed": 0,
+  "pipe|n": 173,
+  "socket|n": 2
+ },
+ "ES|compileall": {
+  "file|n": 1176,
+  "open_malformed": 0,
+  "socket|n": 2
+ },
+ "ES|edit": {
+  "file|n": 125,
+  "open_malformed": 0,
+  "pipe|n": 40,
+  "socket|n": 2
+ },
+ "ES|fileops": {
+  "file|n": 136,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 2
+ },
+ "ES|git": {
+  "file|n": 364,
+  "open_malformed": 0,
+  "pipe|n": 7,
+  "socket|n": 2
+ },
+ "ES|gitlocal": {
+  "file|n": 798,
+  "open_malformed": 0,
+  "pipe|n": 53,
+  "socket|n": 2
+ },
+ "ES|makerec": {
+  "file|n": 44,
+  "open_malformed": 0,
+  "pipe|n": 12,
+  "socket|n": 2
+ },
+ "ES|net": {
+  "file|n": 101,
+  "open_malformed": 0,
+  "other|n": 2,
+  "socket|n": 9
+ },
+ "ES|perl": {
+  "file|n": 40,
+  "open_malformed": 0,
+  "pipe|n": 24,
+  "socket|n": 2
+ },
+ "ES|python": {
+  "file|n": 128,
+  "open_malformed": 0,
+  "other|n": 1,
+  "pipe|n": 10,
+  "socket|n": 2
+ },
+ "ES|shell": {
+  "file|n": 99,
+  "open_malformed": 0,
+  "pipe|n": 75,
+  "socket|n": 2
+ },
+ "ES|text": {
+  "file|n": 65,
+  "open_malformed": 0,
+  "pipe|n": 29,
+  "socket|n": 2
+ },
+ "ES|venv": {
+  "file|n": 2819,
+  "open_malformed": 0,
+  "other|n": 3,
+  "pipe|n": 75,
+  "socket|n": 2
+ },
+ "ES|zip": {
+  "file|n": 59,
+  "open_malformed": 0,
+  "pipe|n": 6,
+  "socket|n": 2
+ },
+ "ES|zipapp": {
+  "file|n": 180,
+  "open_malformed": 0,
+  "socket|n": 2
+ }
+}

@@ -69,3 +69,37 @@ See NOVELTY_ASSESSMENT.md and journal/REJECTION_RISK_REGISTER.md for the outcome
 
 The direction decision stands. The claimed effect is smaller and more precisely located than in the
 first draft, and is now better supported.
+
+## Second redirection (2026-12-15): from a measured failure to a method that prevents it
+**Why.** The user's critique was that the paper was Falco-specific, offered no independently validated
+solution, and lacked baselines, diverse workloads and a performance evaluation. That critique was correct.
+A measurement of one monitor's configuration failure, however careful, is read as a bug report.
+
+**What changed.** The contribution is now an answer to a question every state-reconstructing monitor faces:
+*which events must it capture for the fields its rules read?*
+1. **Theorem 2 (capture sufficiency and necessity).** If every kernel writer of a field family is observed
+   and the handlers are correct for that family, the monitor's mirror equals the kernel state at every
+   observed event. If a writer that the workload can invoke is not observed, the field is not determined,
+   and no reconstruction can be correct.
+2. **A monitor-independent requirement map.** It is written from kernel semantics, not from any monitor,
+   and lists the writers for each field family: descriptor table, cwd, credentials, capabilities and process.
+3. **A synthesis tool (capsynth.py).** It combines rule fields, the map and the monitor's handler table.
+   - Output: the capture set.
+   - Gap report: capture gaps (configuration), handler gaps (monitor code) and instrumentation gaps (driver).
+4. **Validation of the synthesized configuration (ES).** Pre-registered (PREREG-W5/GS), against kernel ground
+   truth:
+   - 16 programs including descriptor passing, UDP, TCP and epoll;
+   - the 4,482-sequence identity grid.
+5. **Baselines:**
+   - the Falco default;
+   - `repair`;
+   - a hand-fixed list (E9);
+   - eAudit's expert-curated list (IEEE S&P 2024).
+6. **Cost (COST3).** Counterbalanced, 8 rounds, with a network-heavy workload.
+7. **Generality over time.** The tool runs on 11 releases unchanged.
+
+**What is general and what is not.**
+- **General:** the theorem, the requirement map and the method. The only monitor-specific input is the
+  handler set, which any monitor with selectable events and a dispatch table has.
+- **Measured:** live validation is on Falco only. "Beyond Falco" in the paper says what another monitor must
+  expose and states that no other monitor was measured.

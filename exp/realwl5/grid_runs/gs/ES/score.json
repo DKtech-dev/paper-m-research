@@ -1,0 +1,415 @@
+{
+ "config": "ES",
+ "drops": 0,
+ "valid_run": true,
+ "all_counts_match": true,
+ "mismatches": {},
+ "grid_per_view_agreement": [
+  8964,
+  8964
+ ],
+ "missing": {},
+ "duplicate_marker_alerts": 0,
+ "other_rules": {
+  "fcx2 fd probe": 160
+ },
+ "incoherent_fd_values": {},
+ "comparison": {
+  "F0|fd|fdname": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "F1|fd|fdname": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "F2|fd|fdname": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "F3|fd|fdname": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K1|mid|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K1|mid|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K1|mid|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K1|post|capE": {
+   "pred": [
+    20,
+    20
+   ],
+   "obs": [
+    20,
+    20
+   ],
+   "match": true
+  },
+  "K1|post|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K1|post|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K2|mid|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K2|mid|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K2|mid|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K2|post|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K2|post|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K2|post|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K3|k3|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K3|k3|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "K3|k3|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "N1x|mid|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "N1x|post|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "N1x|post|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "P1|p1|capE": {
+   "pred": [
+    20,
+    20
+   ],
+   "obs": [
+    20,
+    20
+   ],
+   "match": true
+  },
+  "P1|p1|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "P1|p1|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "X1|x1|capE": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "X1|x1|capP": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "X1|x1|uid": {
+   "pred": [
+    0,
+    20
+   ],
+   "obs": [
+    0,
+    20
+   ],
+   "match": true
+  },
+  "gid_grid|mid|id": {
+   "pred": [
+    0,
+    2241
+   ],
+   "obs": [
+    0,
+    2241
+   ],
+   "match": true
+  },
+  "gid_grid|post|id": {
+   "pred": [
+    540,
+    2241
+   ],
+   "obs": [
+    540,
+    2241
+   ],
+   "match": true
+  },
+  "uid_grid|mid|capE": {
+   "pred": [
+    1494,
+    2241
+   ],
+   "obs": [
+    1494,
+    2241
+   ],
+   "match": true
+  },
+  "uid_grid|mid|capP": {
+   "pred": [
+    664,
+    2241
+   ],
+   "obs": [
+    664,
+    2241
+   ],
+   "match": true
+  },
+  "uid_grid|mid|id": {
+   "pred": [
+    0,
+    2241
+   ],
+   "obs": [
+    0,
+    2241
+   ],
+   "match": true
+  },
+  "uid_grid|post|capE": {
+   "pred": [
+    1716,
+    2241
+   ],
+   "obs": [
+    1716,
+    2241
+   ],
+   "match": true
+  },
+  "uid_grid|post|capP": {
+   "pred": [
+    980,
+    2241
+   ],
+   "obs": [
+    980,
+    2241
+   ],
+   "match": true
+  },
+  "uid_grid|post|id": {
+   "pred": [
+    408,
+    2241
+   ],
+   "obs": [
+    408,
+    2241
+   ],
+   "match": true
+  }
+ }
+}

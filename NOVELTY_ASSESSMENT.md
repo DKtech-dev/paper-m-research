@@ -44,3 +44,19 @@ Theorem 1 classifies stale and malformed names as failures to abstain: the repor
 the observed history. This yields a parser fix with no capture cost, which is to report unknown. In the model
 this removes all stale names under E4. We found no prior statement of this design rule for monitors. It is a
 modest but genuine use of the theory.
+
+## Re-assessment after the synthesis redirection (2026-12-15)
+| Claim | Nearest prior work (verified) | Verdict |
+|---|---|---|
+| Capture sufficiency/necessity theorem for state-mirroring monitors | Observer theory (Özveren & Willsky 1990); provenance "completeness" goals (Hi-Fi, LPM, CamFlow) | **Modest novelty.** Elementary once stated, but we located no statement that ties rule-read fields to required capture with a necessity direction. Presented as a lemma-level theorem, not as deep mathematics. |
+| Deriving a monitor's capture set from the fields its rules read | eAudit (Sekar et al., S&P 2024) fixes a curated list of 80 calls; Falco's adaptive selection unions rule events with a hand-maintained state list | **Novel as a method and tool, as far as we found.** It differs from curation (eAudit, Falco `repair`) and from rule-event selection (Falco default). |
+| Dual of syscall-allowlist synthesis | sysfilter (RAID 2020) and temporal specialization (USENIX Sec 2020) derive the calls a program *may make*, in order to filter them | **Different problem.** We derive the calls a monitor *must see*. Cited, with the distinction stated. |
+| Gap taxonomy (capture / handler / instrumentation) found automatically | none located | **Novel as reported.** It finds a persistent handler gap (setpgid) and driver gaps (setfsuid, setfsgid, setgroups, …). |
+| Curated list misses descriptor-table writes | eAudit Table 1 omits fcntl, close_range, epoll_create1 and openat2 | **Measured: 2.0% of state-changing calls in our traces.** Caveats are stated: eAudit's purpose differs, its graphs were not measured, and "state-changing" is defined by our map. |
+
+**Still not novel:** shadow-state drift (Garfinkel 2003; Datadog 2026), observer theory itself, and
+monotonicity results.
+
+**Strongest remaining attack.** "One monitor, so the generality is argued rather than shown." This is not
+removable offline at ₹0: no second rule-driven userspace-reconstructing monitor is available offline. It is
+stated in the paper.

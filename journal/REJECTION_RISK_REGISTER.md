@@ -42,3 +42,15 @@ Reviews: two in-project AI adversarial reviews in this session. These are not pe
 | R25 | Remedy/cost contradiction | RESOLVED | The default base set is recommended. E9's cost is not measured, which is stated |
 | R26 | Protocol commits not in the user's repository | MITIGATED | The commits are in the evidence repository (history bundle in the package) |
 | R27 | No containers or long-lived daemons | RESIDUAL | Stated in Threats |
+
+## Update after the synthesis redirection (2026-12-15)
+
+| # | Risk | Status | Action |
+|---|---|---|---|
+| R28 | "Falco-specific; no general method" | MITIGATED | Theorem 2 and a monitor-independent requirement map; capsynth needs only rule fields and a handler set. Live validation is still Falco-only (see R6) |
+| R29 | "No proposed solution, or not validated" | RESOLVED | The synthesized configuration ES was deployed in Falco with no code change (`custom_set`); pre-registered W5 (16 programs) and GS (identity grid). No configuration-induced error; the default's unshare gap was closed (20/20 vs 0/20) |
+| R30 | Weak baselines | MITIGATED | Default, `repair`, hand-fixed E9 and eAudit's curated list. The circularity of the trace-coverage count (ES's 0 is by construction) is stated; eAudit's different purpose is stated |
+| R31 | No performance evaluation | MITIGATED | COST3: 8 counterbalanced rounds; ES ≤ default (7/8); workload system time reported. One VM, 10 ms timer resolution, short workload: stated |
+| R32 | Requirement map incomplete | MITIGATED (pending review) | Map covers fd/cwd/cred/caps/proc writers. The tool reports instrumentation gaps where the driver has no event. Omissions such as io_uring-created descriptors are out of scope unless the monitor instruments them; to be confirmed by the third AI review |
+| R33 | ES leaves 6 SCM_RIGHTS errors | MITIGATED | Correctly attributed to a handler race (/proc read), i.e. a violation of Theorem 2's handler-correctness premise; not fixable by configuration; reported in the abstract's wording ("configuration-induced") |
+| R34 | Reproducibility depends on the authors' scripts | MITIGATED | A fresh-context AI agent replay from the git bundle with independent re-implementations; human replay EXTERNAL |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check 161 assertions (99 legacy + session-7 real-program, census, prevalence, cost and paired checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
+"""Check 173 assertions (99 legacy + real-program, census, prevalence, cost, paired, and capture-synthesis checks) against raw records and stored summaries. See assurance/README.md for the current evidence map.
 Usage: python3 -I journal/check_claims.py <repo_root> <laptop_unpacked_dir> <retest_unpacked_dir>
   laptop dir: contains vm-a/<build>/ and vm-b/<build>/ (from paperM_laptop_results_*.tar.gz)
   retest dir: contains ubuntu/ and debian/ (from review/evidence/{ubuntu,debian}.tgz)
@@ -464,6 +464,55 @@ FIG2 = {"workloads": _W,
         "pipe_err": [sum(v for k, v in W4["file"]["programs"][p]["E4"]["errors"].items() if k.startswith("pipe|")) for p in _W]}
 json.dump(FIG2, open(_figdir / "fig2_data.json", "w"), indent=1)
 
+# --- 14. capture-requirement synthesis: tool output, W5, grid under ES, baselines, COST3 -------------------
+SY = ROOT / "exp/synth"; W5D = ROOT / "exp/realwl5"
+_syn = json.load(open(SY / "synth_shipped.json"))
+claim("synthesis: |S| / equals Falco's ES selection / custom_set size", [67, True, 57],
+      [len(_syn["synthesized_capture_set"]), set(_syn["synthesized_capture_set"]) == set(json.load(open(W5D / "capture_ES.json"))), len(_syn["custom_set"])])
+claim("synthesis: default capture gaps; repair+rules gap count; handler gaps; instrumentation gaps",
+      [["bpf", "setns", "unshare"], 31, ["setpgid"], ["fanotify_init", "perf_event_open", "setfsgid", "setfsuid", "setgroups"]],
+      [_syn["configs"]["E1"]["capture_gaps"], len(_syn["configs"]["E4"]["capture_gaps"]), _syn["handler_gaps"], _syn["instrumentation_gaps"]])
+claim("synthesis: ES vs E1 dropped calls", ["getsockopt", "mount", "prlimit", "recvfrom", "sendmmsg", "setrlimit", "shutdown", "umount", "umount2"],
+      _syn["configs"]["E1"]["captured_but_not_required"])
+_sl = json.load(open(SY / "synth_longitudinal.json"))
+claim("synthesis across 11 releases: S range; default gaps identical; repair gap range; setpgid always unhandled",
+      [[63, 67], True, [19, 31], True],
+      [[min(v["S"] for v in _sl.values()), max(v["S"] for v in _sl.values())], all(v["default_gaps"] == ["bpf", "setns", "unshare"] for v in _sl.values()),
+       [min(len(v["repair_gaps"]) for v in _sl.values()), max(len(v["repair_gaps"]) for v in _sl.values())], all("setpgid" in v["handler_gaps"] for v in _sl.values())])
+for _m in ("fdsim5", "score5"):
+    sys.modules.pop(_m, None)
+sys.path.insert(0, str(W5D))
+_s5 = importlib.import_module("score5")
+W5 = _s5.score(str(W5D / "runs/w5"), _s5.PROGS)
+def _w5(c):
+    err = Counter(); n = Counter(); ag = sc = miss = om = 0
+    for v in W5["programs"].values():
+        x = v[c]; ag += x["agree"]; sc += x["scored"]; miss += x["close_missing"] + x["opens_missing"]; n.update(x["n"]); err.update(x["errors"])
+        om += sum(val for k, val in x["open_confusion"].items() if k.endswith("->malformed"))
+    e = lambda kind: sum(v for k, v in err.items() if k.startswith(kind + "|"))
+    return [e("file"), e("pipe"), e("socket"), e("other"), om, ag, sc, miss]
+claim("W5: drops 0 in all instances; no missing joins", True, all(v == 0 for v in W5["drops"].values()) and all(_w5(c)[7] == 0 for c in _s5.CFGS))
+claim("W5 errors file/pipe/socket/other/malformed-open: E1, E4, E9, ES",
+      [[6, 0, 0, 0, 0], [60, 528, 3, 6, 6], [20, 0, 3, 6, 0], [6, 0, 0, 0, 0]], [_w5(c)[:5] for c in ("E1", "E4", "E9", "ES")])
+claim("W5 denominators files/pipes/sockets/other (E1)", [6645, 528, 47, 6],
+      [sum(W5["programs"][p]["E1"]["n"].get(k, 0) for p in _s5.PROGS) for k in ("file", "pipe", "socket", "other")])
+claim("W5 model agreement E1, E4, E9, ES", [[7220, 7226], [7226, 7226], [7226, 7226], [7220, 7226]], [_w5(c)[5:7] for c in ("E1", "E4", "E9", "ES")])
+_gs = json.load(open(W5D / "grid_runs/gs/ES/score.json"))
+claim("GS: per-view identity, class totals, drops, unshare caps", [[8964, 8964], True, 0, [0, 20]],
+      [_gs["grid_per_view_agreement"], _gs["all_counts_match"], _gs["drops"], _gs["comparison"]["N1x|post|capE"]["obs"]])
+_bc = json.load(open(SY / "baseline_coverage.json"))
+_o = _bc["observed_missed_state_only"]
+claim("baselines: total state-changing calls; missed by eAudit / repair / E9 / default / synthesized", [14968, 298, 429, 39, 0, 0],
+      [sum(_bc["trace_counts_state_only"].values()), _o["eAudit (Table 1)"]["observed_missed"], _o["Falco repair+rules (E4)"]["observed_missed"],
+       _o["hand-fixed (E9)"]["observed_missed"], _o["Falco default (E1)"]["observed_missed"], _o["synthesized (ES)"]["observed_missed"]])
+claim("baselines: eAudit misses fcntl 280, close_range 11, epoll_create1 6, openat2 1", [280, 11, 6, 1],
+      [_o["eAudit (Table 1)"]["by_call"].get(k, 0) for k in ("fcntl", "close_range", "epoll_create1", "openat2")])
+_c3 = [l.split("\t") for l in open(ROOT / "exp/cost3/cost3.tsv").read().split("\n") if l]
+_m3 = {c: _st.median(int(r[2]) for r in _c3 if r[1] == c) for c in ("E1", "E4", "ES")}
+_sy = {c: round(_st.median(float(r[4]) for r in _c3 if r[1] == c), 2) for c in ("none", "E1", "E4", "ES")}
+_d = [int([r for r in _c3 if r[0] == str(k) and r[1] == "ES"][0][2]) - int([r for r in _c3 if r[0] == str(k) and r[1] == "E1"][0][2]) for k in range(1, 9)]
+claim("COST3: Falco ticks medians E1/E4/ES; sys medians none/E1/E4/ES; ES-E1 median; rounds ES<E1",
+      [[22.0, 18.5, 19.0], [0.46, 0.56, 0.53, 0.49], -3.0, 7], [[_m3["E1"], _m3["E4"], _m3["ES"]], [_sy[c] for c in ("none", "E1", "E4", "ES")], _st.median(_d), sum(x < 0 for x in _d)])
 print("normalization: matches needing live realpath fallback =", _sr.FALLBACK[0], sorted(_sr.FALLBACK_DIRS))
 claim("normalization: live-realpath fallback used only for system library links", ["/lib/x86_64-linux-gnu"], sorted(_sr.FALLBACK_DIRS))
 fails = [r for r in results if not r[1]]

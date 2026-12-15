@@ -16,7 +16,7 @@
 \begin{document}
 \maketitle
 
-Theorem numbers match the paper (Theorems 1--3); lemmas and propositions that appear only here are numbered S1, S2, \ldots
+Theorem numbers match the paper (Theorems 1--4; Theorem 2 is proved in its own section below); lemmas and propositions that appear only here are numbered S1, S2, \ldots
 
 \section{Model}
 \begin{definition}[Kernel, observation, monitor]
@@ -60,13 +60,13 @@ The surviving state $x\in P$ has a consistent successor with value $\varphi(x(f)
 
 \subsection{Configurations}
 The prior is common and every fine history projects by label deletion to the coarse history of the same run. A configuration $\kappa$ fixes $\Sigma_o(\kappa)$; the kernel, the observation map on observed labels and the monitor code are shared. Configurations are compared at events observed under both (in particular at markers); after an event observed only by $\kappa_2$ the two estimates refer to different time points and are not compared.
-\begin{theorem}[Information monotonicity; paper Theorem 2]
+\setcounter{theorem}{2}\begin{theorem}[Information monotonicity; paper Theorem 3]
 If $\Sigma_o(\kappa_1)\subseteq\Sigma_o(\kappa_2)$ then, at every event of a run observed under both configurations, $E_{\kappa_2}(h_{\kappa_2})\subseteq E_{\kappa_1}(h_{\kappa_1})$; D under $\kappa_1$ implies D under $\kappa_2$.
 \end{theorem}
 \begin{proof}
 Initially $h=\varepsilon$ under both configurations and both estimates equal $X_0$. Let $Q_1=\mathrm{UR}_{\kappa_1}(E_{\kappa_1})$ at the last common event. Induction over the run with the invariant $E_{\kappa_2}\subseteq Q_1$ after each $\kappa_2$ observation since the last common event. Base: at a common event $E_{\kappa_2}\subseteq E_{\kappa_1}\subseteq Q_1$. (a) Labels unobservable to both: $\Sigma_u(\kappa_2)\subseteq\Sigma_u(\kappa_1)$, and $Q_1$ is closed under $\kappa_1$-unobservable steps, so $\mathrm{UR}_{\kappa_2}(E_{\kappa_2})\subseteq Q_1$ by induction on the length of the unobservable chain (closure monotonicity). (b) A label observed only by $\kappa_2$ is unobservable for $\kappa_1$; its consistent successors of states in $Q_1$ lie in $Q_1$. (c) At the next event observed by both, both configurations see the same observation $o$ and $E'_{\kappa_2}=\mathrm{Post}_o(\mathrm{UR}_{\kappa_2}(E_{\kappa_2}))\subseteq\mathrm{Post}_o(Q_1)=E'_{\kappa_1}$, since $\mathrm{Post}_o$ is monotone. The cases (a), (b), the base and the step in (c) are each proved by SMT over uninterpreted sorts (\url{model/z3_config.py}). \qedhere
 \end{proof}
-\begin{theorem}[Non-monotonicity and certificate; paper Theorem 3]
+\begin{theorem}[Non-monotonicity and certificate; paper Theorem 4]
 For a fixed monitor, adding observable labels can change GC in either direction. If $\Sigma_o(\kappa_1)\subseteq\Sigma_o(\kappa_2)$ and, at a common event, $E_{\kappa_2}\neq\emptyset$, $f$ is GC under $\kappa_1$ and not GC under $\kappa_2$, then $f$ is determined under $\kappa_2$ and GI there.
 \end{theorem}
 \begin{proof}
@@ -81,8 +81,8 @@ Check & Scope & Result\\
 \midrule
 Recursive vs brute-force estimate & 471,372 histories & 0 mismatches\\
 Theorem 1, Prop.~S1 conditions, Prop.~S2 & 1.70\,M field-views, 1.58\,M steps & 0 failures\\
-Theorems 2--3 (three runs) & 2,009,176 field-views & 0 failures\\
-Theorem 3: GC lost with more capture & same & 10,773 field-views\\
+Theorems 3--4 (three runs) & 2,009,176 field-views & 0 failures\\
+Theorem 4: GC lost with more capture & same & 10,773 field-views\\
 Earlier necessity/persistence claims & same systems & $>10^5$ counterexamples\\
 SMT (Z3) lemmas, uninterpreted sorts & 12 lemmas & proved; 4 controls not provable\\
 Named counterexample suite & 25 assertions & 25 pass\\
@@ -384,6 +384,52 @@ After recursive macro and list expansion of the 0.45.2 shipped rules:
 \item five enabled rules read \texttt{fd.name}, \texttt{fd.directory} or \texttt{fd.filename}, all on \texttt{open}, \texttt{openat} or \texttt{openat2};
 \item three read identity fields, on \texttt{execve}/\texttt{execveat} or open events;
 \item two read capability sets, on module-load or open events.
+\end{itemize}
+
+
+\section{Capture sufficiency and necessity (paper Theorem 2)}
+\textbf{Setting.} Let $F$ be a field family with kernel projection $\pi_F$. Let $W_F$ be the set of labels $\sigma$ for which some step $x\xrightarrow{\sigma}x'$ has $\pi_F(x)\neq\pi_F(x')$. The monitor's $F$-state after history $h$ is $m_F(h)$. The handlers are $F$-correct if $m_F(h)=\pi_F(x)$ and an observed step $x\xrightarrow{\sigma}x'$ with observation $o$ imply $m_F(h\cdot o)=\pi_F(x')$.
+
+\textbf{Sufficiency.}
+\begin{itemize}
+\item \emph{Claim.} If $W_F\subseteq\Sigma_o(\kappa)$, then for every run whose first state satisfies $m_F(\varepsilon)=\pi_F(x_0)$, the equality $m_F(h)=\pi_F(x)$ holds at every observed event.
+\item \emph{Induction hypothesis.} Over the run's steps, assume the equality holds after the last observed event.
+\item \emph{Unobserved steps.} An unobserved step has a label outside $\Sigma_o(\kappa)$, hence outside $W_F$, so it does not change $\pi_F$; it does not change $m_F$ either, since $m_F$ changes only on observations.
+\item \emph{Observed steps.} At the next observed step, $F$-correctness re-establishes the equality.
+\end{itemize}
+
+\textbf{Necessity.}
+\begin{itemize}
+\item \emph{Claim.} Let $\sigma\in W_F\setminus\Sigma_o(\kappa)$, and suppose some reachable state $x$ admits $x\xrightarrow{\sigma}x'$ with $\pi_F(x)\neq\pi_F(x')$, while the run that omits this step is also possible: the program may or may not issue the call. Then at the next observed event whose observation does not read $F$, $f$ is not determined.
+\item \emph{Two consistent runs.} Both runs produce the same observations up to that event, because $\sigma$ is unobservable and the subsequent observed step reads no field of $F$. So $E(h)$ contains states that differ in $\pi_F$.
+\item \emph{Conclusion.} By Theorem 1, no reconstruction is GC there. If the following event reads $F$ from the kernel, coherence is restored by that read (condition C-read), which is why the claim concerns events that do not read $F$.
+\end{itemize}
+
+\textbf{Map.} The requirement map is an over-approximation of $W_F$ from the manual pages. Over-approximation keeps sufficiency and may add calls the monitor does not need. The map and the synthesis tool are in \texttt{exp/synth/capsynth.py}.
+
+\section{Synthesized configuration: runs and baselines}
+\begin{itemize}
+\item \textbf{Synthesis for 0.45.2.} The tool reads five field families from the shipped rules and our probes. The required, handled writers form a 57-call \texttt{custom\_set}; with the rule events, Falco's dry run selects exactly the synthesized 67. Compared with the default, ES adds \texttt{unshare}, \texttt{setns} and \texttt{bpf}, and drops \texttt{getsockopt}, \texttt{mount}, \texttt{umount}, \texttt{umount2}, \texttt{prlimit}, \texttt{setrlimit}, \texttt{recvfrom}, \texttt{sendmmsg} and \texttt{shutdown}.
+\item \textbf{PREREG-W5} (committed before the run).
+  \begin{itemize}
+  \item Design: sixteen programs; pipe stdio; E1, E4, E9 and ES observing the same executions.
+  \item Results: shown in the paper's table.
+  \item Model agreement: 7,220/7,226 closes for E1 and ES. The six disagreements are the \texttt{SCM\_RIGHTS} timing race. E4 and E9 agreed on 7,226/7,226.
+  \end{itemize}
+\item \textbf{PREREG-GS.} Under ES all 8,964 identity values and all 36 class totals equalled the committed predictions, which are E2's. Capabilities after \texttt{unshare}: 0/20.
+\item \textbf{Baseline coverage.} Over 14,968 successful state-changing calls in the sixteen programs' traces, counting only \texttt{fcntl} commands that duplicate or set close-on-exec:
+  \begin{itemize}
+  \item eAudit Table 1 (80 calls) misses 298;
+  \item Falco \texttt{repair} with its rules misses 429;
+  \item the hand-fixed E9 misses 39;
+  \item the default and the synthesized set miss none.
+  \end{itemize}
+\item \textbf{PREREG-COST3.} Eight rounds; medians.
+  \begin{itemize}
+  \item Falco CPU (ticks): E1 22, E4 18.5, ES 19.
+  \item Workload system time: none 0.46\,s, E1 0.56\,s, E4 0.53\,s, ES 0.49\,s.
+  \item Paired ES$-$E1: Falco $-3$ ticks (7 of 8 rounds lower), system time $-0.06$\,s.
+  \end{itemize}
 \end{itemize}
 
 \end{document}

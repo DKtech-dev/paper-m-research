@@ -1,0 +1,6 @@
+# FD probe rule (configuration study, 2026-12-14): reports Falco's fd-table view on flock by the harness.
+- rule: fcx2 fd probe
+  desc: harness fd probe
+  condition: evt.type = flock and proc.name = fcx2
+  output: "FCX2FD fdnum=%fd.num fdname=%fd.name tid=%thread.tid"
+  priority: WARNING

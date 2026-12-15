@@ -1,0 +1,6 @@
+# eAudit (Sekar, Kimm, Aich, IEEE S&P 2024), Table 1: "List of system calls logged" (80 calls), transcribed from the paper PDF
+accept accept4 bind chdir chmod clone clone3 close connect creat dup dup2 dup3 execve execveat exit exit_group fchdir fchmod fchmodat
+finit_module fork ftruncate getpeername init_module kill link linkat mkdir mkdirat mknod mknodat mmap mprotect open openat pipe
+pipe2 pread pread64 preadv ptrace pwrite pwrite64 pwritev read readv recvfrom recvmmsg recvmsg rename renameat renameat2 rmdir
+sendmmsg sendmsg sendto setfsgid setfsuid setgid setregid setresgid setresuid setreuid setuid socket socketpair splice symlink symlinkat tee
+tgkill tkill truncate unlink unlinkat vfork vmsplice write writev

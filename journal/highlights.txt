@@ -1,5 +1,5 @@
-Rule selection changes the process state a runtime security monitor reports
-Four configurations, same executions: every descriptor scored against the kernel
-Vendor-recommended repair lost every pipe and misnamed some files and stdio
-Errors trace to uncaptured fcntl and pipe; the default base set made none
-State lists in 11 releases never covered their parsers' state-changing calls
+A theorem states which events a state-mirroring monitor must capture
+Monitor-independent map plus rule fields yields a capture set and gap report
+Synthesized Falco set: no configuration-induced error on 16 programs or grid
+Vendor repair lost every pipe; default missed capabilities after unshare
+Same gaps recur in 11 releases; a curated provenance list misses 2% of writes

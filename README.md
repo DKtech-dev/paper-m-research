@@ -7,7 +7,7 @@
 | Study | Article | Supplement | Source |
 |---|---|---|---|
 | Which counts should a security benchmark report? Exact recovery and the cost of early discovery | [PDF](journal/joint-counts.pdf) | [PDF](journal/joint-supplement.pdf) | [Article](journal/joint-counts.tex) · [Supplement](journal/joint-supplement.tex) |
-| Configuration-dependent telemetry | [PDF](journal/telemetry-config.pdf) | [PDF](journal/supplement.pdf) | [Article](journal/telemetry-config.tex) · [Supplement](journal/supplement.tex) |
+| What must a runtime security monitor capture? Synthesizing capture-sufficient configurations | [PDF](journal/telemetry-config.pdf) | [PDF](journal/supplement.pdf) | [Article](journal/telemetry-config.tex) · [Supplement](journal/supplement.tex) |
 | How shared test order changes ranking stability | [Journal draft](journal/computers-security.pdf) | [Earlier draft](journal/paper.pdf) | [Source](journal/computers-security.tex) |
 
 The joint-count study is the current lead manuscript. The other papers and the [earliest reading copy](review/READING_COPY.pdf) are related drafts that share evidence. They are not independent replications. The original attribution statements remain in the papers.
